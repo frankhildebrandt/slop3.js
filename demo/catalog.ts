@@ -4,7 +4,7 @@ import catalog from '../agents.json' with { type: 'json' }
 
 export interface Entry {
   id: string
-  group: 'Core' | 'Voxel' | 'WebGPU' | 'Three.js'
+  group: 'Core' | 'Materials' | 'Voxel' | 'WebGPU' | 'Three.js'
   title: string
   icon: Icon
   description: string
@@ -49,6 +49,26 @@ export const demos: Entry[] = [
     id: 'ranges', group: 'Core', title: 'Range Pool', icon: 'ranges',
     description: 'Release spans of memory and see where the next allocation fits.',
     load: () => import('./core/ranges.js'),
+  },
+  {
+    id: 'materials', group: 'Materials', title: 'Material Baker', icon: 'layers',
+    description: 'Explore the color, normal, surface response and glow of glazed mosaic tiles.',
+    load: () => import('./materials/index.js'),
+  },
+  {
+    id: 'materials/patterns', group: 'Materials', title: 'Patterns', icon: 'cells',
+    description: 'Compare periodic noise, cellular masks and warped coordinates.',
+    load: () => import('./materials/patterns.js'),
+  },
+  {
+    id: 'materials/presets', group: 'Materials', title: 'Material Library', icon: 'swatches',
+    description: 'Select a seamless material and tune its seed, scale and lighting.',
+    load: () => import('./materials/presets.js'),
+  },
+  {
+    id: 'materials/cache', group: 'Materials', title: 'Texture Cache', icon: 'reuse',
+    description: 'Replay requests and inspect which finished images fit the memory budget.',
+    load: () => import('./materials/cache.js'),
   },
   {
     id: 'voxel/surfaces', group: 'Voxel', title: 'Voxel Surfaces', icon: 'surfaces',

@@ -1,6 +1,6 @@
 {
   "name": "slop3.js",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Composable 3D rendering modules for WebGPU, with optional Three.js adapters and offline agent recipes.",
   "license": "MIT",
   "repository": "github:frankhildebrandt/slop3.js",
@@ -15,6 +15,10 @@
     "./geometry": "./dist/geometry.js",
     "./geometry/loft": "./dist/geometry/loft.js",
     "./geometry/sweep": "./dist/geometry/sweep.js",
+    "./materials": "./dist/materials.js",
+    "./materials/patterns": "./dist/materials/patterns.js",
+    "./materials/presets": "./dist/materials/presets.js",
+    "./materials/cache": "./dist/materials/cache.js",
     "./lighting/slots": "./dist/lighting/slots.js",
     "./ranges": "./dist/ranges.js",
     "./voxel/surfaces": "./dist/voxel/surfaces.js",

@@ -1,6 +1,6 @@
 # slop3.js
 
-Small ES modules for building and rendering 3D geometry and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
+Small ES modules for building and rendering 3D geometry, baking procedural materials and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
 ## Install
 
@@ -38,6 +38,10 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Compute bounds, area-weighted normals and box UVs | `slop3.js/geometry` | [Indexed triangles](examples/geometry.ts) |
 | Connect elliptical rings or convex outlines | `slop3.js/geometry/loft` | [Vase and bevel](examples/geometry-loft.ts) |
 | Bend a tube along a 3D path | `slop3.js/geometry/sweep` | [Bent tube](examples/geometry-sweep.ts) |
+| Layer materials, bake maps and pack atlas tiles | `slop3.js/materials` | [Worn metal and strips](examples/materials.ts) |
+| Make repeatable noise, veins and masks | `slop3.js/materials/patterns` | [Veined stone](examples/materials-patterns.ts) |
+| Select one of 20 tileable PBR samplers | `slop3.js/materials/presets` | [Green marble](examples/materials-presets.ts) |
+| Cache finished images in memory or IndexedDB | `slop3.js/materials/cache` | [Cached floor](examples/materials-cache.ts) |
 | Crossfade a limited set of lights | `slop3.js/lighting/slots` | [LightSlots](examples/lighting-slots.ts) |
 | Reuse contiguous ranges and plan visibility | `slop3.js/ranges` | [RangePool](examples/ranges.ts) |
 | Build indexed cuboids with atlas UVs | `slop3.js/voxel/surfaces` | [SurfaceBuffer](examples/voxel-surfaces.ts) |
@@ -73,6 +77,55 @@ This works in Node and browsers. The package has no default aggregate import. A 
 Use `loft` for horizontal elliptical rings, `loftContours` for matching convex outlines, and `sweep` for oriented ellipses along a path. All three run on the CPU without Three.js. Each returns a `MeshTemplate` with XYZ triples in `points` and four numbers per triangle in `triangles`. The first three numbers index points. The fourth selects a palette entry. The [tube example](examples/geometry-sweep.ts) separates the indices and palette IDs for rendering.
 
 Keep adjacent sections in order. A ring or station with zero radii retains its vertices and forms a pointed end with some zero-area triangles. For texture coordinates, expand the triangles into XYZ corners and call `boxUvs` from `slop3.js/geometry`. Each face uses its dominant projection plane, so corners at a seam can have different UVs.
+
+## Bake procedural materials
+
+Choose a repeatable 2D surface without a canvas, renderer or GPU. For a file export, use the offline CLI on Node.js 24+.
+
+```sh
+npx --no-install slop3 bake marble --size 4096 --seed 42 --scale 2 --maps color,normal,orm,height --out ./marble
+```
+
+The CLI writes one PNG per map, prints a JSON manifest and refuses to overwrite existing files. Use `--size 2048x1024` for a rectangle. Each dimension accepts 1 to 16384 pixels. The defaults are 1024 square, seed 0, scale 1 and color, normal and ORM maps. The encoder processes 64 rows at a time.
+
+For a programmatic bake, import only the factories and channels you need.
+
+```ts
+import { bakeMaterial, layer } from 'slop3.js/materials'
+import { fbm, smooth } from 'slop3.js/materials/patterns'
+import { granite, moss } from 'slop3.js/materials/presets'
+
+const material = layer(granite({ seed: 41 }), moss({ seed: 42 }),
+  (u, v) => smooth(.42, .6, fbm(u, v, 6, 43)))
+const { color, normal, orm } = bakeMaterial(material, { width: 1024, maps: ['color', 'normal', 'orm'] })
+```
+
+| Family | Named factories |
+| --- | --- |
+| Ground | `sand`, `soil`, `moss`, `snow` |
+| Stone | `granite`, `marble`, `slate`, `lava` |
+| Masonry | `brick`, `terrazzo`, `ceramic` |
+| Wood | `oak`, `bark`, `planks` |
+| Textiles and hide | `linen`, `denim`, `leather` |
+| Metal and water | `brushedSteel`, `copper`, `water` |
+
+Factories take an integer `seed`, a positive integer repeat count `scale` and optional `dark` and `light` RGB palette endpoints. A custom sampler receives `(u, v, index)` at each texel center in row-major order from the top left. Return `color` in sRGB bytes, `height` and `roughness` in unit values. Optional channels are `metalness`, `occlusion`, `alpha`, `emission` and an RGB `emissionTint` in bytes. Use `imageLayer(imageData, { roughness: .3 }, 'decal')` to stamp a decoded RGBA image. Use `transform` for scale, offset and rotation in radians. Arbitrary rotations can break tiling.
+
+| Requested maps | Bytes per pixel | Meaning |
+| --- | ---: | --- |
+| `color` | 4 | sRGB with straight alpha |
+| `normal` | 4 | Tangent XYZ and opaque alpha. Default +Y up, or set `normalY: 'down'` |
+| `orm` | 4 | Occlusion, roughness, metalness and opaque alpha |
+| `emissive` | 4 | Emission times the tint or base color, opaque alpha, sRGB |
+| `height`, `roughness`, `metalness`, `occlusion`, `alpha`, `emission` | 1 each | Linear scalar data |
+
+Use `materialStrips` to upload or encode one strip before requesting the next. Full images and strips use wrapped central differences with matching strength per repeat. The sampler must be deterministic because strips can resample neighboring rows. A single 4096² RGBA map takes 64 MiB. For editable tiles, `paintSurface` retains float heights and byte color, roughness and emission. `writeAtlasTile` packs these into three RGBA atlases with repeating padding, per-tile emission tint and an optional minimum relief byte.
+
+### Cache finished maps
+
+`TextureCache` is an in-memory LRU with a byte budget. Share the returned maps read-only and copy them before transferring to workers if you still need the cached copy. `TextureStore` saves **one revision per namespace** in IndexedDB. Use a key containing the algorithm version, recipe, dimensions, seed, settings and requested channels. Validate the returned layout before use. Missing or blocked storage behaves like a miss. A failed save returns `false`.
+
+For large maps, `compressPixels` and `expandPixels` use gzip via Compression Streams. Pass the exact expected byte count to the decoder and use a worker for compression. Cache the finished bytes when reusing an expensive bake. Keep GPU texture ownership and disposal in the renderer.
 
 ## Build a voxel mesh
 

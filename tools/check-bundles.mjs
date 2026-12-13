@@ -68,3 +68,12 @@ assert.deepEqual((await measure('slop3.js/geometry/loft', ['loftContours'])).sor
   ['geometry/loft-contours.js', 'geometry/sections.js'])
 assert.deepEqual((await measure('slop3.js/voxel/surfaces', ['SurfaceBuffer'])).sort(),
   ['geometry/position-bounds.js', 'voxel/surfaces.js'])
+assert.deepEqual((await measure('slop3.js/materials', ['layer'])).sort(), ['materials/layers.js', 'materials/patterns.js'])
+assert.deepEqual((await measure('slop3.js/materials', ['bakeMaterial'])).sort(), ['materials/bake.js', 'materials/surface.js'])
+assert.deepEqual((await measure('slop3.js/materials/patterns', ['addGrain'])).sort(), ['materials/grain.js', 'materials/hash.js'])
+assert.deepEqual((await measure('slop3.js/materials/presets', ['marble'])).sort(),
+  ['materials/hash.js', 'materials/patterns.js', 'materials/presets/preset.js', 'materials/presets/stone.js'])
+assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureCache'])).sort(),
+  ['materials/cache-bytes.js', 'materials/cache.js'])
+assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureStore'])).sort(),
+  ['materials/cache-bytes.js', 'materials/texture-store.js'])

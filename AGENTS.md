@@ -10,3 +10,7 @@
 Keep the source independent of game data. Use TypeScript with relative .js specifiers and English API comments. Keep setup inside explicit functions or constructors. Importing a module must work without device globals.
 
 For a new public module, update package exports, the catalog and a working example together. Keep its runtime dependencies out of unrelated entry points. Run `npm run check` and inspect `npm pack --dry-run`. Report device tests separately from tests with a simulated GPU.
+
+## Generate a material
+
+Use `npx --no-install slop3 show materials/presets` for the available factories. To bake images directly on Node.js 24+, run `npx --no-install slop3 bake marble --size 2048 --seed 42 --maps color,normal,orm,height --out ./marble`. Use a fresh output path. Read the JSON manifest for the output files. Only color and emissive are sRGB. For custom masks, decals or partial uploads read `slop3 show materials`. Include every recipe input and the version in cache keys.

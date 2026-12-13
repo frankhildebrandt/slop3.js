@@ -1,0 +1,5 @@
+export { bakeMaterial, materialStrips, type MaterialMap, type MaterialMaps, type BakeOptions } from './materials/bake.js'
+export { layer, transform, type Mask } from './materials/layers.js'
+export { paintSurface, blend, pixel, type RGB, type Sample, type Sampler, type Surface } from './materials/surface.js'
+export { writeAtlasTile } from './materials/atlas.js'
+export { imageLayer, type ColorImage } from './materials/image.js'

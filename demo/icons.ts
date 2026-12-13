@@ -1,4 +1,6 @@
 const shapes = {
+  cells: '<path d="m3 8 6-5 6 4 6-1v11l-6 4-7-4-5 1zM3 8l7 3 5-4m-5 4-2 6m2-6 5 4 6 2m-6-2v6"/>',
+  swatches: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5 17.5 14l3.5 3.5-3.5 3.5z"/>',
   loft: '<ellipse cx="12" cy="4" rx="5" ry="2"/><path d="M7 4c3 7-8 8-1 16 2 2 10 2 12 0 7-8-4-9-1-16M4 14c4 3 12 3 16 0"/>',
   sweep: '<path d="M2 15C5 15 4 5 8 5s4 14 0 14 1-14 7-14 4 14 0 14 1-14 7-14"/>',
   views: '<rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><path d="M6 9v3h12V9m-6 3v3"/><rect x="3" y="15" width="18" height="6" rx="1"/>',

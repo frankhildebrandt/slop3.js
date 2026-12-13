@@ -34,6 +34,38 @@
       "example": "examples/geometry-sweep.ts"
     },
     {
+      "import": "slop3.js/materials",
+      "exports": ["bakeMaterial", "materialStrips", "layer", "imageLayer", "transform", "paintSurface", "blend", "pixel", "writeAtlasTile"],
+      "task": "Combine image decals and procedural materials and bake only the selected PBR maps, strips or padded atlas tiles.",
+      "requires": [],
+      "contract": "Use a pure sampler over normalized UV and a row-major index. Colors are sRGB bytes. Other channels are unit values. Supply integer width and optional height and choose unique maps. color, normal, emissive and orm are RGBA8. height, alpha, occlusion, roughness, metalness and emission are R8. A strip may resample its neighboring rows.",
+      "example": "examples/materials.ts"
+    },
+    {
+      "import": "slop3.js/materials/patterns",
+      "exports": ["hashAt", "wrap", "clamp", "mix", "fraction", "smooth", "tint", "shade", "hexColor", "field", "cells", "noise", "fbm", "warp", "ramp", "addGrain"],
+      "task": "Construct repeatable masks, cellular textures, fractal noise, gradients and periodic grain.",
+      "requires": [],
+      "contract": "Use positive integer periods with normalized UVs, a fixed integer seed and RGB triples in byte units. addGrain accumulates one noise octave into a selected channel of square RGBA8 pixels.",
+      "example": "examples/materials-patterns.ts"
+    },
+    {
+      "import": "slop3.js/materials/presets",
+      "exports": ["sand", "soil", "moss", "snow", "granite", "marble", "slate", "lava", "brick", "terrazzo", "ceramic", "oak", "bark", "planks", "linen", "denim", "leather", "brushedSteel", "copper", "water"],
+      "task": "Pick a seamless PBR sampler for terrain, stone, walls, wood, fabric, metals or water.",
+      "requires": [],
+      "contract": "Import one named factory and pass an optional seed, positive integer scale and dark or light RGB palette endpoints. Each factory returns a deterministic sampler for bakeMaterial, materialStrips or layer.",
+      "example": "examples/materials-presets.ts"
+    },
+    {
+      "import": "slop3.js/materials/cache",
+      "exports": ["TextureCache", "TextureStore", "compressPixels", "expandPixels"],
+      "task": "Reuse finished pixel maps in bounded RAM or persist the latest revision in IndexedDB.",
+      "requires": [],
+      "contract": "Use a string key including recipe version, seed, dimensions, options and maps. Budgets are in bytes. Treat shared pixels as read-only. Each TextureStore namespace holds one revision. A failed load returns undefined. Validate the expected map layout on read. Optional gzip helpers require Compression Streams.",
+      "example": "examples/materials-cache.ts"
+    },
+    {
       "import": "slop3.js/lighting/slots",
       "exports": ["LightSlots", "litRank", "LIGHT_FADE_SECONDS"],
       "task": "Stabilize a limited set of lights and crossfade sources as the selection changes.",

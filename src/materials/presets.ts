@@ -1,0 +1,8 @@
+export type { PresetOptions } from './presets/preset.js'
+export { sand, soil, moss, snow } from './presets/ground.js'
+export { granite, marble, slate, lava } from './presets/stone.js'
+export { brick, terrazzo, ceramic } from './presets/masonry.js'
+export { oak, bark, planks } from './presets/wood.js'
+export { linen, denim, leather } from './presets/textiles.js'
+export { brushedSteel, copper } from './presets/metal.js'
+export { water } from './presets/water.js'
