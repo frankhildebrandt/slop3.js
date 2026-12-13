@@ -1,6 +1,6 @@
 {
   "name": "slop3.js",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Composable 3D rendering modules for WebGPU, with optional Three.js adapters and offline agent recipes.",
   "license": "MIT",
   "repository": "github:frankhildebrandt/slop3.js",

@@ -303,7 +303,7 @@ const sky = [skyNoiseWgsl, auroraWgsl, moonWgsl, starfieldWgsl].join('\n')
 
 Append your entry points and pass the combined source to `device.createShaderModule`. The [polar scene](demo/gpu/effects/polar.ts) composes the three sky recipes. Evaluate derivative-based functions in uniform fragment flow. Supply unit viewing directions, time in seconds and world-space coordinates in consistent units.
 
-For boats or physics, `swellSampler(settings)` works on the CPU alone. Use the same settings, unit wind direction, offsets and two phases in `oceanWaves(settings)` to keep displacement in sync. The [ocean scene](demo/gpu/effects/ocean.ts) combines these waves with a noise volume, angular sky effects and a second pass for solar scattering.
+For boats or physics, `swellSampler(settings)` works on the CPU alone. Use the same settings, unit wind direction, offsets and two phases in `oceanWaves(settings)` to keep displacement in sync. For a shared CPU noise volume, import `cloudNoise` by itself. It fills a 64³ byte array and leaves the ray marcher in the WebGPU chunk. The [ocean scene](demo/gpu/effects/ocean.ts) combines these waves with a noise volume, angular sky effects and a second pass for solar scattering.
 
 ## Draw on WebGPU
 
