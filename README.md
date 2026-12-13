@@ -1,6 +1,6 @@
 # slop3.js
 
-Small ES modules for building and rendering 3D geometry and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only the three adapters import Three.js.
+Small ES modules for building and rendering 3D geometry and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
 ## Install
 
@@ -29,8 +29,11 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Pack voxel attributes and generate matching WGSL | `slop3.js/voxel/vertices` | [VoxelVertices](examples/voxel-vertices.ts) |
 | Draw immutable meshes with vertex pulling | `slop3.js/webgpu/batches` | [MeshBatches](examples/webgpu-batches.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
+| Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Insert native draws into an existing Three.js pass | `slop3.js/three/native-pass` | [installNativePass](examples/three-native-pass.ts) |
+| Reuse prepared WebGPU draws for static meshes sharing a node material | `slop3.js/three/static-draws` | [StaticDraws](examples/three-static-draws.ts) |
 | Coalesce small Three.js uniform uploads | `slop3.js/three/uniform-uploads` | [batchUniformUploads](examples/three-uniform-uploads.ts) |
+| Upload a tightly packed RGBA8 Data3DTexture to WebGPU in one write | `slop3.js/three/volume-uploads` | [batchVolumeUploads](examples/three-volume-uploads.ts) |
 
 ## Start on the CPU
 
@@ -66,7 +69,7 @@ scene.dispose()
 
 The vertex stride must match the storage layout of your WGSL `Vertex` including any padding. For voxels, supply `VoxelVertices.wgsl` before `MeshBatches.wgsl` and pass `VoxelVertices.byteStride` as `vertexStride`. Each page reuses its visibility table. Submit each camera's commands before drawing the next camera or freeing its meshes. Use opaque geometry because pages group draws by allocation.
 
-The Three.js modules require an initialized WebGPU renderer from `three@0.183.2`. They access backend internals specific to r183. Keep one owner for each hook and release it before disposing the renderer. TypeScript projects without WebGPU globals can install `@webgpu/types` and include it in their compiler types. Three.js users also need the matching `@types/three`.
+`three/box-culling` works with WebGL and WebGPU cameras using public Three.js APIs. The other Three.js modules require an initialized WebGPU renderer from `three@0.183.2` and access backend internals specific to r183. Keep one owner for each hook and release it before disposing the renderer. TypeScript projects without WebGPU globals can install `@webgpu/types` and include it in their compiler types. Three.js users also need the matching `@types/three`.
 
 ## Verify a change
 

@@ -66,6 +66,14 @@
       "example": "examples/three-batches.ts"
     },
     {
+      "import": "slop3.js/three/box-culling",
+      "exports": ["BoxCulling"],
+      "task": "Refine Three.js visibility tests using cached world-space bounding boxes.",
+      "requires": ["three r183"],
+      "contract": "Update world matrices and change the pass number when the camera moves. Replace changed local bounding boxes. Meshes without bounds remain visible.",
+      "example": "examples/three-box-culling.ts"
+    },
+    {
       "import": "slop3.js/three/native-pass",
       "exports": ["installNativePass"],
       "task": "Insert raw WebGPU commands after Three.js clears its render pass and before opaque draws.",
@@ -74,12 +82,28 @@
       "example": "examples/three-native-pass.ts"
     },
     {
+      "import": "slop3.js/three/static-draws",
+      "exports": ["StaticDraws"],
+      "task": "Reuse prepared WebGPU draws for static meshes sharing a node material.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Prepare a dedicated material before compilation. Use immutable geometry, one scene, ungrouped single-pass draws and no per-object callbacks or dynamic uniforms. Only flag textures with stable GPU storage as updated in place. Fall back to renderer.renderObject on false. Dispose the adapter before renderer teardown.",
+      "example": "examples/three-static-draws.ts"
+    },
+    {
       "import": "slop3.js/three/uniform-uploads",
       "exports": ["batchUniformUploads"],
       "task": "Coalesce fragmented uniform uploads for small groups on a Three.js WebGPU backend.",
       "requires": ["three r183", "WebGPU device"],
       "contract": "Install once on an initialized backend. Measure whether it helps your workload. Call the returned function before renderer disposal.",
       "example": "examples/three-uniform-uploads.ts"
+    },
+    {
+      "import": "slop3.js/three/volume-uploads",
+      "exports": ["batchVolumeUploads"],
+      "task": "Upload a tightly packed RGBA8 Data3DTexture to WebGPU in one write.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Install once with the initialized backend and its device queue. Keep the same holder and replace its value when swapping textures. Call the returned function before renderer disposal.",
+      "example": "examples/three-volume-uploads.ts"
     }
   ]
 }

@@ -44,6 +44,11 @@ for (const item of modules) {
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
   if (item.import === 'slop3.js/lighting/slots') assert.deepEqual(files, ['lighting/slots.js'])
   if (item.import === 'slop3.js/voxel/vertices') assert.deepEqual(files, ['voxel/vertices.js'])
+  if (item.import === 'slop3.js/three/box-culling') assert.deepEqual(files, ['three/box-culling.js'])
+  if (item.import === 'slop3.js/three/volume-uploads') assert.deepEqual(files, ['three/volume-uploads.js'])
+  if (item.import === 'slop3.js/three/static-draws') {
+    assert.deepEqual(files.sort(), ['three/static-bindings.js', 'three/static-draws.js'])
+  }
   if (item.import === 'slop3.js/webgpu/batches') {
     assert.ok(files.every(file => /^(webgpu\/|ranges\/(range-pool|visible-ranges)\.js$)/.test(file)), files.join(', '))
   }
