@@ -138,6 +138,14 @@
       "example": "examples/webgpu-texture-bindings.ts"
     },
     {
+      "import": "slop3.js/webgpu/render-pipelines",
+      "exports": ["RenderPipelines"],
+      "task": "Reuse one WebGPU render pipeline per material variant, attachment format and sample count.",
+      "requires": ["WebGPU device"],
+      "contract": "Create one cache per device. Supply a variant callback with a vertex and fragment stage, layout and optional fixed state. Call get(mode, target) with one colorFormat, positive integer sampleCount and optional depthFormat. Keep state stable for each mode. Call clear() after changing shaders or layouts and on teardown. No pass encoder is retained.",
+      "example": "examples/webgpu-render-pipelines.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",
@@ -170,6 +178,14 @@
       "example": "examples/three-native-pass.ts"
     },
     {
+      "import": "slop3.js/three/planar-reflection",
+      "exports": ["PlanarReflection"],
+      "task": "Mirror a Three.js perspective camera across a world-space plane and optionally clip at WebGPU depth zero.",
+      "requires": ["three r183"],
+      "contract": "Pass a Plane with a unit normal towards the visible side. Call update(source) after setting the lens. Use the returned camera on its own layers. For standard forward-depth WebGPU call clipWebGPU(bias) after update. Keep the source farther from the plane than the bias in world units. Skip the pass on false. For WebGL use renderer clipping. Exclude the reflecting surface and own the render target.",
+      "example": "examples/three-planar-reflection.ts"
+    },
+    {
       "import": "slop3.js/three/sky-harmonics",
       "exports": ["projectCubeFaces"],
       "task": "Project a linear HDR cube map onto a Three.js light probe.",
@@ -192,6 +208,14 @@
       "requires": ["three r183"],
       "contract": "Use a nonempty SurfaceMesh from SurfaceBuffer.pack(). Keep its arrays and local bounds immutable. Create a new geometry when replacing the surface and dispose the old geometry.",
       "example": "examples/three-surface-geometry.ts"
+    },
+    {
+      "import": "slop3.js/three/temporal-camera",
+      "exports": ["CameraHistory", "halton", "jitterProjection"],
+      "task": "Jitter a Three.js perspective projection for antialiasing and reproject into the preceding frame.",
+      "requires": ["three r183"],
+      "contract": "Use zero-based frame numbers, positive integer pixel sizes and an unjittered projection. Restore it with camera.updateProjectionMatrix(). Keep one CameraHistory per view. Update world matrices before history.update(camera, optionalReprojection). Use the outputs only if it returns true. Reset after resizes or camera cuts. halton accepts a nonnegative index and an integer base of at least two.",
+      "example": "examples/three-temporal-camera.ts"
     },
     {
       "import": "slop3.js/three/uniform-uploads",

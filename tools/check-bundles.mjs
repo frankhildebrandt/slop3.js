@@ -5,7 +5,8 @@ import { build } from 'vite'
 
 const { modules } = JSON.parse(readFileSync('agents.json', 'utf8'))
 const entry = 'virtual:slop3-consumer'
-const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/sky-harmonics', 'three/surface-geometry'])
+const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
+  'three/surface-geometry', 'three/temporal-camera'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
 async function measure(path, symbols) {
@@ -56,6 +57,7 @@ for (const item of modules) {
   if (item.import === 'slop3.js/three/static-draws') {
     assert.deepEqual(files.sort(), ['three/static-bindings.js', 'three/static-draws.js'])
   }
+  if (item.import === 'slop3.js/webgpu/render-pipelines') assert.deepEqual(files, ['webgpu/render-pipelines.js'])
   if (item.import === 'slop3.js/webgpu/batches') assert.deepEqual(files.sort(), batches)
   if (item.import === 'slop3.js/voxel/sections') {
     assert.deepEqual(files.sort(), [...batches, 'frustum.js', 'voxel/sections.js', 'voxel/vertices.js'].sort())

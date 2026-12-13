@@ -107,6 +107,11 @@ export const demos: Entry[] = [
     load: () => import('./gpu/texture-bindings.js'),
   },
   {
+    id: 'webgpu/render-pipelines', group: 'WebGPU', title: 'Render Pipelines', icon: 'pipelines',
+    description: 'Switch palettes and sample counts to see which combinations reuse a WebGPU pipeline.',
+    load: () => import('./gpu/render-pipelines.js'),
+  },
+  {
     id: 'three/batches', group: 'Three.js', title: 'Indexed Batches', icon: 'batches',
     description: 'Combine translated meshes that share a Three.js material into batched draws.',
     load: () => import('./gpu/batches.js'),
@@ -127,6 +132,11 @@ export const demos: Entry[] = [
     load: () => import('./gpu/native-pass.js'),
   },
   {
+    id: 'three/planar-reflection', group: 'Three.js', title: 'Planar Reflection', icon: 'mirror',
+    description: 'Orbit a crystal island and see how a mirrored camera keeps the reflection aligned with the waterline.',
+    load: () => import('./core/planar-reflection.js'),
+  },
+  {
     id: 'three/sky-harmonics', group: 'Three.js', title: 'Sky Harmonics', icon: 'probe',
     description: 'Explore how six faces of a sky cube light a sphere through nine spherical harmonic coefficients.',
     load: () => import('./core/sky-harmonics.js'),
@@ -140,6 +150,11 @@ export const demos: Entry[] = [
     id: 'three/surface-geometry', group: 'Three.js', title: 'Surface Geometry', icon: 'steps',
     description: 'Inspect a voxel mesh, its bounds and the arrays shared with Three.js.',
     load: () => import('./core/surface-geometry.js'),
+  },
+  {
+    id: 'three/temporal-camera', group: 'Three.js', title: 'Temporal Camera', icon: 'temporal',
+    description: 'Pan the camera, then reproject the blue shape to align it with the orange outline from the previous frame.',
+    load: () => import('./core/temporal-camera.js'),
   },
   {
     id: 'three/uniform-uploads', group: 'Three.js', title: 'Uniform Uploads', icon: 'uploads',

@@ -26,6 +26,9 @@ Demos marked CPU use Canvas 2D. Demos marked WebGPU require a WebGPU device and 
 - In **Geometry** (`#geometry`), enable **Box UVs** to project a checkerboard onto the wave. In **Loft** (`#geometry/loft`), toggle **Contours** to compare open rings with a closed solid.
 - In **Uniform Block** (`#webgpu/uniform-block`), change the tint or translation to highlight the affected floats and read their byte offsets. This runs on the CPU.
 - In **Texture Bindings** (`#webgpu/texture-bindings`), change **Repeats** to upload pixels to the same texture. Switch **Warm tile** or **Linear filter** to create a new bind group.
+- In **Render Pipelines** (`#webgpu/render-pipelines`), try both palettes with and without **4× MSAA**. Returning to any combination reuses the corresponding pipeline.
+- In **Planar Reflection** (`#three/planar-reflection`), move the camera around the crystals. Watch the mirror height follow the eye height across the plane.
+- In **Temporal Camera** (`#three/temporal-camera`), pan the view and pick a sample. Enable **Reproject** to align the two outlines and measure the residual drift in pixels.
 - In **Voxel Sections** (`#voxel/sections`), enable **Section colors** and zoom in. The counters show how many triangles were submitted and how many were culled.
 
 Vite watches both the app and the library sources. Run `npm run build:demo` to produce the standalone site in `demo/dist/`. The demo app stays out of the npm package.
@@ -58,13 +61,16 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Draw immutable meshes with vertex pulling | `slop3.js/webgpu/batches` | [MeshBatches](examples/webgpu-batches.ts) |
 | Share a layout between typed CPU writes and WGSL | `slop3.js/webgpu/uniform-block` | [uniformLayout](examples/webgpu-uniform-block.ts) |
 | Bind named textures and samplers with cached views | `slop3.js/webgpu/texture-bindings` | [TextureBindings](examples/webgpu-texture-bindings.ts) |
+| Reuse pipelines per material, attachment format and sample count | `slop3.js/webgpu/render-pipelines` | [RenderPipelines](examples/webgpu-render-pipelines.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Prepare cached WebGPU views of packed Three.js geometry | `slop3.js/three/geometry-views` | [GeometryViews](examples/three-geometry-views.ts) |
 | Insert native draws into an existing Three.js pass | `slop3.js/three/native-pass` | [installNativePass](examples/three-native-pass.ts) |
+| Mirror a camera across a plane with optional WebGPU clipping | `slop3.js/three/planar-reflection` | [PlanarReflection](examples/three-planar-reflection.ts) |
 | Project a linear HDR cube map onto a Three.js light probe | `slop3.js/three/sky-harmonics` | [projectCubeFaces](examples/three-sky-harmonics.ts) |
 | Reuse prepared WebGPU draws for static meshes sharing a node material | `slop3.js/three/static-draws` | [StaticDraws](examples/three-static-draws.ts) |
 | Wrap a packed voxel surface as Three.js geometry without copying its arrays | `slop3.js/three/surface-geometry` | [SurfaceGeometry](examples/three-surface-geometry.ts) |
+| Offset a projection for temporal AA and reproject into the previous frame | `slop3.js/three/temporal-camera` | [CameraHistory](examples/three-temporal-camera.ts) |
 | Coalesce small Three.js uniform uploads | `slop3.js/three/uniform-uploads` | [batchUniformUploads](examples/three-uniform-uploads.ts) |
 | Upload a tightly packed RGBA8 Data3DTexture to WebGPU in one write | `slop3.js/three/volume-uploads` | [batchVolumeUploads](examples/three-volume-uploads.ts) |
 
@@ -224,9 +230,15 @@ scene.dispose()
 
 The vertex stride must match the storage layout of your WGSL `Vertex` including any padding. For voxels, supply `VoxelVertices.wgsl` before `MeshBatches.wgsl` and pass `VoxelVertices.byteStride` as `vertexStride`. Each page reuses its visibility table. Submit each camera's commands before drawing the next camera or freeing its meshes. Use opaque geometry because pages group draws by allocation.
 
+Use [RenderPipelines](examples/webgpu-render-pipelines.ts) for a pass with one color attachment and optional depth. Create a cache per device. Describe the shader stages, layout and fixed state for each material variant once in the callback. `get(variant, target)` also keys on the color format, depth format and sample count, so a resize alone reuses the pipeline. Call `clear()` when replacing shaders or layouts and on teardown. The application owns the render pass and textures.
+
 ## Integrate with Three.js
 
-The box culling, surface geometry, geometry views and sky harmonics modules use public Three.js APIs and need no renderer to run. Use `new SurfaceGeometry(surface)` to share the typed arrays returned by `SurfaceBuffer.pack()`. When sharing packed geometry between WebGL and WebGPU, keep the original for WebGL and call `views.get(original)` for WebGPU. The cache tracks source disposal. Keep converted attributes immutable and dispose the cache at teardown.
+The box culling, surface geometry, geometry views, sky harmonics, planar reflection and temporal camera modules use public Three.js APIs and need no renderer to run. Use `new SurfaceGeometry(surface)` to share the typed arrays returned by `SurfaceBuffer.pack()`. When sharing packed geometry between WebGL and WebGPU, keep the original for WebGL and call `views.get(original)` for WebGPU. The cache tracks source disposal. Keep converted attributes immutable and dispose the cache at teardown.
+
+Pass a world-space plane with a unit normal facing the visible side to [PlanarReflection](examples/three-planar-reflection.ts). The mirror camera keeps its own layers. Exclude the reflecting surface and call `update(source)` before each pass. With standard forward-depth WebGPU, `clipWebGPU(bias)` rebuilds the projection from the lens and places the near plane at the mirror. A small positive bias in world units keeps a strip behind the surface. Skip the pass if it returns false. With WebGL, set the renderer's clipping planes instead.
+
+Use one [CameraHistory](examples/three-temporal-camera.ts) per view. Start each frame with an unmodified perspective projection, then call `jitterProjection(camera, width, height, frame)` with pixel dimensions and a zero-based frame number. Update the world matrices and call `history.update(camera, reprojection)` once. When it returns true, use the matrix to map current clip coordinates into the previous view. For a shader that starts from world coordinates, use `history.previousViewProjection` directly. Restore the camera projection after drawing and call `history.reset()` on cuts and resizes.
 
 The other Three.js modules require an initialized WebGPU renderer from `three@0.183.2` and access backend internals specific to r183. Keep one owner for each hook and release it before disposing the renderer. TypeScript projects without WebGPU globals can install `@webgpu/types` and include it in their compiler types. Three.js users also need the matching `@types/three`.
 

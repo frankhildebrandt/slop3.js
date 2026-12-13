@@ -1,4 +1,7 @@
 const shapes = {
+  pipelines: '<path d="M3 5h5l4 7h9M3 19h5l4-7M17 8l4 4-4 4"/><circle cx="4" cy="12" r="1"/>',
+  mirror: '<path d="M2 12h20M5 9l6-6 8 6zM5 15l6 6 8-6z"/>',
+  temporal: '<rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/>',
   sections: '<path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5v10m0-15-9 5v10M3 12l9 5 9-5"/>',
   matrix: '<path d="M6 3H3v18h3M18 3h3v18h-3M8 7h2m4 0h2m-8 5h2m4 0h2m-8 5h2m4 0h2"/>',
   texture: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12a9 9 0 0 0 9-9m0 18a9 9 0 0 1 9-9M3 17A14 14 0 0 0 17 3"/>',
