@@ -15,6 +15,12 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-icon]')) {
 }
 
 byId('version').textContent = 'v' + pkg.version
+if (import.meta.env.MODE === 'site') {
+  const brand = document.querySelector<HTMLAnchorElement>('.brand')!
+  brand.href = '../'
+  brand.title = 'Back to the slop3.js website'
+}
+
 async function checkWebGPU() {
   const available = await navigator.gpu?.requestAdapter().catch(() => null)
   const status = byId('gpu-status')

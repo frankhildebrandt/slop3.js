@@ -1,0 +1,101 @@
+---
+import { modules } from '../catalog.js'
+import { link, version } from '../links.js'
+import Assembly from './Assembly.astro'
+import Icon from './Icon.astro'
+import Install from './Install.astro'
+---
+<section class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <div class="release">
+        <span>v{version}</span>
+        <span class="rule"></span>
+        Open source · MIT
+      </div>
+      <h1>Modular 3D<br /><em>for the web.</em></h1>
+      <p>Build geometry, bake procedural textures and render voxel worlds with {modules.length} independent TypeScript modules for the CPU, WebGPU and Three.js.</p>
+      <div class="actions">
+        <a class="action primary" href={link.modules}>Explore modules <Icon name="arrow" size={19} /></a>
+        <a class="action" href={link.snippets}><Icon name="code" size={19} /> View snippets</a>
+      </div>
+      <Install />
+    </div>
+    <Assembly />
+  </div>
+</section>
+
+<style>
+  .hero {
+    overflow: clip;
+    background: radial-gradient(ellipse 51% 92% at 78% 49%, #eaf1ff 0, #f7faff99 56%, transparent 96%);
+    border-bottom: 1px solid var(--line);
+  }
+  .wrap { display: grid; grid-template-columns: 49% 51%; align-items: center }
+  .intro { position: relative; z-index: 1; padding-block: clamp(58px, 5.2vw, 90px); min-width: 0 }
+  .release {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font: 510 12px/1.55 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .075em;
+    color: var(--muted);
+  }
+  .release span:first-child {
+    color: var(--blue);
+    background: var(--tint);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    line-height: 1.5;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    text-transform: none;
+    letter-spacing: -.01em;
+  }
+  .release span:first-child::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+  .rule { width: 26px; height: 1px; background: #bec9da }
+  h1 {
+    font-size: clamp(64px, 7.25vw, 106px);
+    letter-spacing: -.055em;
+    line-height: 1.005;
+    font-weight: 645;
+    margin: 22px 0 24px -.045em;
+  }
+  em { color: var(--blue); font-style: normal }
+  p { max-width: 494px; color: var(--body); font-size: clamp(17px, 1.38vw, 20px); line-height: 1.56; letter-spacing: -.015em; text-wrap: pretty }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 29px 20px }
+  .action { font-size: 16px; padding: 14px 21px; border-radius: 10px }
+  @media (max-width: 1110px) {
+    p { max-width: 96% }
+    .action { font-size: 15px; padding-inline: 17px }
+    .intro :global(.install) { max-width: 99% }
+  }
+  @media (max-width: 910px) {
+    .intro :global(.install) { font-size: 11px; gap: 6px }
+    .action { padding-inline: 13px; font-size: 14px }
+    .actions { gap: 8px }
+  }
+  @media (max-width: 760px) {
+    .wrap { grid-template-columns: 1fr }
+    .hero { background: radial-gradient(ellipse 71% 36% at 50% 76%, #eaf1ff, transparent) }
+    .intro { padding: 44px 0 10px; text-align: center }
+    .release, .actions { justify-content: center }
+    h1 { font-size: clamp(54px, 11.7vw, 76px); margin: 18px 0 }
+    p { max-width: 490px; margin: auto; font-size: 17px; text-wrap: balance }
+    .intro :global(.install) { margin-inline: auto; text-align: left; max-width: 100%; font-size: clamp(10.5px, 2.95vw, 13px) }
+    .actions { margin-block: 22px 16px }
+  }
+  @media (max-width: 520px) {
+    h1 { font-size: clamp(46px, 14.6vw, 66px) }
+    .intro { padding-top: 35px }
+    p { font-size: 16px }
+    .release { font-size: 11px }
+    .action { padding: 11px 13px; font-size: 14px; gap: 7px }
+  }
+  @media (max-width: 374px) {
+    .action { padding-inline: 10px; gap: 5px; font-size: 13px }
+  }
+</style>

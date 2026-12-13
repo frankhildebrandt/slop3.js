@@ -1,0 +1,105 @@
+---
+import { modules } from '../catalog.js'
+import { link } from '../links.js'
+import Source from './Source.astro'
+import Icon from './Icon.astro'
+
+const sample = modules.find(entry => entry.id === 'materials/presets')!
+const usage = sample.code + '\nconst maps = greenMarble(256)'
+---
+<section class="lab">
+  <div class="wrap">
+    <div class="eyebrow">Try a snippet</div>
+    <div class="row-heading">
+      <h2>One recipe, three texture maps.</h2>
+      <a class="link" href={link.demo(sample.id)}>Explore material presets <Icon name="arrow" /></a>
+    </div>
+    <p class="body">This example runs on your CPU. Switch maps to see how the same stone gets its color, relief and finish.</p>
+    <div class="example">
+      <Source title="materials-presets.ts" code={usage} />
+      <figure>
+        <canvas width="256" height="256" aria-label="Green marble color texture"></canvas>
+        <figcaption>
+          <fieldset>
+            <legend class="sr-only">Preview map</legend>
+            {['Color', 'Normal', 'Roughness'].map((map, i) => (
+              <label>
+                <input type="radio" class="sr-only" name="map" value={map.toLowerCase()} checked={i === 0} />
+                {map}
+              </label>
+            ))}
+          </fieldset>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { greenMarble } from '../../../examples/materials-presets.js'
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.lab canvas')!
+  const ctx = canvas.getContext('2d')!
+
+  function preview() {
+    const maps = greenMarble(canvas.width)
+    function draw() {
+      const field = document.querySelector<HTMLInputElement>('input[name=map]:checked')!
+      const key = field.value as keyof typeof maps
+      const image = ctx.createImageData(canvas.width, canvas.height)
+      if (key === 'roughness') {
+        maps.roughness.forEach((value, index) => image.data.set([value, value, value, 255], index * 4))
+      } else {
+        image.data.set(maps[key])
+      }
+      ctx.putImageData(image, 0, 0)
+      canvas.setAttribute('aria-label', `Green marble ${key} texture`)
+    }
+    document.querySelector('.lab fieldset')!.addEventListener('change', draw)
+    draw()
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    preview()
+  }, { rootMargin: '180px' })
+  observer.observe(canvas)
+</script>
+
+<style>
+  .lab { padding-block: clamp(54px, 5.4vw, 84px); background: var(--wash); border-block: 1px solid var(--line) }
+  .row-heading { margin-block: 10px 12px }
+  .example { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(315px, 1fr); gap: 24px; margin-top: 28px }
+  figure {
+    border-radius: 14px;
+    background: white;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+    gap: 20px;
+    border: 1px solid var(--line);
+    padding-block: 24px 18px;
+  }
+  canvas { width: min(78%, 302px); height: auto; border-radius: 10px; box-shadow: 0 8px 18px #12333012 }
+  fieldset { display: flex; gap: 2px; border: 0; margin: 0; padding: 0 }
+  label {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 550;
+    border-radius: 7px;
+    color: var(--body);
+    padding: 8px 14px;
+  }
+  label:hover { background: var(--wash) }
+  label:has(:checked) { background: var(--tint); color: var(--blue) }
+  label:has(:focus-visible) { outline: 3px solid var(--blue) }
+  @media (max-width: 910px) {
+    .example { grid-template-columns: 1fr }
+    label { padding-inline: 11px }
+  }
+  @media (scripting: none) {
+    .example { grid-template-columns: 1fr }
+    figure { display: none }
+  }
+</style>

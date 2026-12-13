@@ -1,0 +1,83 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  label: string
+  value?: string
+  text?: string
+}
+const { label, value, text = 'Copy' } = Astro.props
+---
+<button type="button" class="copy" aria-label={label} title={label} data-copy={value}>
+  <Icon name="copy" size={16} />
+  <Icon name="check" size={17} />
+  {text && <span>{text}</span>}
+  <span class="sr-only" role="status"></span>
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button.copy')) {
+    const status = button.querySelector<HTMLElement>('[role=status]')!
+    let timer = 0
+    button.addEventListener('click', async () => {
+      const code = button.closest('[data-source]')?.querySelector('code')
+      const content = button.dataset.copy ?? code?.textContent
+      if (!content) return
+      clearTimeout(timer)
+      try {
+        await navigator.clipboard.writeText(content)
+        button.dataset.notice = 'Copied'
+      } catch {
+        if (code && !button.dataset.copy) {
+          getSelection()?.selectAllChildren(code)
+          button.dataset.notice = 'Select and copy'
+        } else {
+          window.prompt('Copy to clipboard', content)
+          return
+        }
+      }
+      status.textContent = button.dataset.notice
+      timer = window.setTimeout(() => {
+        delete button.dataset.notice
+        status.textContent = ''
+      }, 1800)
+    })
+  }
+</script>
+
+<style>
+  .copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 36px;
+    height: 36px;
+    padding-inline: 10px;
+    border-radius: 7px;
+    color: inherit;
+    font-size: 13px;
+    font-weight: 540;
+  }
+  .copy:hover, .copy[data-notice] { background: color-mix(in srgb, currentColor 8%, transparent) }
+  .copy[data-notice]::after {
+    content: attr(data-notice);
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 5px);
+    font: 500 12px var(--sans);
+    background: var(--ink);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    z-index: 4;
+    box-shadow: 0 3px 10px #1f2d490d;
+  }
+  .copy:not([data-notice="Copied"]) :global(svg:nth-child(2)),
+  .copy[data-notice="Copied"] :global(svg:first-child) { display: none }
+  @media (max-width: 480px) {
+    .copy:not([data-copy]) span:not(.sr-only) { display: none }
+  }
+</style>

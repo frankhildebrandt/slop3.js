@@ -1,0 +1,21 @@
+---
+import { href, link } from '../links.js'
+import Icon from './Icon.astro'
+---
+<section class="wrap">
+  <div>
+    <h2>Building with a coding agent?</h2>
+    <p class="body">Give it one small JSON file with imports, requirements and a working example for your task.</p>
+  </div>
+  <div class="actions">
+    <a href={link.agents} class="action primary">Agent guide <Icon name="arrow" /></a>
+    <a href={href('llms.txt')} class="action"><Icon name="file" /> llms.txt</a>
+  </div>
+</section>
+
+<style>
+  section { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; padding-block: clamp(52px, 6vw, 90px) }
+  h2 { margin-bottom: 10px; font-size: clamp(29px, 2.3vw, 36px) }
+  p { max-width: 580px }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap }
+</style>

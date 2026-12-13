@@ -1,0 +1,71 @@
+---
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+import Copy from '../components/Copy.astro'
+import Source from '../components/Source.astro'
+import RecipeIndex from '../components/RecipeIndex.astro'
+import { href, install, link, repository } from '../links.js'
+
+const index = href('llms.txt')
+const prompt = `Use slop3.js for the current task. Read ${new URL(index, Astro.site)} or run npx --no-install slop3 list in the consuming project. Choose the smallest matching module. Read its JSON recipe or run npx --no-install slop3 show <module> for the import, requirements, usage contract and TypeScript example. Keep imports on public subpaths. Check resource ownership, type-check the integration and report how it was tested.`
+const commands = [install, 'npx --no-install slop3 list', 'npx --no-install slop3 show geometry/loft'].join('\n')
+---
+<Layout title="Agent guide · slop3.js" description="Give a coding agent the smallest useful slop3.js recipe. Read the machine-readable catalog, retrieve one JSON example or use the offline CLI.">
+  <div class="wrap">
+    <div class="page-intro guide">
+      <div>
+        <div class="eyebrow"><Icon name="agent" /> Agent guide</div>
+        <h1>For coding agents</h1>
+        <p class="body">Find the smallest module for a task. Each JSON recipe includes the public import, dependencies, usage contract and a complete TypeScript example.</p>
+        <div class="links">
+          <a class="action primary" href={link.catalog}><Icon name="agent" /> agents.json</a>
+          <a class="action" href={index}><Icon name="file" /> llms.txt</a>
+          <Copy value={prompt} label="Copy prompt for a coding agent" text="Copy prompt" />
+        </div>
+      </div>
+      <div class="offline">
+        <Source lang="shell" title="Install and inspect" code={commands} />
+        <p>After installation both commands work offline. In a clone, use <code>node bin/slop3.mjs</code> in place of <code>npx --no-install slop3</code>.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <section>
+        <span>01</span>
+        <h2>Pick a runtime</h2>
+        <p>CPU and raw WebGPU modules work without Three.js. Choose a <code>three/</code> adapter for an existing r183 project. Check <code>requires</code> for device access.</p>
+      </section>
+      <section>
+        <span>02</span>
+        <h2>Read one recipe</h2>
+        <p>Open the <a href={link.recipe('geometry/loft')}>Loft JSON</a> for an example. Use <code>code</code> for the named imports and <code>contract</code> for ownership rules. The copy icon in the index copies the CLI command.</p>
+      </section>
+      <section>
+        <span>03</span>
+        <h2>Verify the result</h2>
+        <p>Type-check the consumer. For rendering, change visibility and draw again. Remove a mesh, recreate the view and check cleanup. <a href={repository + '/blob/main/AGENTS.md'}>Read AGENTS.md</a></p>
+      </section>
+    </div>
+    <RecipeIndex />
+  </div>
+</Layout>
+
+<style>
+  .guide { display: grid; grid-template-columns: 1fr minmax(390px, .96fr); gap: clamp(36px, 5vw, 78px); align-items: center }
+  .links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 24px }
+  .links :global(.copy) { color: var(--blue); font-weight: 550; font-size: 15px; height: 44px }
+  .offline { min-width: 0 }
+  .offline p { color: var(--body); font-size: 14px; line-height: 1.6 }
+  p code { font-size: .91em; color: var(--ink) }
+  p a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4vw; padding-block: 35px 54px }
+  .steps h2 { font-size: 22px; letter-spacing: -.035em; margin-block: 11px }
+  .steps span { font: 550 14px var(--mono); color: var(--blue) }
+  .steps p { color: var(--body); font-size: 15px; line-height: 1.62 }
+  @media (max-width: 940px) {
+    .guide { grid-template-columns: 1fr }
+    .steps { padding-top: 10px }
+  }
+  @media (max-width: 740px) {
+    .steps { grid-template-columns: 1fr; gap: 26px; padding-bottom: 38px }
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import { groups, modules } from '../catalog.js'
+import { link } from '../links.js'
+import Search from './Search.astro'
+import EmptyResults from './EmptyResults.astro'
+import Copy from './Copy.astro'
+import Icon from './Icon.astro'
+---
+<section class="recipes">
+  <div class="search-bar">
+    <h2>Recipe index <span data-count role="status">{modules.length} modules</span></h2>
+    <Search />
+  </div>
+  <EmptyResults />
+  {groups.map(({ title, slug, items }) => (
+    <section data-group={slug}>
+      <h3>{title}</h3>
+      {items.map(({ id, recipe, search }) => (
+        <article data-search={search}>
+          <div class="task">
+            <a href={link.snippet(id)}><code>{recipe.import}</code></a>
+            <p>{recipe.task}</p>
+          </div>
+          <div class="requirements">{recipe.requires.length ? recipe.requires.join(' · ') : 'CPU'}</div>
+          <div class="endpoints">
+            <a class="json" href={link.recipe(id)} aria-label={`JSON for ${id}`}>JSON <Icon name="external" size={15} /></a>
+            <a href={link.snippet(id)} aria-label={`TS snippet for ${id}`}>TS</a>
+            <Copy value={`npx --no-install slop3 show ${id}`} label={`Copy CLI command for ${id}`} text="" />
+          </div>
+        </article>
+      ))}
+    </section>
+  ))}
+</section>
+
+<style>
+  .recipes { padding-block: 55px 72px; border-top: 1px solid var(--line) }
+  .search-bar {
+    display: grid;
+    grid-template-columns: 1fr minmax(260px, 348px);
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: white;
+    padding-block: 14px;
+  }
+  h2 { font-size: 31px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center }
+  h2 span { font: 500 12px var(--mono); letter-spacing: 0; color: var(--muted) }
+  h3 { background: var(--wash); padding: 11px 16px; border-radius: 7px; font: 560 13px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--body) }
+  article {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr minmax(145px, 20%) auto;
+    column-gap: 22px;
+    padding: 19px 16px;
+  }
+  article + article { border-top: 1px solid var(--line) }
+  article:last-child { margin-bottom: 16px }
+  .task { min-width: 0 }
+  code { font-size: 15px; font-weight: 560; letter-spacing: -.03em; overflow-wrap: anywhere }
+  p { margin-top: 4px; font-size: 14px; color: var(--body); max-width: 660px }
+  a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px }
+  .requirements { color: var(--muted); font-size: 14px }
+  .endpoints, .json { display: flex; align-items: center; gap: 4px }
+  .endpoints { gap: 15px; color: var(--body); font: 550 14px var(--mono) }
+  .json { color: var(--blue) }
+  @media (max-width: 810px) {
+    article { grid-template-columns: minmax(0,1fr) auto; padding-inline: 4px; column-gap: 14px }
+    .task { grid-column: 1/-1; margin-bottom: 12px }
+    .endpoints { gap: 12px }
+    .requirements { font-size: 13px }
+  }
+  @media (max-width: 670px) {
+    .recipes { padding-block: 26px 45px }
+    .search-bar { grid-template-columns: 1fr; position: static; margin-bottom: 6px }
+  }
+</style>

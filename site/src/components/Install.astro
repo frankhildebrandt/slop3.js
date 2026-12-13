@@ -1,0 +1,33 @@
+---
+import { install } from '../links.js'
+import Copy from './Copy.astro'
+---
+<div class="install" data-source>
+  <span aria-hidden="true">$</span>
+  <code>{install}</code>
+  <Copy label="Copy install command" text="" />
+</div>
+
+<style>
+  .install {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #f5f7fb;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 4px 5px 4px 15px;
+    color: #56647c;
+    font: 450 13px/1.6 var(--mono);
+  }
+  code { color: #263347; letter-spacing: -.025em; overflow-wrap: anywhere }
+  span { user-select: none; color: var(--blue); font-weight: 650 }
+  @media (max-width: 540px) {
+    .install { font-size: 12px; gap: 8px; padding-left: 11px }
+  }
+  @media (max-width: 395px) {
+    .install { font-size: 11px; gap: 5px; padding-left: 9px }
+  }
+</style>

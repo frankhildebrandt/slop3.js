@@ -1,0 +1,97 @@
+---
+import { href, link, repository } from '../links.js'
+import Brand from './Brand.astro'
+import Icon from './Icon.astro'
+
+const links = [
+  [href(), 'Overview'],
+  [link.modules, 'Modules'],
+  [link.snippets, 'Snippets'],
+  [link.agents, 'For agents'],
+]
+const active = (url: string) => url === href() ? Astro.url.pathname === url : Astro.url.pathname.startsWith(url)
+---
+<header>
+  <div class="wrap bar">
+    <Brand />
+    <nav aria-label="Main navigation" id="main-nav">
+      {links.map(([url, title]) => <a href={url} aria-current={active(url) ? 'page' : undefined}>{title}</a>)}
+      <a href={link.demo('voxel/surfaces')}>Live demos <Icon name="external" size={15} /></a>
+    </nav>
+    <a class="github" href={repository} aria-label="GitHub repository">
+      <Icon name="github" size={20} /> <span>GitHub</span>
+    </a>
+    <button type="button" id="menu" aria-expanded="false" aria-controls="main-nav" aria-label="Toggle navigation">
+      <Icon name="menu" size={22} />
+      <Icon name="close" size={22} />
+    </button>
+  </div>
+</header>
+
+<script>
+  const menu = document.getElementById('menu')!
+  const nav = document.getElementById('main-nav')!
+  menu.addEventListener('click', () => {
+    menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'))
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      menu.setAttribute('aria-expanded', 'false')
+      menu.focus()
+    }
+  })
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && !menu.contains(event.target) && !nav.contains(event.target)) {
+      menu.setAttribute('aria-expanded', 'false')
+    }
+  })
+</script>
+
+<style>
+  header {
+    background: white;
+    position: relative;
+    border-bottom: 1px solid var(--line);
+    z-index: 10;
+  }
+  .bar { height: var(--header); display: flex; align-items: center; justify-content: space-between }
+  nav, nav a, .github { display: flex; align-items: center }
+  nav { height: 100%; gap: clamp(22px, 2.6vw, 42px) }
+  nav a, .github { font-size: 15px; font-weight: 530; letter-spacing: -.02em }
+  nav a { position: relative; color: #465065; gap: 4px; height: 100% }
+  nav a:where([aria-current], :hover) { color: var(--blue) }
+  nav a[aria-current]::after {
+    content: '';
+    background: var(--blue);
+    position: absolute;
+    bottom: -1px;
+    width: 100%;
+    height: 2px;
+  }
+  .github { gap: 9px; border: 1px solid var(--edge); padding: 9px 15px; border-radius: 9px }
+  .github:hover { background: var(--wash); border-color: #bfc8d8 }
+  #menu { display: none }
+  @media (max-width: 810px) {
+    .bar { gap: 8px }
+    .github { margin-left: auto; border: none; padding: 10px }
+    .github span { display: none }
+    #menu { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -8px }
+    #menu[aria-expanded="false"] :global(svg:last-child),
+    #menu[aria-expanded="true"] :global(svg:first-child) { display: none }
+    nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      height: auto;
+      padding: 12px var(--pad) 18px;
+      background: white;
+      border-bottom: 1px solid var(--edge);
+      box-shadow: 0 24px 32px #172a4412;
+    }
+    nav a { height: 44px }
+    nav a[aria-current]::after { display: none }
+    .bar:has(#menu[aria-expanded="true"]) nav { display: block }
+  }
+</style>

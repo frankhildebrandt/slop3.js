@@ -45,6 +45,11 @@
   "scripts": {
     "dev": "vite demo",
     "build:demo": "vite build demo",
+    "dev:site": "npm run site:demos && npm --prefix site run dev --",
+    "build:site": "npm run site:demos && npm --prefix site run build",
+    "check:site": "npm --prefix site run check && npm run build:site && node tools/check-site.mjs",
+    "preview:site": "npm --prefix site run preview --",
+    "site:demos": "vite build demo --mode site --outDir ../site/public/demos --emptyOutDir",
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",
     "typecheck": "npm run build && tsc --noEmit",

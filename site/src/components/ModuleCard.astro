@@ -1,0 +1,43 @@
+---
+import type { Module } from '../catalog.js'
+import { link } from '../links.js'
+import Icon from './Icon.astro'
+import Runtime from './Runtime.astro'
+
+interface Props { entry: Module }
+const { entry } = Astro.props
+const { id, title, recipe } = entry
+---
+<article data-search={entry.search}>
+  <div class="row-heading">
+    <h3><a href={link.snippet(id)}>{title}</a></h3>
+    <Runtime entry={entry} />
+  </div>
+  <code>{recipe.import}</code>
+  <p>{recipe.task}</p>
+  <div class="links">
+    <a href={link.snippet(id)} aria-label={`View ${id} snippet`}><Icon name="code" size={17} /> Snippet</a>
+    <a href={link.demo(id)} aria-label={`Live demo for ${id}`}>Live demo <Icon name="external" size={15} /></a>
+  </div>
+</article>
+
+<style>
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: clamp(18px, 1.65vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: border-color .16s, box-shadow .16s;
+  }
+  article:has(a:hover) { border-color: #becffb; box-shadow: 0 6px 24px #2839710a }
+  h3 { letter-spacing: -.032em }
+  h3 a:hover { color: var(--blue) }
+  code { font-size: 13px; color: var(--blue); overflow-wrap: anywhere; letter-spacing: -.03em }
+  p { color: var(--body); font-size: 15px; margin-block: 6px 14px; line-height: 1.6 }
+  .links { margin-top: auto; display: flex; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line) }
+  .links a { display: flex; align-items: center; font-size: 14px; font-weight: 540; gap: 7px }
+  .links a:hover { color: var(--blue) }
+</style>

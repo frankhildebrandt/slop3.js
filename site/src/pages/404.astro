@@ -1,0 +1,26 @@
+---
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+import { href, link } from '../links.js'
+---
+<Layout title="Page not found · slop3.js" description="Return to the slop3.js module catalog or open a working TypeScript example.">
+  <div class="wrap">
+    <div class="page-intro">
+      <div class="eyebrow">404 / Page not found</div>
+      <h1>Looking for a module?</h1>
+      <p class="body">Search by task, import path or export name to find its current example.</p>
+      <a href={link.modules} class="action primary">Explore modules <Icon name="arrow" /></a>
+    </div>
+    <img src={href('art/exploded.webp')} width="1440" height="1368" alt="" />
+  </div>
+</Layout>
+
+<style>
+  .wrap { display: flex; align-items: center; min-height: 72vh; justify-content: space-between; gap: 18px }
+  img { width: 42%; height: auto }
+  a { margin-top: 24px }
+  @media (max-width: 750px) {
+    .wrap { flex-direction: column; justify-content: center; padding-bottom: 40px }
+    img { width: min(90%, 355px) }
+  }
+</style>

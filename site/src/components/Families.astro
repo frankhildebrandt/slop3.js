@@ -1,0 +1,84 @@
+---
+import { groups, modules } from '../catalog.js'
+import { href, link } from '../links.js'
+import Icon from './Icon.astro'
+---
+<section class="wrap">
+  <div class="row-heading">
+    <h2>Module families</h2>
+    <a href={link.modules} class="link">All {modules.length} modules <Icon name="arrow" /></a>
+  </div>
+  <div class="families">
+    {groups.map(({ slug, title, items, detail }) => (
+      <a href={link.modules + '#' + slug}>
+        <div class="object">
+          <img src={href(`art/${slug}.webp`)} width="650" height="494" alt="" loading="lazy" />
+        </div>
+        <div class="family">
+          <h3>{title}</h3>
+          <span>{items.length}</span>
+          <Icon name="external" size={18} />
+        </div>
+        <p>{detail}</p>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  section { padding-block: clamp(38px, 4vw, 62px) clamp(64px, 6vw, 96px) }
+  .families { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 25px }
+  .families a {
+    border: 1px solid var(--line);
+    padding: clamp(14px, 1.45vw, 23px);
+    border-radius: 16px;
+    background: linear-gradient(165deg, white 0%, #f5f8fc 100%);
+  }
+  .families a:hover { border-color: #b4c9ff; box-shadow: 0 12px 37px #1b39790c }
+  .object { position: relative; margin-inline: auto; width: 96%; max-width: 208px }
+  img { height: auto; position: relative; transition: transform .35s cubic-bezier(.22,.61,.36,1) }
+  a:hover img { transform: translateY(-5px) scale(1.05) }
+  .object::before {
+    content: '';
+    position: absolute;
+    height: 12%;
+    bottom: -6%;
+    left: 9%;
+    width: 82%;
+    background: radial-gradient(ellipse closest-side, #26385c2b, transparent);
+    filter: blur(5px);
+  }
+  .family { display: flex; align-items: center; gap: 8px; margin-block: 24px 5px }
+  .family span {
+    font: 520 12px/1.5 var(--mono);
+    background: #e8eef6;
+    border-radius: 5px;
+    padding: 1px 6px;
+    color: #526079;
+  }
+  .family :global(svg) { margin-left: auto; color: #72809a }
+  a:hover :is(h3, :global(svg)) { color: var(--blue) }
+  p { font-size: 14px; color: var(--muted); letter-spacing: -.01em }
+  @media (max-width: 1040px) {
+    .families { gap: 11px }
+    .families a { padding: 14px }
+    .family { gap: 6px }
+    h3 { font-size: 18px }
+    p { font-size: 13px }
+  }
+  @media (max-width: 900px) {
+    .families { grid-template-columns: repeat(3, 1fr) }
+  }
+  @media (max-width: 630px) {
+    .row-heading h2 { font-size: 24px }
+    .row-heading { gap: 8px }
+    .row-heading .link { font-size: 13px }
+    .families { grid-template-columns: repeat(2, 1fr); margin-top: 20px }
+    .families a:last-child { grid-column: 1/-1; display: grid; grid-template-columns: 44% 1fr; gap: 3px 14px; align-items: center }
+    .families a:last-child .object { grid-row: span 2; width: 80% }
+    .families a:last-child .family { align-self: end }
+    .families a:last-child p { align-self: start }
+    .family { margin-block: 16px 4px }
+    .family :global(svg) { width: 15px }
+  }
+</style>
