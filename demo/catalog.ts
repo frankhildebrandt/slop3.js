@@ -28,12 +28,12 @@ export const demos: Entry[] = [
   },
   {
     id: 'geometry', group: 'Core', title: 'Geometry', icon: 'geometry',
-    description: 'Inspect area-weighted vertex normals and the bounding box of a changing mesh.',
+    description: 'Inspect vertex normals, bounds and a checkerboard projected with box UVs.',
     load: () => import('./core/geometry.js'),
   },
   {
     id: 'geometry/loft', group: 'Core', title: 'Loft', icon: 'loft',
-    description: 'Reshape the rings of a vase and compare the profile with its lofted surface.',
+    description: 'Reshape a vase and compare open elliptical rings with closed, rounded-square contours.',
     load: () => import('./core/loft.js'),
   },
   {
@@ -87,8 +87,8 @@ export const demos: Entry[] = [
     load: () => import('./voxel/vertices.js'),
   },
   {
-    id: 'voxel/sections', group: 'Voxel', title: 'Voxel Sections', icon: 'boxes',
-    description: 'Move across a voxel island and submit only the sections in the camera frustum.',
+    id: 'voxel/sections', group: 'Voxel', title: 'Voxel Sections', icon: 'sections',
+    description: 'Color the island by section, then zoom and pan to see how many triangles the camera skips.',
     load: () => import('./voxel/sections.js'),
   },
   {
@@ -97,13 +97,13 @@ export const demos: Entry[] = [
     load: () => import('./gpu/webgpu.js'),
   },
   {
-    id: 'webgpu/uniform-block', group: 'WebGPU', title: 'Uniform Block', icon: 'ranges',
-    description: 'See how a transform and a tint occupy five aligned rows in a uniform buffer.',
+    id: 'webgpu/uniform-block', group: 'WebGPU', title: 'Uniform Block', icon: 'matrix',
+    description: 'Adjust the transform or tint to highlight the values that changed in the uniform buffer.',
     load: () => import('./gpu/uniform-block.js'),
   },
   {
-    id: 'webgpu/texture-bindings', group: 'WebGPU', title: 'Texture Bindings', icon: 'views',
-    description: 'Swap textures or samplers and track how often the bind group changes.',
+    id: 'webgpu/texture-bindings', group: 'WebGPU', title: 'Texture Bindings', icon: 'texture',
+    description: 'Change the pattern, swap textures or switch filters to see when WebGPU needs a new bind group.',
     load: () => import('./gpu/texture-bindings.js'),
   },
   {

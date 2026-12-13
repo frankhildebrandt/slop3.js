@@ -1,6 +1,7 @@
 import { indexedNormals, positionBounds } from 'slop3.js/geometry'
 import type { DemoContext } from '../context.js'
 import { drawing, path, type Point } from '../drawing.js'
+import { checkerboard, projectTexture } from './box-uvs.js'
 
 function ripple(height: number) {
   const positions: number[] = [], indices: number[] = []
@@ -54,17 +55,20 @@ function arrow(ctx: CanvasRenderingContext2D, [x, y]: Point, [dx, dy]: Point) {
 
 export default function geometry({ canvas, slider, toggle, frame, stats }: DemoContext) {
   const height = slider('Wave height', 0, 80, 54)
+  const textured = toggle('Box UVs', false)
   const showNormals = toggle('Vertex normals', true)
   const showBounds = toggle('Bounds', true)
+  const pattern = checkerboard(canvas.getContext('2d')!)
   let previous = ''
 
   frame(() => {
-    const state = [height(), showNormals(), showBounds(), canvas.width, canvas.height].join()
+    const state = [height(), textured(), showNormals(), showBounds(), canvas.width, canvas.height].join()
     if (state === previous) return
     previous = state
     const ctx = drawing(canvas, 680, 425)
     const mesh = ripple(height())
     const { vertices, triangles, normals } = mesh
+    const texture = textured() ? projectTexture(pattern, vertices, triangles) : undefined
     const points: Point[] = []
     for (let i = 0; i < vertices.length; i += 3) points.push(project(vertices[i], vertices[i + 1], vertices[i + 2]))
 
@@ -77,7 +81,10 @@ export default function geometry({ canvas, slider, toggle, frame, stats }: DemoC
       path(ctx, [points[a], points[b], points[c]])
       ctx.closePath()
       ctx.fill()
-      ctx.stroke()
+      if (texture) {
+        ctx.fillStyle = texture(i, points[a], points[b], points[c])
+        ctx.fill()
+      } else ctx.stroke()
     }
     if (showBounds()) bounds(ctx, mesh.bounds)
     if (showNormals()) {

@@ -35,9 +35,14 @@ for (const group of new Set(demos.map(demo => demo.group))) {
   }
 }
 
+function revealCurrent() {
+  nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+}
+
 function menu(open: boolean) {
   byId('menu').setAttribute('aria-expanded', String(open))
   document.body.classList.toggle('menu-open', open)
+  if (open) revealCurrent()
 }
 byId('menu').onclick = () => menu(!document.body.classList.contains('menu-open'))
 nav.onclick = () => menu(false)
@@ -69,6 +74,7 @@ function render() {
     if (link.hash === '#' + id) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
+  revealCurrent()
   stage.dataset.scene = id
   byId('controls-label').textContent = current.controlsTitle ?? 'Controls'
   exampleCode = examples['../' + recipe(current).example]

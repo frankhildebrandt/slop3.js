@@ -64,7 +64,7 @@ export default function skyHarmonics({ canvas, frame, slider, stats }: DemoConte
     ctx.translate(stacked ? 0 : -180, stacked ? -152 : 4)
     const faces = sky(ctx, angle() * Math.PI / 180, intensity())
     projectCubeFaces(faces, size, probe)
-    ctx.font = '600 16px system-ui'
+    ctx.font = stacked ? '600 20px system-ui' : '600 16px system-ui'
     ctx.textAlign = 'center'
     ctx.fillStyle = '#344d74'
     ctx.fillText('Sky cubemap', 0, 166)

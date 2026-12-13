@@ -18,7 +18,8 @@ export default function cache(context: DemoContext) {
     let bakes = 0
     const tiles = sequence.slice(0, requests()).map((id, i) => {
       let hit = true
-      const result = images.getOrCreate([id, seed(), width].join(), () => {
+      const key = JSON.stringify(['swatch-v1', id, seed(), width, 'color'])
+      const result = images.getOrCreate(key, () => {
         hit = false
         bakes++
         return bakeMaterial(recipes[id]({ seed: seed() }), { width, maps: ['color'] as const })

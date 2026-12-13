@@ -99,7 +99,7 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
 
   async function start() {
     if (runtime(entry) === 'WebGPU' && !navigator.gpu) {
-      throw new Error('WebGPU is unavailable. Open this demo on localhost or HTTPS in a WebGPU browser, or try a Core or Voxel demo.')
+      throw new Error('WebGPU is unavailable. Open this demo on localhost or HTTPS in a WebGPU browser, or try Voxel Surfaces or Uniform Block on the CPU.')
     }
     const { default: setup } = await entry.load()
     if (signal.aborted) return

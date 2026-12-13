@@ -1,4 +1,7 @@
 const shapes = {
+  sections: '<path d="m12 2 9 5v10l-9 5-9-5V7zm-9 5 9 5 9-5m-9 5v10M7.5 4.5l9 5v10m0-15-9 5v10M3 12l9 5 9-5"/>',
+  matrix: '<path d="M6 3H3v18h3M18 3h3v18h-3M8 7h2m4 0h2m-8 5h2m4 0h2m-8 5h2m4 0h2"/>',
+  texture: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12a9 9 0 0 0 9-9m0 18a9 9 0 0 1 9-9M3 17A14 14 0 0 0 17 3"/>',
   wave: '<path d="M2 12c4-20 6 20 10 0s6 20 10 0"/>',
   warp: '<path d="M3 7c6 4 12-4 18 0M3 12c6 4 12-4 18 0M3 17c6 4 12-4 18 0"/>',
   levels: '<path d="M4 19v-5m4 5V9m4 10V4m4 15V8m4 11v-7"/>',

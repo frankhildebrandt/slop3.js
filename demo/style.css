@@ -82,6 +82,7 @@ nav h2 {
 nav h2:first-child { margin-top: 0 }
 nav a {
   display: flex;
+  scroll-margin-block: 12px;
   gap: 12px;
   padding: 0 13px;
   height: 42px;
@@ -197,7 +198,10 @@ pre { padding: 20px; background: #121c30; color: #e7efff; max-height: 55vh; over
   .repo span, #runtime, #hint { display: none }
   #gpu-status { font-size: 11px; gap: 6px }
   h1 { font-size: 23px }
-  #stage[data-scene="voxel/vertices"]:not(.expanded) { min-height: 510px }
+  #stage[data-scene="webgpu/uniform-block"]:not(.expanded) { min-height: 570px }
+  #stage:is([data-scene="voxel/vertices"], [data-scene="geometry/loft"], [data-scene="three/sky-harmonics"]):not(.expanded) {
+    min-height: 510px;
+  }
   .camera-tools { bottom: 10px; right: 10px }
   .camera-tools button { width: 34px; height: 34px }
   #controls { gap: 16px }
@@ -207,6 +211,7 @@ pre { padding: 20px; background: #121c30; color: #e7efff; max-height: 55vh; over
   #copy svg { display: none }
 }
 @media (max-width: 390px) {
-  #controls { grid-template-columns: 1fr }
+  #controls { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) }
+  #controls label:last-child:nth-child(odd) { grid-column: 1 / -1 }
   #gpu-status { font-size: 10px }
 }

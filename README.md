@@ -21,7 +21,14 @@ npm run dev
 
 Open the local URL printed by Vite. Each module has an interactive demo with live counts, controls and a copyable TypeScript example. Start with **Voxel Surfaces** and turn off **Cull hidden faces** to see how the triangle count changes. Use the sidebar or the left and right arrow keys to switch demos. Append a module path such as `#three/batches` to the URL to open it directly.
 
-Demos marked CPU use Canvas 2D, including Box Culling, Geometry Views, Sky Harmonics and Surface Geometry. Demos marked WebGPU require a WebGPU device and a secure context such as localhost or HTTPS. Vite watches both the app and the library sources. Run `npm run build:demo` to produce the standalone site in `demo/dist/`. The demo app stays out of the npm package.
+Demos marked CPU use Canvas 2D. Demos marked WebGPU require a WebGPU device and a secure context such as localhost or HTTPS.
+
+- In **Geometry** (`#geometry`), enable **Box UVs** to project a checkerboard onto the wave. In **Loft** (`#geometry/loft`), toggle **Contours** to compare open rings with a closed solid.
+- In **Uniform Block** (`#webgpu/uniform-block`), change the tint or translation to highlight the affected floats and read their byte offsets. This runs on the CPU.
+- In **Texture Bindings** (`#webgpu/texture-bindings`), change **Repeats** to upload pixels to the same texture. Switch **Warm tile** or **Linear filter** to create a new bind group.
+- In **Voxel Sections** (`#voxel/sections`), enable **Section colors** and zoom in. The counters show how many triangles were submitted and how many were culled.
+
+Vite watches both the app and the library sources. Run `npm run build:demo` to produce the standalone site in `demo/dist/`. The demo app stays out of the npm package.
 
 ## Find a recipe
 
