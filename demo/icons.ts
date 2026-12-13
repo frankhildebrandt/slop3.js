@@ -1,4 +1,6 @@
 const shapes = {
+  spring: '<path d="M2 12h3l2-8 3 16 4-16 3 16 2-8h3"/>',
+  rounded: '<rect x="3" y="3" width="18" height="18" rx="6"/><path d="M8 12a4 4 0 0 1 4-4h5"/>',
   shadow: '<circle cx="6" cy="6" r="3"/><path d="M3 20h18l-6-5H9zm6 0V9h6v6M11 3l2-1M2 11l1-1M10 6h3"/>',
   fullscreen: '<path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/><rect x="7" y="8" width="10" height="8" rx="1"/>',
   sky: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18m-16 6 4-4m6-8 3-2"/>',

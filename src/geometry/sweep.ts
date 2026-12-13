@@ -25,17 +25,20 @@ function perpendicular([x, y, z]: Point3, [u, v, w]: Point3) {
   return unit(y * w - z * v, z * u - x * w, x * v - y * u)
 }
 
-/** Sweep a closed tube along the supplied centers. Taper an end to a point with zero width and thickness. */
-export function sweep(stations: readonly Station[], sides = 8): MeshTemplate {
+/** Cap both ends by default. A loop connects the last station to the first, so supply each only once. */
+export function sweep(stations: readonly Station[], sides = 8, loop = false): MeshTemplate {
   checkSections(stations.length, sides)
   const points: number[] = []
   const last = stations.length - 1
+  if (loop && (last < 2 || stations[0].center.every((p, k) => p === stations[last].center[k]))) {
+    throw new RangeError('A loop needs at least three stations without a repeated endpoint.')
+  }
   for (const [index, { center, width, thickness, facing }] of stations.entries()) {
     if (width < 0 || thickness < 0 || !Number.isFinite(width) || !Number.isFinite(thickness)) {
       throw new RangeError('Expected finite nonnegative half sizes.')
     }
-    const next = stations[Math.min(index + 1, last)].center
-    const previous = stations[Math.max(index - 1, 0)].center
+    const next = stations[index + 1]?.center ?? (loop ? stations[0].center : center)
+    const previous = stations[index - 1]?.center ?? (loop ? stations[last].center : center)
     const tangent = unit(next[0] - previous[0], next[1] - previous[1], next[2] - previous[2])
     const across = perpendicular(tangent, facing)
     const up = perpendicular(across, tangent)
@@ -46,5 +49,5 @@ export function sweep(stations: readonly Station[], sides = 8): MeshTemplate {
     }
   }
   const caps = [stations[0].swatch ?? 0, stations[last].swatch ?? 0] as const
-  return { points, triangles: connectSections(stations, sides, caps) }
+  return { points, triangles: connectSections(stations, sides, loop ? 'loop' : caps) }
 }

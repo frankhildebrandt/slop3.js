@@ -64,6 +64,21 @@ test('sweep uses the path tangent at bends and each endpoint palette for its cap
   expect(swatches(tube)).toEqual([...Array(18).fill(2), 3, 3])
 })
 
+test('a sweep loop wraps the tangent and uses the last palette to join the first ring without caps', () => {
+  const loop: Station[] = [
+    { ...start, center: [1, 0, 0] }, { ...start, center: [0, 1, 0] },
+    { ...start, center: [-1, 0, 0] }, { ...end, center: [0, -1, 0] },
+  ]
+  const mesh = sweep(loop, 4, true)
+  expect(mesh.points).toHaveLength(4 * 4 * 3)
+  expect(mesh.points.slice(0, 3)).toEqual([1.5, 0, 0])
+  expect(mesh.points.slice(-12, -9)).toEqual([0, -1.5, 0])
+  expect(swatches(mesh)).toEqual([...Array(24).fill(2), ...Array(8).fill(3)])
+  expect(mesh.triangles.slice(-8)).toEqual([15, 0, 12, 3, 15, 3, 0, 3])
+  expect(() => sweep([start, end], 4, true)).toThrow(RangeError)
+  expect(() => sweep([...loop, loop[0]], 4, true)).toThrow(RangeError)
+})
+
 test('invalid sections, dimensions and undefined path frames fail before producing a broken mesh', () => {
   const ring = { y: 0, radius: [1, 1] } as const
   expect(() => loft([ring])).toThrow(RangeError)

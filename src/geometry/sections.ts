@@ -11,19 +11,22 @@ export function checkSections(count: number, sides: number) {
 
 /** Keep the same vertex count at poles so adjacent bands and their swatches retain stable indices. */
 export function connectSections(sections: readonly { swatch?: number }[], sides: number,
-  caps?: readonly [start: number, end: number]) {
+  ends?: readonly [start: number, end: number] | 'loop') {
   const triangles: number[] = []
-  for (let row = 0; row < sections.length - 1; row++) {
+  const bands = ends === 'loop' ? sections.length : sections.length - 1
+  for (let row = 0; row < bands; row++) {
     const swatch = sections[row].swatch ?? 0
+    const current = row * sides, next = (row + 1) % sections.length * sides
     for (let side = 0; side < sides; side++) {
-      const a = row * sides + side, b = row * sides + (side + 1) % sides
-      triangles.push(a, b + sides, b, swatch, a, a + sides, b + sides, swatch)
+      const right = (side + 1) % sides
+      triangles.push(current + side, next + right, current + right, swatch,
+        current + side, next + side, next + right, swatch)
     }
   }
-  if (caps) {
+  if (ends && ends !== 'loop') {
     const last = (sections.length - 1) * sides
-    for (let i = 1; i < sides - 1; i++) triangles.push(0, i, i + 1, caps[0])
-    for (let i = 1; i < sides - 1; i++) triangles.push(last, last + i + 1, last + i, caps[1])
+    for (let i = 1; i < sides - 1; i++) triangles.push(0, i, i + 1, ends[0])
+    for (let i = 1; i < sides - 1; i++) triangles.push(last, last + i + 1, last + i, ends[1])
   }
   return triangles
 }

@@ -1,5 +1,5 @@
 ---
-import { href } from '../links.js'
+import { href, repository } from '../links.js'
 import Icon from './Icon.astro'
 
 const views = [
@@ -19,6 +19,15 @@ const views = [
         alt={i === 0 ? 'A modular cube of polished blue, glass, marble and brushed steel blocks' : ''}
         fetchpriority={i === 0 ? 'high' : 'low'} class={file} />
     ))}
+    <canvas data-model="cube" tabindex="0" role="group" aria-label="Modular cube. Drag or use arrow keys to rotate. Home resets the view."
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
+    <div class="tools">
+      <span><Icon name="orbit" /> Drag to rotate</span>
+      <button data-reset type="button" aria-label="Reset view" title="Reset view"><Icon name="reset" size={17} /></button>
+      <button data-motion type="button" aria-label="Pause animation">
+        <Icon name="pause" size={17} /><Icon name="play" size={17} />
+      </button>
+    </div>
   </div>
   <fieldset>
     <legend class="sr-only">Cube view</legend>
@@ -30,7 +39,12 @@ const views = [
       </label>
     ))}
   </fieldset>
+  <a class="source" href={repository + '/tree/main/site/src/showcase'}><Icon name="code" size={15} /> Scene source</a>
 </figure>
+
+<script>
+  import '../showcase/index.js'
+</script>
 
 <style>
   figure {
@@ -78,7 +92,7 @@ const views = [
     background: radial-gradient(ellipse closest-side, #243e7552, #435d851a 67%, transparent);
     filter: blur(12px);
   }
-  img {
+  img, canvas {
     position: absolute;
     height: 102%;
     width: 100%;
@@ -86,6 +100,38 @@ const views = [
     transition: opacity .22s ease, transform .38s cubic-bezier(.22,.61,.36,1);
     filter: drop-shadow(0 12px 9px #2047840c);
   }
+  canvas { visibility: hidden; cursor: grab; touch-action: pan-y; border-radius: 16px }
+  canvas:active { cursor: grabbing }
+  canvas[data-ready] { visibility: visible }
+  .scene:has([data-ready]) img { visibility: hidden }
+  .tools {
+    position: absolute;
+    top: 1%;
+    left: 4%;
+    right: 4%;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
+    color: var(--body);
+  }
+  [data-ready] + .tools { display: flex }
+  .tools span, .source { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500 }
+  .tools span { margin-right: auto }
+  .tools button {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: #ffffffdd;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    pointer-events: auto;
+  }
+  .tools button:hover { color: var(--blue); border-color: #b4c9ff }
+  [data-motion="playing"] :global(svg:last-child), [data-motion="paused"] :global(svg:first-child) { display: none }
+  .source { margin-top: 12px; color: var(--muted) }
+  .source:hover { color: var(--blue) }
   figure:has([value="exploded"]:not(:checked)) .exploded,
   figure:has([value="blueprint"]:not(:checked)) .blueprint,
   figure:has([value="assembly"]:not(:checked)) .assembly {
@@ -120,6 +166,7 @@ const views = [
   label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 1px }
   @media (max-width: 950px) {
     label { padding: 8px 10px; font-size: 12px }
+    .tools { inset-inline: 0; top: -1% }
   }
   @media (max-width: 760px) {
     figure { padding-block: 8px 32px }

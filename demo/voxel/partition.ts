@@ -5,8 +5,8 @@ import { island, key } from './island.js'
 export const sectionSize = 4
 
 /** Share neighbor tests across section boundaries while keeping all positions local. */
-export function partition() {
-  const blocks = island(12, 0)
+export function partition(treeCount = 12) {
+  const blocks = island(treeCount, 0)
   const chunks = new Map<number, { x: number, y: number, z: number, mesh: SurfaceBuffer }>()
   const origin = (n: number) => Math.floor(n / sectionSize) * sectionSize
   for (const { x, y, z, color } of blocks.values()) {

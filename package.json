@@ -1,6 +1,6 @@
 {
   "name": "slop3.js",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Composable 3D rendering modules for WebGPU, with optional Three.js adapters and offline agent recipes.",
   "license": "MIT",
   "repository": "github:frankhildebrandt/slop3.js",
@@ -11,9 +11,11 @@
     "slop3": "./bin/slop3.mjs"
   },
   "exports": {
+    "./animation/spring": "./dist/animation/spring.js",
     "./frustum": "./dist/frustum.js",
     "./geometry": "./dist/geometry.js",
     "./geometry/loft": "./dist/geometry/loft.js",
+    "./geometry/rounded-box": "./dist/geometry/rounded-box.js",
     "./geometry/sweep": "./dist/geometry/sweep.js",
     "./materials": "./dist/materials.js",
     "./materials/patterns": "./dist/materials/patterns.js",
@@ -52,6 +54,8 @@
     "build:site": "npm run site:demos && npm --prefix site run build",
     "check:site": "npm --prefix site run check && npm run build:site && node tools/check-site.mjs",
     "preview:site": "npm --prefix site run preview --",
+    "art:site": "npm --prefix site run art",
+    "test:site": "npm --prefix site run test",
     "site:demos": "vite build demo --mode site --outDir ../site/public/demos --emptyOutDir",
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",
