@@ -27,6 +27,8 @@
     "./agents.json": "./agents.json"
   },
   "scripts": {
+    "dev": "vite demo",
+    "build:demo": "vite build demo",
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",
     "typecheck": "npm run build && tsc --noEmit",

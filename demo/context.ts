@@ -1,0 +1,12 @@
+export interface DemoContext {
+  canvas: HTMLCanvasElement
+  signal: AbortSignal
+  slider(label: string, min: number, max: number, initial: number, step?: number): () => number
+  toggle(label: string, initial: boolean): () => boolean
+  stats(values: Record<string, string | number>): void
+  onDispose(callback: () => void): void
+  /** Draw until the view is disposed. The frame delta is in seconds. */
+  frame(callback: (dt: number) => void): void
+}
+
+export type Demo = (context: DemoContext) => void | Promise<void>

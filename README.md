@@ -10,6 +10,19 @@ npm install git+https://github.com/frankhildebrandt/slop3.js.git
 
 Use Node.js 22.12+ and npm with Git. The Git install builds ESM and TypeScript declarations. Keep the resolved commit in your lockfile. For a prebuilt package, run `npm ci && npm pack` in a checkout and install the resulting tarball. No npm registry publication is required.
 
+## Run the demos
+
+In a checkout, start the Vite dev server from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Each module has an interactive demo with live counts, controls and a copyable TypeScript example. Start with **Voxel Surfaces** and turn off **Cull hidden faces** to see how the triangle count changes. Use the sidebar or the left and right arrow keys to switch demos. Append a module path such as `#three/batches` to the URL to open it directly.
+
+The Core, Voxel and Three.js Box Culling demos use Canvas 2D. The other demos require a WebGPU device and a secure context such as localhost or HTTPS. Vite watches both the app and the library sources. Run `npm run build:demo` to produce the standalone site in `demo/dist/`. The demo app stays out of the npm package.
+
 ## Find a recipe
 
 ```sh

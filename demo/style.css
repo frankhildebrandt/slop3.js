@@ -1,0 +1,212 @@
+@import "./stage.css";
+
+:root {
+  --blue: #235ce5;
+  --ink: #131c2e;
+  --muted: #606d83;
+  --border: #e0e5ed;
+  --header: 68px;
+  --sidebar: clamp(220px, 18.8vw, 270px);
+  --pad: clamp(24px, 2.8vw, 54px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+body, h1, h2, p, pre { margin: 0 }
+body { background: #f8f9fc }
+svg { flex-shrink: 0; display: block }
+a, button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button { justify-content: center; border: none; border-radius: 8px; background: none; padding: 8px; font-weight: 550 }
+button:hover { background: #edf2fa; color: var(--blue) }
+:focus-visible { outline: 3px solid #5794ff; outline-offset: 2px }
+header {
+  display: flex;
+  align-items: center;
+  height: var(--header);
+  padding: 0 28px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.brand { font-size: 24px; font-weight: 750; letter-spacing: -1.1px; gap: 11px }
+#version {
+  margin-left: 13px;
+  background: #f2f4f8;
+  color: #606b7e;
+  font: 500 12px ui-monospace, monospace;
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+#gpu-status, .repo { font-size: 13px; font-weight: 500; gap: 8px }
+#gpu-status { display: flex; align-items: center; margin-left: auto; color: #526077 }
+#gpu-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #94a3b8 }
+#gpu-status.available::before { background: #13b875; box-shadow: 0 0 0 3px #e0f9ef }
+.repo { margin-left: 22px; padding-left: 22px; border-left: 1px solid var(--border); font-size: 14px; font-weight: 600 }
+.repo:hover { color: var(--blue) }
+.repo span svg { width: 15px; color: var(--muted); margin-left: -4px }
+#menu { display: none }
+aside {
+  position: fixed;
+  top: var(--header);
+  bottom: 0;
+  width: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-right: 1px solid var(--border);
+  padding: 0 15px;
+  overflow-y: auto;
+  z-index: 1;
+}
+nav { padding: 29px 0 24px }
+nav h2 {
+  font-size: 11px;
+  font-weight: 650;
+  margin: 25px 13px 9px;
+  color: #778398;
+  text-transform: uppercase;
+  letter-spacing: 1.15px;
+}
+nav h2:first-child { margin-top: 0 }
+nav a {
+  display: flex;
+  gap: 12px;
+  padding: 0 13px;
+  height: 42px;
+  border-radius: 8px;
+  font-weight: 500;
+  margin: 2px 0;
+  color: #435068;
+}
+nav svg { width: 18px; height: 18px; color: #66758d }
+nav a:hover { background: #f6f8fc }
+nav a[aria-current] { color: var(--blue); background: #eaf1ff; font-weight: 600 }
+nav a[aria-current] svg { color: inherit }
+.shortcut {
+  margin-top: auto;
+  padding: 19px 12px 23px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+kbd {
+  font: 13px system-ui;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  line-height: 20px;
+  min-width: 23px;
+  text-align: center;
+  box-shadow: 0 1px 1px #142a5010;
+}
+kbd + kbd { margin-right: 4px }
+main {
+  margin-left: var(--sidebar);
+  padding: 0 var(--pad) 30px;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--header));
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 24px;
+  align-items: center;
+  padding: 28px 0 24px;
+}
+.heading, h2, .settings-header, .code-header { display: flex; align-items: center; gap: 10px }
+.heading { gap: 13px }
+h1 { font-size: clamp(28px, 2.2vw, 36px); font-weight: 680; letter-spacing: -.04em; line-height: 1.25 }
+#runtime { color: var(--blue); background: #e6efff; padding: 4px 8px; font-size: 11px; border-radius: 6px; font-weight: 650; letter-spacing: .25px }
+#description { color: var(--muted); line-height: 1.5; font-size: 15px; margin-top: 7px }
+#example {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 10px 15px;
+  background: white;
+  box-shadow: 0 1px 2px #192b4810;
+  border: 1px solid #d6dce6;
+  color: #28364b;
+}
+#example:hover { color: var(--blue); border-color: #91b2fa }
+#example svg, #reset svg, #copy svg { width: 17px; height: 17px }
+
+dialog {
+  border: none;
+  padding: 0;
+  border-radius: 14px;
+  width: min(800px, 94vw);
+  color: inherit;
+  box-shadow: 0 22px 80px #13244838;
+}
+dialog::backdrop { background: #11203b66 }
+.code-header { padding: 13px 18px }
+.code-header h2 { margin-right: auto; font-size: 15px }
+#copy { font-size: 13px }
+pre { padding: 20px; background: #121c30; color: #e7efff; max-height: 55vh; overflow: auto; font-size: 13px; line-height: 1.65 }
+#contract { padding: 18px 22px; color: #495871; line-height: 1.6 }
+
+@media (max-height: 820px) and (min-width: 801px) {
+  :root { --header: 58px }
+  .intro { padding: 18px 0 }
+  nav { padding: 20px 0 }
+  nav h2 { margin-top: 17px }
+  nav a { height: 37px }
+  main { padding-bottom: 20px }
+  .settings { margin-top: 14px; padding: 12px 20px 16px }
+  .settings-header { margin-bottom: 10px }
+  #stage { min-height: 330px }
+}
+@media (max-width: 1080px) {
+  #controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px }
+  label { justify-content: space-between }
+}
+@media (max-width: 800px) {
+  :root { --header: 58px; --pad: 18px; --sidebar: 244px }
+  header { padding: 0 18px }
+  #menu { display: flex; margin: 0 6px 0 -9px }
+  .brand { font-size: 21px; gap: 8px }
+  .brand img { width: 26px; height: auto }
+  #version { display: none }
+  aside { display: none }
+  .menu-open aside { display: flex; box-shadow: 4px 15px 30px #16274517 }
+  main { margin-left: 0 }
+  .intro { padding: 20px 0; gap: 8px }
+  #description { grid-column: 1 / -1; font-size: 14px; margin: 0 }
+  #example { grid-row: 1; font-size: 13px; padding: 9px; gap: 6px }
+  .settings { padding: 12px 18px 20px; margin-top: 14px }
+  .settings-header { margin-bottom: 12px }
+  .shortcut { display: none }
+}
+@media (max-width: 580px) {
+  :root { --pad: 14px }
+  .repo { padding-left: 12px; margin-left: 12px }
+  .repo span, #runtime, #hint { display: none }
+  #gpu-status { font-size: 11px; gap: 6px }
+  h1 { font-size: 23px }
+  #stage[data-scene="voxel/vertices"]:not(.expanded) { min-height: 510px }
+  .camera-tools { bottom: 10px; right: 10px }
+  .camera-tools button { width: 34px; height: 34px }
+  #controls { gap: 16px }
+  label { font-size: 13px; gap: 6px }
+  .code-header { padding: 10px; gap: 2px }
+  .code-header h2 { font-size: 13px; overflow-wrap: anywhere }
+  #copy svg { display: none }
+}
+@media (max-width: 390px) {
+  #controls { grid-template-columns: 1fr }
+  #gpu-status { font-size: 10px }
+}
