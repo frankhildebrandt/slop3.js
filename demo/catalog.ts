@@ -122,6 +122,16 @@ export const demos: Entry[] = [
     load: () => import('./core/box-culling.js'),
   },
   {
+    id: 'three/directional-shadows', group: 'Three.js', title: 'Directional Shadows', icon: 'shadow',
+    description: 'Move the sun over an arch and watch the shadows change with its elevation and filter radius.',
+    load: () => import('./gpu/directional-shadows.js'),
+  },
+  {
+    id: 'three/fullscreen-passes', group: 'Three.js', title: 'Fullscreen Passes', icon: 'fullscreen',
+    description: 'Separate the colors of a procedural lens, then adjust contrast through two alternating HDR buffers.',
+    load: () => import('./gpu/fullscreen-passes.js'),
+  },
+  {
     id: 'three/geometry-views', group: 'Three.js', title: 'Geometry Views', icon: 'views',
     description: 'Decode a vertex’s normal and color for WebGPU while sharing its original position buffer.',
     load: () => import('./core/geometry-views.js'),
@@ -140,6 +150,11 @@ export const demos: Entry[] = [
     id: 'three/sky-harmonics', group: 'Three.js', title: 'Sky Harmonics', icon: 'probe',
     description: 'Explore how six faces of a sky cube light a sphere through nine spherical harmonic coefficients.',
     load: () => import('./core/sky-harmonics.js'),
+  },
+  {
+    id: 'three/sky-probe', group: 'Three.js', title: 'Sky Probe', icon: 'sky',
+    description: 'Compare three metallic finishes under a changing sky. Adjust roughness or freeze the environment capture.',
+    load: () => import('./gpu/sky-probe.js'),
   },
   {
     id: 'three/static-draws', group: 'Three.js', title: 'Static Draws', icon: 'reuse',

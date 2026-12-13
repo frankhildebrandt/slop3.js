@@ -29,6 +29,9 @@ Demos marked CPU use Canvas 2D. Demos marked WebGPU require a WebGPU device and 
 - In **Uniform Block** (`#webgpu/uniform-block`), change the tint or translation to highlight the affected floats and read their byte offsets. This runs on the CPU.
 - In **Texture Bindings** (`#webgpu/texture-bindings`), change **Repeats** to upload pixels to the same texture. Switch **Warm tile** or **Linear filter** to create a new bind group.
 - In **Render Pipelines** (`#webgpu/render-pipelines`), try both palettes with and without **4× MSAA**. Returning to any combination reuses the corresponding pipeline.
+- In **Directional Shadows** (`#three/directional-shadows`), move the sun, then change the filter radius. The receiver updates without redrawing the depth map.
+- In **Fullscreen Passes** (`#three/fullscreen-passes`), pause the animation to isolate the effect of shifting the red and blue channels.
+- In **Sky Probe** (`#three/sky-probe`), freeze the sky and change the roughness of the center surface.
 - In **Planar Reflection** (`#three/planar-reflection`), move the camera around the crystals. Watch the mirror height follow the eye height across the plane.
 - In **Temporal Camera** (`#three/temporal-camera`), pan the view and pick a sample. Enable **Reproject** to align the two outlines and measure the residual drift in pixels.
 - In **Voxel Sections** (`#voxel/sections`), enable **Section colors** and zoom in. The counters show how many triangles were submitted and how many were culled.
@@ -80,10 +83,13 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Reuse pipelines per material, attachment format and sample count | `slop3.js/webgpu/render-pipelines` | [RenderPipelines](examples/webgpu-render-pipelines.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
+| Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
+| Chain HDR fullscreen effects and resolve MSAA depth | `slop3.js/three/fullscreen-passes` | [FullscreenPasses](examples/three-fullscreen-passes.ts) |
 | Prepare cached WebGPU views of packed Three.js geometry | `slop3.js/three/geometry-views` | [GeometryViews](examples/three-geometry-views.ts) |
 | Insert native draws into an existing Three.js pass | `slop3.js/three/native-pass` | [installNativePass](examples/three-native-pass.ts) |
 | Mirror a camera across a plane with optional WebGPU clipping | `slop3.js/three/planar-reflection` | [PlanarReflection](examples/three-planar-reflection.ts) |
 | Project a linear HDR cube map onto a Three.js light probe | `slop3.js/three/sky-harmonics` | [projectCubeFaces](examples/three-sky-harmonics.ts) |
+| Capture the sky for rough surface reflections | `slop3.js/three/sky-probe` | [SkyProbe](examples/three-sky-probe.ts) |
 | Reuse prepared WebGPU draws for static meshes sharing a node material | `slop3.js/three/static-draws` | [StaticDraws](examples/three-static-draws.ts) |
 | Wrap a packed voxel surface as Three.js geometry without copying its arrays | `slop3.js/three/surface-geometry` | [SurfaceGeometry](examples/three-surface-geometry.ts) |
 | Offset a projection for temporal AA and reproject into the previous frame | `slop3.js/three/temporal-camera` | [CameraHistory](examples/three-temporal-camera.ts) |
@@ -256,7 +262,13 @@ Pass a world-space plane with a unit normal facing the visible side to [PlanarRe
 
 Use one [CameraHistory](examples/three-temporal-camera.ts) per view. Start each frame with an unmodified perspective projection, then call `jitterProjection(camera, width, height, frame)` with pixel dimensions and a zero-based frame number. Update the world matrices and call `history.update(camera, reprojection)` once. When it returns true, use the matrix to map current clip coordinates into the previous view. For a shader that starts from world coordinates, use `history.previousViewProjection` directly. Restore the camera projection after drawing and call `history.reset()` on cuts and resizes.
 
-The other Three.js modules require an initialized WebGPU renderer from `three@0.183.2` and access backend internals specific to r183. Keep one owner for each hook and release it before disposing the renderer. TypeScript projects without WebGPU globals can install `@webgpu/types` and include it in their compiler types. Three.js users also need the matching `@types/three`.
+These three modules use the public WebGPU renderer and TSL APIs in `three@0.183.2`. Each works independently.
+
+- Call [DirectionalShadows](examples/three-directional-shadows.ts) before drawing the scene. Mark casting meshes with `castShadow`, leave built-in shadow maps off and use `visibility` in the receiving material. Pass `false` for `redraw` while the light and casters stay fixed. If you already own the render object callback, filter casters and use `shadows.caster(material)` when the camera is `shadows.camera`.
+- Share a [SkyProbe](examples/three-sky-probe.ts) across surfaces. Supply an inward-facing sky and update it with time in seconds. The probe borrows the geometry and material. It captures all six faces together and exposes the texture after a successful capture.
+- Build [FullscreenPasses](examples/three-fullscreen-passes.ts) once per drawing-buffer size. Each `write(rgb)` reuses the older of two temporary targets. Reserve a dedicated `buffer()` for results used later. Use `resolveDepth(depthTexture)` to read sample zero from an MSAA target. Supply the final color conversion in `pass(rgba)`.
+
+Dispose each module when the view closes. The other Three.js modules require an initialized WebGPU renderer from `three@0.183.2` and access backend internals specific to r183. Keep one owner for each hook and release it before disposing the renderer. TypeScript projects without WebGPU globals can install `@webgpu/types` and include it in their compiler types. Three.js users also need the matching `@types/three`.
 
 ## Verify a change
 

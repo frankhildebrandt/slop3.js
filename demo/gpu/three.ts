@@ -37,5 +37,5 @@ export async function view(demo: DemoContext, width: number, height: number) {
     renderer.render(scene, camera)
     return renderer.info.render
   }
-  return { scene, camera, renderer, device, animate, render }
+  return { scene, camera, renderer, device, animate, render, key }
 }

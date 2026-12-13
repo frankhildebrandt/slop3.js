@@ -162,6 +162,22 @@
       "example": "examples/three-box-culling.ts"
     },
     {
+      "import": "slop3.js/three/directional-shadows",
+      "exports": ["DirectionalShadows"],
+      "task": "Draw a reusable directional shadow map and shade Three.js WebGPU surfaces with filtered visibility.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Create one DirectionalShadows per light. Enable light.castShadow and mark casters. Leave the renderer's built-in shadow maps off. Call render(renderer, scene, redraw) before the main view. Pass false to reuse the last projection and depth. Use visibility in a TSL material. An existing render object function must select caster(material) for objects with castShadow when camera === shadows.camera. Keep cutout maps and thresholds stable until source disposal. Dispose the pass at teardown.",
+      "example": "examples/three-directional-shadows.ts"
+    },
+    {
+      "import": "slop3.js/three/fullscreen-passes",
+      "exports": ["FullscreenPasses"],
+      "task": "Chain fullscreen WebGPU effects, share two HDR targets and resolve multisampled depth in Three.js.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Build once per view size. write(rgb) alternates two scratch textures. For longer-lived data call buffer() and pass it to write(rgb, target). Do not sample the target being written. resolveDepth(source) copies sample zero to a readable depth texture. Use pass(rgba) for the final canvas draw. render(renderer) runs in linear sRGB without tone mapping or world callbacks. Dispose the chain on resize or teardown. External targets remain yours.",
+      "example": "examples/three-fullscreen-passes.ts"
+    },
+    {
       "import": "slop3.js/three/geometry-views",
       "exports": ["GeometryViews"],
       "task": "Prepare cached WebGPU views of packed Three.js geometry.",
@@ -192,6 +208,14 @@
       "requires": ["three r183"],
       "contract": "Supply six square RGBA half-float Uint16Arrays in WebGL readback order (+X, -X, +Y, -Y, +Z, -Z) and the positive integer side length. Pass probe.sh to overwrite the nine coefficients in place.",
       "example": "examples/three-sky-harmonics.ts"
+    },
+    {
+      "import": "slop3.js/three/sky-probe",
+      "exports": ["SkyProbe"],
+      "task": "Capture a dynamic sky in a WebGPU HDR cube map and sample rough reflections without CPU readback.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Pass sky geometry and optional { size, interval, near, far }. Use an inward-facing material. Call update(renderer, material, camera, seconds) before the main draw. The default interval is 0.5 seconds. Set enabled to false to hide the reflection. Use reflection(normal, roughness) in TSL or read texture after a successful capture. Dispose the probe separately from your geometry and material.",
+      "example": "examples/three-sky-probe.ts"
     },
     {
       "import": "slop3.js/three/static-draws",

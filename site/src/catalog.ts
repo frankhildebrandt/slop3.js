@@ -6,7 +6,7 @@ const families = [
   { slug: 'materials', roots: ['materials'], title: 'Materials', detail: 'Procedural textures & PBR' },
   { slug: 'voxel', roots: ['voxel'], title: 'Voxel', detail: 'Surfaces & sections' },
   { slug: 'webgpu', roots: ['webgpu'], title: 'WebGPU', detail: 'Batches & bindings' },
-  { slug: 'three', roots: ['three'], title: 'Three.js', detail: 'Adapters for Three.js r183' },
+  { slug: 'three', roots: ['three'], title: 'Three.js', detail: 'Cameras, shadows & GPU passes' },
 ]
 
 function moduleTitle(id: string) {

@@ -15,6 +15,9 @@ const sitemap = read('sitemap.xml')
 assert.deepEqual(JSON.parse(read('agents.json')), catalog)
 assert.ok(home.includes('v' + pkg.version))
 assert.ok(home.includes('All ' + catalog.modules.length + ' modules'))
+for (const [, group] of modules.matchAll(/<section data-group="([^"]+)"/g)) {
+  assert.ok(home.includes('href="' + base + 'modules/#' + group + '"'), 'Missing family link: ' + group)
+}
 for (const entry of catalog.modules) {
   const id = entry.import.slice(pkg.name.length + 1)
   const example = readFileSync(entry.example, 'utf8')

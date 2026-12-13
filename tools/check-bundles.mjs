@@ -5,6 +5,7 @@ import { build } from 'vite'
 
 const { modules } = JSON.parse(readFileSync('agents.json', 'utf8'))
 const entry = 'virtual:slop3-consumer'
+const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
   'three/surface-geometry', 'three/temporal-camera'])
 
@@ -32,6 +33,10 @@ async function measure(path, symbols) {
   assert.ok(files.every(file => !file.includes('node_modules') && !file.includes('/src/')), files.join(', '))
   assert.equal(chunk.dynamicImports.length, 0)
   const subpath = path.slice('slop3.js/'.length)
+  if (webgpuThree.has(subpath)) {
+    assert.deepEqual(chunk.imports.toSorted(), ['three/tsl', 'three/webgpu'])
+    assert.deepEqual(files, [subpath + '.js'])
+  }
   if (publicThree.has(subpath)) {
     assert.deepEqual(chunk.imports, ['three'])
     assert.deepEqual(files, [subpath + '.js'])

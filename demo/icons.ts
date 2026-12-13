@@ -1,4 +1,7 @@
 const shapes = {
+  shadow: '<circle cx="6" cy="6" r="3"/><path d="M3 20h18l-6-5H9zm6 0V9h6v6M11 3l2-1M2 11l1-1M10 6h3"/>',
+  fullscreen: '<path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/><rect x="7" y="8" width="10" height="8" rx="1"/>',
+  sky: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18m-16 6 4-4m6-8 3-2"/>',
   pipelines: '<path d="M3 5h5l4 7h9M3 19h5l4-7M17 8l4 4-4 4"/><circle cx="4" cy="12" r="1"/>',
   mirror: '<path d="M2 12h20M5 9l6-6 8 6zM5 15l6 6 8-6z"/>',
   temporal: '<rect x="3" y="3" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/>',
