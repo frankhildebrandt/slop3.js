@@ -26,12 +26,13 @@ function record(ctx: CanvasRenderingContext2D, y: number, values: string[], comb
   else for (const x of [-275, 12]) ctx.roundRect(x, y, 263, 78, 12)
   ctx.fill()
   ctx.stroke()
+  const compact = ctx.canvas.clientWidth < 560
   for (const [i, value] of values.entries()) {
     const x = (i - 2.5) * 85 + (combined ? 0 : i < 3 ? -16 : 16)
     ctx.fillStyle = i < 3 ? '#245acd' : '#087d75'
-    ctx.font = '600 14px system-ui'
+    ctx.font = compact ? '600 20px system-ui' : '600 14px system-ui'
     ctx.fillText('XYZRGB'[i], x, y + 25)
-    ctx.font = '600 17px monospace'
+    ctx.font = compact ? '600 20px monospace' : '600 17px monospace'
     ctx.fillText(value, x, y + 55)
   }
 }
@@ -62,16 +63,16 @@ export default function geometryViews({ canvas, frame, slider, stats, toggle, on
     const ctx = drawing(canvas, 610, 420)
     ctx.textAlign = 'center'
     ctx.fillStyle = '#1c365c'
-    ctx.font = '600 16px system-ui'
+    ctx.font = canvas.clientWidth < 560 ? '600 21px system-ui' : '600 16px system-ui'
     ctx.fillText('Normal · Int8', -143, -108)
     ctx.fillText('Color · Uint8', 143, -108)
     ctx.fillStyle = 'rgb(' + raw.slice(3).join(',') + ')'
     ctx.beginPath()
-    ctx.arc(72, -114, 9, 0, 2 * Math.PI)
+    ctx.arc(58, -114, 9, 0, 2 * Math.PI)
     ctx.fill()
     record(ctx, -92, raw.map(String), false)
     ctx.fillStyle = '#43648d'
-    ctx.font = '500 15px system-ui'
+    ctx.font = canvas.clientWidth < 560 ? '500 20px system-ui' : '500 15px system-ui'
     ctx.fillText('↓    Normalize to Float32    ↓', 0, 19)
     record(ctx, 39, decoded.map(value => value.toFixed(3)), shared)
     ctx.fillStyle = '#1c365c'

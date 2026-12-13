@@ -23,23 +23,35 @@ function preview(ctx: CanvasRenderingContext2D, data: Float32Array) {
   ctx.restore()
 }
 
-function table(ctx: CanvasRenderingContext2D, data: Float32Array) {
-  ctx.font = '600 13px system-ui'
+function table(ctx: CanvasRenderingContext2D, data: Float32Array, changed: Set<number>) {
+  ctx.font = '600 17px system-ui'
   ctx.fillStyle = '#235ce5'
-  ctx.fillText('view   ·   mat4x4f', -116, -125)
+  ctx.fillText('view  ·  mat4x4f  ·  column-major', -124, -125)
   ctx.fillStyle = '#087e83'
-  ctx.fillText('tint   ·   vec4f', -116, 88)
+  ctx.fillText('tint  ·  vec4f  ·  RGBA', -124, 88)
+  ctx.font = '500 18px monospace'
   for (let row = 0; row < 5; row++) {
     const y = row * 42 - 114 + (row === 4 ? 44 : 0)
     ctx.beginPath()
     ctx.roundRect(-124, y, 300, 37, 6)
     ctx.fillStyle = row === 4 ? '#ccf4ed' : '#e1ebff'
     ctx.fill()
-    ctx.font = '500 15px monospace'
     ctx.fillStyle = '#536685'
-    ctx.fillText(row * 16 + ' B', -175, y + 24)
-    ctx.fillStyle = '#162d52'
-    for (let i = 0; i < 4; i++) ctx.fillText(data[4 * row + i].toFixed(2), i * 74 - 110, y + 24)
+    ctx.textAlign = 'right'
+    ctx.fillText(row * 16 + ' B', -132, y + 25)
+    ctx.textAlign = 'center'
+    for (let i = 0; i < 4; i++) {
+      const index = 4 * row + i
+      const x = i * 74 - 85
+      if (changed.has(index)) {
+        ctx.beginPath()
+        ctx.roundRect(x - 34, y + 3, 68, 31, 5)
+        ctx.fillStyle = row === 4 ? '#087e83' : '#235ce5'
+        ctx.fill()
+      }
+      ctx.fillStyle = changed.has(index) ? 'white' : '#162d52'
+      ctx.fillText(data[index].toFixed(2), x, y + 25)
+    }
   }
 }
 
@@ -48,19 +60,33 @@ export default function uniformBlock({ canvas, frame, slider, stats }: DemoConte
   const offset = slider('Translation', -.4, .4, .18, .01)
   const mix = slider('Tint mix', 0, 1, .25, .01)
   const block = cameraBlock()
-  stats({ Fields: 2, Floats: block.data.length, Size: cameraLayout.byteLength + ' B' })
+  const changed = new Set<number>()
   let previous = ''
+  let previousInputs = ''
   frame(() => {
-    const state = [angle(), offset(), mix(), canvas.width, canvas.height].join()
+    const inputs = [angle(), offset(), mix()].join()
+    const state = [inputs, canvas.width, canvas.height].join()
     if (previous === state) return
     previous = state
-    const t = angle() * Math.PI / 180, c = Math.cos(t), s = Math.sin(t)
-    block.update([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, offset(), 0, 0, 1], .12, .32 + mix() * .5, 1 - mix() * .35)
-    const stacked = canvas.width < canvas.height * 1.25
-    const ctx = stacked ? drawing(canvas, 400, 625) : drawing(canvas, 740, 380)
-    ctx.translate(stacked ? 0 : -202, stacked ? -159 : 0)
+    if (inputs !== previousInputs) {
+      const before = block.data.slice()
+      const t = angle() * Math.PI / 180, c = Math.cos(t), s = Math.sin(t)
+      block.update([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, offset(), 0, 0, 1], .12, .32 + mix() * .5, 1 - mix() * .35)
+      changed.clear()
+      if (previousInputs) block.data.forEach((value, i) => {
+        if (value !== before[i]) changed.add(i)
+      })
+      previousInputs = inputs
+      stats({ Floats: block.data.length, Size: cameraLayout.byteLength + ' B', 'Changed floats': changed.size })
+    }
+    const stacked = canvas.width < canvas.height * 1.15
+    const ctx = stacked ? drawing(canvas, 384, 550) : drawing(canvas, 740, 340)
+    ctx.save()
+    ctx.translate(stacked ? 0 : -207, stacked ? -150 : 0)
+    if (stacked) ctx.scale(.85, .85)
     preview(ctx, block.data)
-    ctx.translate(stacked ? 0 : 343, stacked ? 300 : 0)
-    table(ctx, block.data)
+    ctx.restore()
+    ctx.translate(stacked ? 0 : 145, stacked ? 115 : 0)
+    table(ctx, block.data, changed)
   })
 }

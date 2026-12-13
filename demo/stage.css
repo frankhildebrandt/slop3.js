@@ -13,7 +13,7 @@
   background-image: radial-gradient(#cdd9ec .85px, transparent .85px);
   background-size: 18px 18px;
 }
-#stage[data-scene="voxel/surfaces"] {
+#stage:is([data-scene="voxel/surfaces"], [data-scene="voxel/sections"]) {
   background: linear-gradient(165deg, #bddfff, #d6ebff 56%, #e5f4ff);
   border-color: #ccdef1;
 }
@@ -21,6 +21,7 @@
 body:has(.expanded) { overflow: hidden }
 #viewport, #message { position: absolute; inset: 0 }
 :is([data-scene="frustum"], [data-scene="three/box-culling"]) #viewport { top: 43px }
+:is([data-scene="webgpu/uniform-block"], [data-scene="webgpu/texture-bindings"]) #viewport { top: 52px }
 canvas { width: 100%; height: 100%; display: block }
 [data-scene="voxel/surfaces"] canvas { cursor: grab; touch-action: none }
 [data-scene="voxel/surfaces"] canvas:active { cursor: grabbing }
@@ -96,5 +97,10 @@ input:checked::before { transform: translateX(15px) }
   #stats span { flex-direction: column; gap: 0; font-size: 11px; padding: 0 10px }
 }
 @container (max-width: 680px) {
-  [data-scene="voxel/surfaces"] #viewport { top: 55px; bottom: 28px }
+  :is([data-scene="voxel/surfaces"], [data-scene="voxel/sections"]) #viewport { top: 55px; bottom: 28px }
+  :is([data-scene="webgpu/uniform-block"], [data-scene="webgpu/texture-bindings"]) #viewport { top: 58px; bottom: 38px }
+  :is([data-scene="geometry/loft"], [data-scene="three/sky-harmonics"]) #viewport { top: 16px }
+}
+@container (max-width: 320px) {
+  #stats span { padding: 0 7px }
 }
