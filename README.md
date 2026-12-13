@@ -2,6 +2,8 @@
 
 Small ES modules for building and rendering 3D geometry, baking procedural materials and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
+[Website](https://frankhildebrandt.github.io/slop3.js/) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
+
 ## Install
 
 ```sh
@@ -32,6 +34,20 @@ Demos marked CPU use Canvas 2D. Demos marked WebGPU require a WebGPU device and 
 - In **Voxel Sections** (`#voxel/sections`), enable **Section colors** and zoom in. The counters show how many triangles were submitted and how many were culled.
 
 Vite watches both the app and the library sources. Run `npm run build:demo` to produce the standalone site in `demo/dist/`. The demo app stays out of the npm package.
+
+## Run the website
+
+Use Node.js 24 and run these commands from the repository root. The Astro project has its own lockfile.
+
+```sh
+npm ci
+npm ci --prefix site
+npm run dev:site
+```
+
+Open the Astro URL with the `/slop3.js/` path. The site embeds a production build of the demo app. Restart the site command to pick up demo edits, or use `npm run dev` for live demo development.
+
+Run `npm run check:site` to type-check the site, build it and verify every snippet, example and agent recipe. Use `npm run preview:site` to serve the generated `site/dist/` locally. The Pages workflow builds and deploys the same directory on pushes to `main`.
 
 ## Find a recipe
 

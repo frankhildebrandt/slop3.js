@@ -1,0 +1,86 @@
+---
+import { groups, modules } from '../catalog.js'
+import { link } from '../links.js'
+import Search from './Search.astro'
+import EmptyResults from './EmptyResults.astro'
+import Icon from './Icon.astro'
+
+interface Props { current: string }
+const { current } = Astro.props
+---
+<aside>
+  <details id="library" open>
+    <summary>Browse snippets <Icon name="down" /></summary>
+    <div class="heading">Snippets <span>{modules.length}</span></div>
+    <Search placeholder="Search snippets" />
+    <EmptyResults />
+    <nav aria-label="Snippet library">
+      {groups.map(({ slug, title, items }) => (
+        <div data-group={slug}>
+          <h2>{title}</h2>
+          {items.map(entry => (
+            <a href={link.snippet(entry.id)} data-search={entry.search} aria-current={entry.id === current ? 'page' : undefined}>
+              <Icon name="code" size={16} />{entry.title}
+            </a>
+          ))}
+        </div>
+      ))}
+    </nav>
+  </details>
+</aside>
+
+<script>
+  const library = document.querySelector<HTMLDetailsElement>('#library')!
+  const list = library.querySelector('nav')!
+  const compact = matchMedia('(max-width: 820px)')
+  function adjustMenu() {
+    library.open = !compact.matches
+  }
+  function revealCurrent() {
+    if (!library.open) return
+    const active = list.querySelector<HTMLElement>('[aria-current]')!
+    const offset = active.getBoundingClientRect().top - list.getBoundingClientRect().top
+    if (offset < 0 || offset > list.clientHeight - active.offsetHeight) {
+      list.scrollTop += offset - list.clientHeight / 2
+    }
+  }
+  library.addEventListener('toggle', revealCurrent)
+  compact.addEventListener('change', adjustMenu)
+  adjustMenu()
+  requestAnimationFrame(revealCurrent)
+</script>
+
+<style>
+  aside { min-width: 0; border-right: 1px solid var(--line); padding-right: 24px }
+  details { position: sticky; top: 28px }
+  summary { display: none }
+  .heading { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; font-size: 22px; font-weight: 630; letter-spacing: -.04em }
+  .heading span { padding: 2px 6px; border-radius: 5px; background: var(--tint); color: var(--blue); font: 550 12px var(--mono) }
+  nav { overflow: auto; max-height: max(180px, 100dvh - var(--header) - 174px); margin-top: 15px; scrollbar-width: thin; scrollbar-color: #d2daea transparent }
+  [data-group] { margin-bottom: 16px }
+  h2 { color: var(--muted); text-transform: uppercase; font: 560 12px/1.5 var(--mono); letter-spacing: .07em; padding: 8px 11px }
+  a { display: flex; align-items: center; gap: 10px; margin-right: 6px; border-radius: 7px; padding: 9px 12px; color: #3f4d65; font-size: 14px; font-weight: 490 }
+  a:hover { background: var(--wash) }
+  a:focus-visible { outline-offset: -3px }
+  a :global(svg) { color: #7c889d }
+  a[aria-current] { color: var(--blue); font-weight: 580; background: var(--tint) }
+  a[aria-current] :global(svg) { color: currentColor }
+  @media (max-width: 820px) {
+    aside { border: none; padding-right: 0 }
+    details { position: static }
+    summary {
+      display: flex;
+      justify-content: space-between;
+      list-style: none;
+      align-items: center;
+      background: var(--wash);
+      padding: 12px 16px;
+      font-weight: 560;
+      border-radius: 8px;
+    }
+    summary::-webkit-details-marker, .heading { display: none }
+    details[open] summary { margin-bottom: 14px }
+    details[open] summary :global(svg) { transform: rotate(180deg) }
+    nav { max-height: 53dvh }
+  }
+</style>

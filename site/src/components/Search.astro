@@ -1,0 +1,88 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  placeholder?: string
+}
+const { placeholder = 'Search modules, tasks or exports' } = Astro.props
+---
+<label class="search">
+  <Icon name="search" size={19} />
+  <input type="search" aria-label={placeholder} placeholder={placeholder} autocomplete="off" />
+  <kbd>/</kbd>
+</label>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('.search input')!
+  const filters = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-filter]'))
+  const sections = document.querySelectorAll<HTMLElement>('[data-group]')
+  const count = document.querySelector<HTMLElement>('[data-count]')
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!
+
+  function filter() {
+    const family = filters.find(link => link.hash === location.hash)?.dataset.filter
+    const terms = input.value.trim().toLowerCase().split(/\s+/)
+    let total = 0
+    for (const link of filters) {
+      if (link.dataset.filter === (family ?? 'all')) link.setAttribute('aria-current', 'true')
+      else link.removeAttribute('aria-current')
+    }
+    for (const section of sections) {
+      const active = !family || family === 'all' || section.dataset.group === family
+      let visible = 0
+      for (const item of section.querySelectorAll<HTMLElement>('[data-search]')) {
+        item.hidden = !active || !terms.every(term => item.dataset.search!.includes(term))
+        if (!item.hidden) visible++
+      }
+      const subtotal = section.querySelector('[data-subtotal]')
+      if (subtotal) subtotal.textContent = String(visible)
+      section.hidden = visible === 0
+      total += visible
+    }
+    if (count) count.textContent = total + (total === 1 ? ' module' : ' modules')
+    empty.hidden = total > 0
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target === input) return
+    event.preventDefault()
+    input.closest('details')?.setAttribute('open', '')
+    input.focus()
+    input.select()
+  })
+  empty.querySelector('button')!.addEventListener('click', () => {
+    input.value = ''
+    if (filters.length) history.replaceState(null, '', location.pathname)
+    filter()
+    input.focus()
+  })
+  input.addEventListener('input', filter)
+  window.addEventListener('hashchange', filter)
+  window.addEventListener('pageshow', filter)
+  filter()
+</script>
+
+<style>
+  .search {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    padding: 0 12px;
+    gap: 10px;
+    color: var(--muted);
+    background: white;
+    border: 1px solid var(--edge);
+    border-radius: 9px;
+    cursor: text;
+  }
+  .search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px #2056f417 }
+  input { height: 43px; min-width: 0; flex: 1; font-size: 14px; color: var(--ink); outline: none }
+  input::placeholder { color: #69758a }
+  kbd { border: 1px solid var(--line); font-size: 12px; padding: 1px 6px; border-radius: 5px; color: var(--muted) }
+  .search:focus-within kbd { visibility: hidden }
+  @media (max-width: 600px), (pointer: coarse) {
+    input { font-size: 16px }
+    kbd { display: none }
+  }
+</style>

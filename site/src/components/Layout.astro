@@ -1,0 +1,72 @@
+---
+import '../styles/base.css'
+import mark from '../../../demo/mark.svg?url'
+import { href, link, repository, version } from '../links.js'
+import Header from './Header.astro'
+import Brand from './Brand.astro'
+import Icon from './Icon.astro'
+
+interface Props {
+  title: string
+  description: string
+  canonical?: string
+}
+const { title, description, canonical = Astro.url.pathname } = Astro.props
+const url = new URL(canonical, Astro.site)
+const preview = new URL(href('art/social.png'), Astro.site)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href={mark} type="image/svg+xml" />
+    <link rel="canonical" href={url} />
+    <link rel="sitemap" href={href('sitemap.xml')} type="application/xml" />
+    <link rel="alternate" type="application/json" href={link.catalog} title="slop3.js module catalog" />
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="slop3.js — Modular 3D for the web. A cube built from different materials." />
+    <meta property="og:site_name" content="slop3.js" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <Header />
+    <main id="content"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <Brand />
+        <span>v{version} · <a href={href('licenses.txt')}>MIT &amp; credits</a></span>
+        <nav aria-label="Footer">
+          <a href={link.modules}>Modules</a>
+          <a href={link.snippets}>Snippets</a>
+          <a href={link.agents}>For agents</a>
+          <a href={repository}>GitHub <Icon name="external" size={14} /></a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  footer { border-top: 1px solid var(--line) }
+  footer .wrap, nav, nav a { display: flex; align-items: center }
+  footer .wrap { padding-block: 36px; gap: 18px; flex-wrap: wrap }
+  footer span { font-size: 13px; color: var(--muted) }
+  nav { gap: 24px; margin-left: auto; font-size: 14px; font-weight: 500; color: var(--body) }
+  nav a { gap: 4px }
+  nav a:hover, span a:hover { color: var(--blue) }
+  @media (max-width: 740px) {
+    nav { margin-left: 0; width: 100%; gap: 10px 20px; flex-wrap: wrap }
+    footer .wrap { padding-block: 27px }
+  }
+</style>

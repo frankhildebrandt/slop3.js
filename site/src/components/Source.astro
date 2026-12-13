@@ -1,0 +1,56 @@
+---
+import { Code } from 'astro:components'
+import Icon from './Icon.astro'
+import Copy from './Copy.astro'
+
+interface Props {
+  code: string
+  title: string
+  lang?: 'ts' | 'shell'
+}
+const { code, title, lang = 'ts' } = Astro.props
+---
+<div class="source" data-source>
+  <div class="file">
+    <Icon name={lang === 'ts' ? 'code' : 'terminal'} />
+    <span>{title}</span>
+    <Copy label={lang === 'ts' ? 'Copy TypeScript' : 'Copy commands'} />
+  </div>
+  <Code code={code} lang={lang} theme="github-dark-default" wrap />
+</div>
+
+<style>
+  .source {
+    color: #d2dbea;
+    background: #111927;
+    border: 1px solid #202b3c;
+    border-radius: 14px;
+    box-shadow: 0 8px 22px #1018290c;
+    min-width: 0;
+  }
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 13px 9px 22px;
+    border-bottom: 1px solid #ffffff1c;
+    font: 450 13px var(--mono);
+    color: #aebdd6;
+  }
+  .file span { flex: 1; overflow-wrap: anywhere }
+  .file :global(button) { font-family: var(--sans); color: #eaf1ff }
+  .source :global(pre) {
+    padding: clamp(16px, 1.8vw, 27px);
+    background-color: transparent !important;
+    line-height: 1.75;
+    font-size: 14px;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .source :global(pre:focus-visible) { border-radius: 10px }
+  @media (max-width: 620px) {
+    .source :global(pre) { font-size: 12px; line-height: 1.65 }
+    .file { font-size: 12px; padding: 6px 8px 6px 14px }
+  }
+</style>

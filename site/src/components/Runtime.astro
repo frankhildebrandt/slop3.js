@@ -1,0 +1,19 @@
+---
+import type { Module } from '../catalog.js'
+interface Props { entry: Module }
+const { entry } = Astro.props
+---
+<span class:list={['runtime', { gpu: entry.runtime === 'WebGPU' }]}>{entry.runtime}</span>
+
+<style>
+  .runtime {
+    display: inline-flex;
+    align-items: center;
+    color: #415672;
+    background: #edf2f7;
+    border-radius: 5px;
+    font: 550 11px/1.5 var(--mono);
+    padding: 3px 7px;
+  }
+  .gpu { background: #edeafe; color: #6342bc }
+</style>

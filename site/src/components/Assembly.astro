@@ -1,0 +1,134 @@
+---
+import { href } from '../links.js'
+import Icon from './Icon.astro'
+
+const views = [
+  { name: 'Solid', file: 'assembly', icon: 'cube' },
+  { name: 'Exploded', file: 'exploded', icon: 'layers' },
+  { name: 'Blueprint', file: 'blueprint', icon: 'mesh' },
+] as const
+---
+<figure aria-label="Modular cube study">
+  <div class="scene">
+    <div class="grid"></div>
+    <div class="guides">
+      <i></i><i></i><i></i><i></i>
+    </div>
+    {views.map(({ file }, i) => (
+      <img src={href(`art/${file}.webp`)} width="1440" height="1368"
+        alt={i === 0 ? 'A modular cube of polished blue, glass, marble and brushed steel blocks' : ''}
+        fetchpriority={i === 0 ? 'high' : 'low'} class={file} />
+    ))}
+  </div>
+  <fieldset>
+    <legend class="sr-only">Cube view</legend>
+    {views.map(({ name, file, icon }, i) => (
+      <label>
+        <input class="sr-only" type="radio" name="view" value={file} checked={i === 0} />
+        <Icon name={icon} size={16} />
+        {name}
+      </label>
+    ))}
+  </fieldset>
+</figure>
+
+<style>
+  figure {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding-block: 20px 32px;
+    min-width: 0;
+  }
+  .scene {
+    position: relative;
+    width: 100%;
+    height: clamp(406px, 37.5vw, 567px);
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+  }
+  .grid {
+    position: absolute;
+    z-index: -2;
+    inset: -16% -35% -19% -30%;
+    background-image: linear-gradient(#d5deee82 1px, transparent 1px), linear-gradient(90deg, #d5deee82 1px, transparent 1px);
+    background-position: center;
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 50% 51% at center, black 10%, #000a 50%, transparent 99%);
+  }
+  .guides {
+    position: absolute;
+    inset: 13% 4% 12%;
+    display: grid;
+    grid-template-columns: 1fr 12px;
+    grid-template-rows: 1fr 12px;
+  }
+  i { width: 12px; height: 12px; position: relative }
+  i::before, i::after { content: ''; background: #9badc8; position: absolute; inset: 5.5px 0 }
+  i::after { transform: rotate(90deg) }
+  .scene::after {
+    content: '';
+    width: 68%;
+    height: 15%;
+    position: absolute;
+    bottom: 2%;
+    z-index: -1;
+    background: radial-gradient(ellipse closest-side, #243e7552, #435d851a 67%, transparent);
+    filter: blur(12px);
+  }
+  img {
+    position: absolute;
+    height: 102%;
+    width: 100%;
+    object-fit: contain;
+    transition: opacity .22s ease, transform .38s cubic-bezier(.22,.61,.36,1);
+    filter: drop-shadow(0 12px 9px #2047840c);
+  }
+  figure:has([value="exploded"]:not(:checked)) .exploded,
+  figure:has([value="blueprint"]:not(:checked)) .blueprint,
+  figure:has([value="assembly"]:not(:checked)) .assembly {
+    opacity: 0;
+    transform: scale(.94);
+  }
+  fieldset {
+    z-index: 1;
+    border-radius: 11px;
+    padding: 4px;
+    margin: 4px 0 0;
+    background: #fff;
+    border: 1px solid #dce2ed;
+    display: flex;
+    box-shadow: 0 4px 13px #14244a09, 0 1px 2px #14244a05;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #5b677c;
+    font-size: 13px;
+    font-weight: 520;
+    padding: 8px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .16s, color .16s;
+  }
+  label:hover { color: var(--ink); background: var(--wash) }
+  label:has(input:checked) { color: var(--blue); background: #ebf1ff }
+  label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 1px }
+  @media (max-width: 950px) {
+    label { padding: 8px 10px; font-size: 12px }
+  }
+  @media (max-width: 760px) {
+    figure { padding-block: 8px 32px }
+    .scene { height: min(85vw, 410px); max-width: 490px }
+    .guides { inset-inline: 0 }
+    .grid { background-size: 30px 30px }
+  }
+  @media (max-width: 385px) {
+    label { padding: 9px 7px; gap: 4px }
+    label :global(svg) { width: 14px }
+  }
+</style>

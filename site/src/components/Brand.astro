@@ -1,0 +1,24 @@
+---
+import mark from '../../../demo/mark.svg?url'
+import { href } from '../links.js'
+---
+<a class="brand" href={href()} aria-label="slop3.js home">
+  <img src={mark} alt="" width="31" height="33" />
+  slop3.js
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 25px;
+    font-weight: 720;
+    line-height: 1;
+    letter-spacing: -.06em;
+  }
+  @media (max-width: 540px) {
+    .brand { gap: 7px; font-size: 22px }
+    .brand img { width: 26px; height: auto }
+  }
+</style>

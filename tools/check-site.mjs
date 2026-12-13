@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import catalog from '../agents.json' with { type: 'json' }
+import pkg from '../package.json' with { type: 'json' }
+
+const root = new URL('../site/dist/', import.meta.url)
+const read = path => readFileSync(new URL(path, root), 'utf8')
+const base = '/' + pkg.name + '/'
+const home = read('index.html')
+const modules = read('modules/index.html')
+const agents = read('agents/index.html')
+const index = read('llms.txt')
+const sitemap = read('sitemap.xml')
+
+assert.deepEqual(JSON.parse(read('agents.json')), catalog)
+assert.ok(home.includes('v' + pkg.version))
+assert.ok(home.includes('All ' + catalog.modules.length + ' modules'))
+for (const entry of catalog.modules) {
+  const id = entry.import.slice(pkg.name.length + 1)
+  const example = readFileSync(entry.example, 'utf8')
+  const recipe = 'agents/' + id + '.json'
+  const path = 'snippets/' + id + '/'
+  const snippet = read(path + 'index.html')
+  const demo = base + 'demos/index.html#' + id
+
+  assert.equal(read(entry.example), example, entry.example)
+  assert.deepEqual(JSON.parse(read(recipe)), { schemaVersion: catalog.schemaVersion, ...entry, code: example })
+  assert.ok(index.includes(base + recipe + ')'), 'Missing from llms.txt: ' + id)
+  assert.ok(sitemap.includes(base + path + '</loc>'), 'Missing sitemap entry: ' + id)
+  assert.ok(agents.includes('href="' + base + recipe + '"'), 'Missing agent link: ' + id)
+  assert.ok(modules.includes('href="' + base + path + '"'), 'Missing snippet link: ' + id)
+  assert.ok(snippet.includes(entry.example), 'Missing source: ' + id)
+  for (const page of [modules, snippet]) {
+    assert.ok(page.includes('href="' + demo + '"'), 'Missing demo link: ' + id)
+  }
+}
+
+/** Catch broken absolute paths and missing assets before publishing to a project subdirectory. */
+for (const file of readdirSync(root, { recursive: true })) {
+  if (!file.endsWith('.html')) continue
+  for (const [, link] of read(file).matchAll(/(?:href|src)="([^"]+)"/g)) {
+    if (link.startsWith('#') || /^(https:|data:)/.test(link)) continue
+    const target = new URL(link, new URL(base + file, 'https://example.org'))
+    assert.ok(target.pathname.startsWith(base), `${file} leaves the project path: ${link}`)
+    const asset = target.pathname.slice(base.length) + (target.pathname.endsWith('/') ? 'index.html' : '')
+    assert.ok(statSync(new URL(asset, root), { throwIfNoEntry: false })?.isFile(), `${file} → ${link}`)
+  }
+}
+console.log(`Checked ${catalog.modules.length} modules, their public recipes, examples and internal links.`)
