@@ -46,7 +46,10 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Reuse contiguous ranges and plan visibility | `slop3.js/ranges` | [RangePool](examples/ranges.ts) |
 | Build indexed cuboids with atlas UVs | `slop3.js/voxel/surfaces` | [SurfaceBuffer](examples/voxel-surfaces.ts) |
 | Pack voxel attributes and generate matching WGSL | `slop3.js/voxel/vertices` | [VoxelVertices](examples/voxel-vertices.ts) |
+| Cull and batch whole voxel sections on WebGPU | `slop3.js/voxel/sections` | [VoxelSections](examples/voxel-sections.ts) |
 | Draw immutable meshes with vertex pulling | `slop3.js/webgpu/batches` | [MeshBatches](examples/webgpu-batches.ts) |
+| Share a layout between typed CPU writes and WGSL | `slop3.js/webgpu/uniform-block` | [uniformLayout](examples/webgpu-uniform-block.ts) |
+| Bind named textures and samplers with cached views | `slop3.js/webgpu/texture-bindings` | [TextureBindings](examples/webgpu-texture-bindings.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Prepare cached WebGPU views of packed Three.js geometry | `slop3.js/three/geometry-views` | [GeometryViews](examples/three-geometry-views.ts) |
@@ -133,6 +136,23 @@ Use the [step example](examples/voxel-surfaces.ts) to build a cuboid with a hidd
 
 Pass the resulting surface to `VoxelVertices.pack` and its indices to `MeshBatches.upload`. When you only need geometry, stop at `SurfaceBuffer.pack()`. The returned arrays are independent of the builder and can be transferred from a worker.
 
+For a world made of opaque sections, [VoxelSections](examples/voxel-sections.ts) combines the vertex format, frustum and page allocator. Keep one object per section with a local `surface` and aligned world-space `x, y, z`. Origins must fit −512 to 511 sections per axis. Pass the original column-major camera matrices to `draw` for full-precision culling. An optional `include` predicate can exclude sections before the frustum test. The first visible frame uploads geometry. An empty view returns `undefined` without calling `bind`. Submit each pass before another draw, removal or disposal. Call `remove(section)` before replacing a mesh or changing its origin. Call `dispose()` to release all pages.
+
+## Share shader inputs
+
+[uniformLayout](examples/webgpu-uniform-block.ts) declares column-major `mat4x4f` fields followed by `vec4f` fields in one WGSL struct. Use valid, distinct WGSL names with ASCII letters, digits and underscores. Include `layout.wgsl` once and size the uniform buffer with `layout.byteLength`. Each `layout.create()` allocates one independent CPU block. Update the named fields and pass `block.data` to `device.queue.writeBuffer`. The module itself needs no GPU.
+
+[TextureBindings](examples/webgpu-texture-bindings.ts) generates a matching fragment shader declaration and bind group layout. Declare named channels in binding order. Pass the corresponding textures and samplers to `get` by name in any order.
+
+| Kind | Resource |
+| --- | --- |
+| `2d`, `3d`, `cube` | Filterable float texture with matching view |
+| `depth` | Two-dimensional depth texture, depth-only view |
+| `unfilterable-float` | Two-dimensional float texture for direct loads |
+| `sampler`, `comparison` | Regular or comparison sampler |
+
+An optional fixed uniform buffer takes binding 0 and is visible in both shader stages. Supply its WGSL declaration yourself. The group index defaults to 0. Updating texture contents reuses the last bind group. Changing an input identity rebuilds the group and reuses unchanged views. Use `clear()` to drop cached references. The application owns all buffers and textures.
+
 ## Draw on WebGPU
 
 The [two-triangle example](examples/webgpu-batches.ts) includes the WGSL shader, pipeline and command submission. Copy the example into your project, then use it with a configured canvas.
@@ -145,6 +165,8 @@ scene.dispose()
 ```
 
 The vertex stride must match the storage layout of your WGSL `Vertex` including any padding. For voxels, supply `VoxelVertices.wgsl` before `MeshBatches.wgsl` and pass `VoxelVertices.byteStride` as `vertexStride`. Each page reuses its visibility table. Submit each camera's commands before drawing the next camera or freeing its meshes. Use opaque geometry because pages group draws by allocation.
+
+## Integrate with Three.js
 
 The box culling, surface geometry, geometry views and sky harmonics modules use public Three.js APIs and need no renderer to run. Use `new SurfaceGeometry(surface)` to share the typed arrays returned by `SurfaceBuffer.pack()`. When sharing packed geometry between WebGL and WebGPU, keep the original for WebGL and call `views.get(original)` for WebGPU. The cache tracks source disposal. Keep converted attributes immutable and dispose the cache at teardown.
 

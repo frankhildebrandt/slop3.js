@@ -45,6 +45,7 @@ async function measure(path, symbols) {
   return files
 }
 
+const batches = ['ranges/range-pool.js', 'ranges/visible-ranges.js', 'webgpu/batches.js', 'webgpu/page.js', 'webgpu/pulling.js']
 for (const item of modules) {
   const files = await measure(item.import, item.exports)
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
@@ -55,8 +56,12 @@ for (const item of modules) {
   if (item.import === 'slop3.js/three/static-draws') {
     assert.deepEqual(files.sort(), ['three/static-bindings.js', 'three/static-draws.js'])
   }
-  if (item.import === 'slop3.js/webgpu/batches') {
-    assert.ok(files.every(file => /^(webgpu\/|ranges\/(range-pool|visible-ranges)\.js$)/.test(file)), files.join(', '))
+  if (item.import === 'slop3.js/webgpu/batches') assert.deepEqual(files.sort(), batches)
+  if (item.import === 'slop3.js/voxel/sections') {
+    assert.deepEqual(files.sort(), [...batches, 'frustum.js', 'voxel/sections.js', 'voxel/vertices.js'].sort())
+  }
+  if (item.import === 'slop3.js/webgpu/uniform-block' || item.import === 'slop3.js/webgpu/texture-bindings') {
+    assert.deepEqual(files.sort(), ['webgpu/identifier.js', item.import.slice('slop3.js/'.length) + '.js'])
   }
 }
 assert.deepEqual(await measure('slop3.js/ranges', ['RangePool']), ['ranges/range-pool.js'])

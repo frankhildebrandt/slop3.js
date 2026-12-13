@@ -98,12 +98,36 @@
       "example": "examples/voxel-vertices.ts"
     },
     {
+      "import": "slop3.js/voxel/sections",
+      "exports": ["VoxelSections"],
+      "task": "Cull immutable voxel sections and batch visible triangles on WebGPU without a scene graph.",
+      "requires": ["WebGPU device"],
+      "contract": "Keep section identities, local bounds and aligned origins stable (-512 through 511 sections per axis). Include sections.wgsl and use sections.layout at the selected group. Pass column-major WebGPU projection and view matrices. An empty draw skips bind and returns undefined. Submit before the next draw, remove or dispose. Remove unloaded or changed sections and dispose at teardown.",
+      "example": "examples/voxel-sections.ts"
+    },
+    {
       "import": "slop3.js/webgpu/batches",
       "exports": ["MeshBatches"],
       "task": "Draw static opaque triangle meshes directly through WebGPU using vertex pulling.",
       "requires": ["WebGPU device"],
       "contract": "Match vertexStride to array<Vertex> in storage. Supply struct Vertex, include batches.wgsl and bind batches.layout at the chosen group. Set the pipeline before draw. Submit before drawing a second view or freeing meshes. Call dispose on teardown.",
       "example": "examples/webgpu-batches.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/uniform-block",
+      "exports": ["uniformLayout"],
+      "task": "Generate a WGSL uniform struct and reusable Float32Array writers from the same named fields.",
+      "requires": [],
+      "contract": "Choose distinct WGSL field names. Column-major mat4x4f fields precede vec4f fields. Use layout.byteLength for the caller-owned buffer and layout.wgsl for the struct. Each create() returns independent CPU data. Upload after writing and destroy your buffer at teardown.",
+      "example": "examples/webgpu-uniform-block.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/texture-bindings",
+      "exports": ["TextureBindings"],
+      "task": "Generate matching WGSL and WebGPU layouts and cache fragment texture views and samplers by name.",
+      "requires": ["WebGPU device"],
+      "contract": "Choose 2d, 3d, cube, depth, unfilterable-float, sampler or comparison. Declare the optional fixed uniform yourself at binding 0. Include the generated wgsl and use layout in your pipeline. Pass named textures and samplers to get(). Replacing a resource rebuilds the group and preserves unchanged views. Call clear() to release cached references. The caller owns all inputs.",
+      "example": "examples/webgpu-texture-bindings.ts"
     },
     {
       "import": "slop3.js/three/batches",

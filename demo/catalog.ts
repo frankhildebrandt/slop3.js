@@ -81,9 +81,24 @@ export const demos: Entry[] = [
     load: () => import('./voxel/vertices.js'),
   },
   {
+    id: 'voxel/sections', group: 'Voxel', title: 'Voxel Sections', icon: 'boxes',
+    description: 'Move across a voxel island and submit only the sections in the camera frustum.',
+    load: () => import('./voxel/sections.js'),
+  },
+  {
     id: 'webgpu/batches', group: 'WebGPU', title: 'Mesh Batches', icon: 'layers',
     description: 'Draw visible meshes together with WebGPU vertex pulling.',
     load: () => import('./gpu/webgpu.js'),
+  },
+  {
+    id: 'webgpu/uniform-block', group: 'WebGPU', title: 'Uniform Block', icon: 'ranges',
+    description: 'See how a transform and a tint occupy five aligned rows in a uniform buffer.',
+    load: () => import('./gpu/uniform-block.js'),
+  },
+  {
+    id: 'webgpu/texture-bindings', group: 'WebGPU', title: 'Texture Bindings', icon: 'views',
+    description: 'Swap textures or samplers and track how often the bind group changes.',
+    load: () => import('./gpu/texture-bindings.js'),
   },
   {
     id: 'three/batches', group: 'Three.js', title: 'Indexed Batches', icon: 'batches',
