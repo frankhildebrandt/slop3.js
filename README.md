@@ -1,6 +1,6 @@
 # slop3.js
 
-Small ES modules for rendering static 3D geometry. Pick a task, import its subpath and keep your own camera, render loop and materials. Only the three adapters import Three.js.
+Small ES modules for building and rendering 3D geometry and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only the three adapters import Three.js.
 
 ## Install
 
@@ -22,7 +22,10 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Task | Import | Example |
 | --- | --- | --- |
 | Cull translated boxes with a WebGPU projection | `slop3.js/frustum` | [Frustum](examples/frustum.ts) |
+| Compute bounds and area-weighted normals | `slop3.js/geometry` | [Indexed triangles](examples/geometry.ts) |
+| Crossfade a limited set of lights | `slop3.js/lighting/slots` | [LightSlots](examples/lighting-slots.ts) |
 | Reuse contiguous ranges and plan visibility | `slop3.js/ranges` | [RangePool](examples/ranges.ts) |
+| Build indexed cuboids with atlas UVs | `slop3.js/voxel/surfaces` | [SurfaceBuffer](examples/voxel-surfaces.ts) |
 | Pack voxel attributes and generate matching WGSL | `slop3.js/voxel/vertices` | [VoxelVertices](examples/voxel-vertices.ts) |
 | Draw immutable meshes with vertex pulling | `slop3.js/webgpu/batches` | [MeshBatches](examples/webgpu-batches.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
@@ -43,6 +46,12 @@ if (span) {
 ```
 
 This works in Node and browsers. The package has no default aggregate import. A bundler can remove the other exports of the selected module.
+
+## Build a voxel mesh
+
+Use the [step example](examples/voxel-surfaces.ts) to build a cuboid with a hidden bottom and a separate top texture. Supply the number of tiles per side, the unpadded tile size and the gutter on each side in pixels. Tile zero starts at the top left. Each face uses local UVs from the bottom left. Omit the atlas for one unpadded tile.
+
+Pass the resulting surface to `VoxelVertices.pack` and its indices to `MeshBatches.upload`. When you only need geometry, stop at `SurfaceBuffer.pack()`. The returned arrays are independent of the builder and can be transferred from a worker.
 
 ## Draw on WebGPU
 
@@ -67,6 +76,6 @@ npm run check
 npm pack --dry-run
 ```
 
-The checks compile the recipes, test the catalog and renderer contracts, and build individual consumer bundles. The bundle check rejects unexpected imports in the standalone modules and verifies that selecting RangePool eliminates the other range utilities. Tests use GPU doubles and compare the frustum against Three.js. Run the triangle example on a WebGPU device when changing the storage layout.
+The checks compile the recipes, test the catalog and renderer contracts, and build individual consumer bundles. The bundle check rejects unexpected imports in the standalone modules and verifies that individual imports exclude unused range utilities, cube faces and normal calculations. Tests use GPU doubles and compare the frustum against Three.js. Run the triangle example on a WebGPU device when changing the storage layout.
 
 Extracted from [Browsercraft](https://github.com/frankhildebrandt/browsercraft). Distributed under the [MIT license](LICENSE).

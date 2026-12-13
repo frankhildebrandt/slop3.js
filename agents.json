@@ -10,12 +10,36 @@
       "example": "examples/frustum.ts"
     },
     {
+      "import": "slop3.js/geometry",
+      "exports": ["indexedNormals", "positionBounds"],
+      "task": "Measure a local bounding box or calculate area-weighted vertex normals on the CPU.",
+      "requires": [],
+      "contract": "Supply packed Float32Array XYZ positions. Bounds require at least one vertex. Normals take a Uint16Array or Uint32Array of triangle indices. Unused vertices keep zero normals.",
+      "example": "examples/geometry.ts"
+    },
+    {
+      "import": "slop3.js/lighting/slots",
+      "exports": ["LightSlots", "litRank", "LIGHT_FADE_SECONDS"],
+      "task": "Stabilize a limited set of lights and crossfade sources as the selection changes.",
+      "requires": [],
+      "contract": "Give sources stable, unique string keys. Rank by ascending litRank using squared distance. Assign up to count lights within capacity, leaving a spare slot for crossfades. Snap the first assignment and call fade with elapsed seconds. Read weights in place.",
+      "example": "examples/lighting-slots.ts"
+    },
+    {
       "import": "slop3.js/ranges",
       "exports": ["RangePool", "VisibleRanges", "IndexLayout", "bucketSize"],
       "task": "Allocate stable spans, cache index copies or map visible spans to static indices on the CPU.",
       "requires": [],
       "contract": "Units are elements. Keep original span objects for release and caching. Begin a new pass and check fits before writing each group of visible spans.",
       "example": "examples/ranges.ts"
+    },
+    {
+      "import": "slop3.js/voxel/surfaces",
+      "exports": ["SurfaceBuffer", "cubeFaces", "quadUV"],
+      "task": "Build indexed voxel cuboids, triangles and quads with atlas UVs and local bounds.",
+      "requires": [],
+      "contract": "Pass cubeFaces or custom unit faces with shade in [0, 1]. Tiles run from the top left in row order. Return undefined to skip a face. An empty buffer packs to undefined. Feed packed surfaces to voxel/vertices and their indices to webgpu/batches.",
+      "example": "examples/voxel-surfaces.ts"
     },
     {
       "import": "slop3.js/voxel/vertices",

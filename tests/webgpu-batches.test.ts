@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
+import { step } from '../examples/voxel-surfaces.js'
 import { MeshBatches, type BatchOptions, type MeshHandle } from '../src/webgpu/batches.js'
 
 const vertices = new Float32Array([0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1])
@@ -117,4 +118,11 @@ test('a partial GPU allocation releases the buffers already created and allows r
   expect(a.destroy).toHaveBeenCalledOnce()
   expect(b.destroy).toHaveBeenCalledOnce()
   expect(draw(upload())).toEqual({ calls: 1, triangles: 1 })
+})
+
+test('the surface recipe uploads through vertex pulling as ten triangles', () => {
+  const { vertices, indices, layout } = step()
+  const { batches, draw } = fixture({ vertexStride: layout.byteStride, verticesPerPage: 20, indicesPerPage: 30 })
+  expect(draw(batches.upload(vertices, indices))).toEqual({ calls: 1, triangles: 10 })
+  batches.dispose()
 })
