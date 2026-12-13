@@ -1,8 +1,8 @@
 # slop3.js
 
-Small ES modules for building, animating and rendering 3D geometry, baking procedural materials and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
+Small ES modules for building, animating and rendering 3D geometry, baking procedural materials and composing light, sky and water effects. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
-[Website](https://frankhildebrandt.github.io/slop3.js/) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
+[Website](https://frankhildebrandt.github.io/slop3.js/) · [WebGPU scenes](https://frankhildebrandt.github.io/slop3.js/#scenes) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
 
 ## Install
 
@@ -50,15 +50,17 @@ npm ci --prefix site
 npm run dev:site
 ```
 
-Open the Astro URL with the `/slop3.js/` path. The site embeds a production build of the demo app. Restart the site command to pick up demo edits, or use `npm run dev` for live demo development.
+Open the Astro URL with the `/slop3.js/` path. Each snippet loads its own interactive preview directly next to the checked example. Controls, camera reset, expansion and pause work in place. The standalone demo browser uses a separate production build. Run `npm run dev` to work on that browser with hot reload.
 
 Run `npm run check:site` to type-check the site, build it and verify every snippet, example and agent recipe. Use `npm run preview:site` to serve the generated `site/dist/` locally. The Pages workflow builds and deploys the same directory on pushes to `main`.
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The pause control also stops the five family illustrations. With reduced motion enabled, animation starts paused.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all four landscapes. Reduced motion starts paused. Each landscape loads on approach, shares the landing page device and stops drawing outside the viewport.
 
-The checked-in posters keep the views usable without JavaScript or WebGPU. To regenerate all eight WebP files and the social card, install the Playwright browser once and run the export on a machine with WebGPU. The normal website build uses the checked-in files.
+Scroll from **Polar night** through **After the storm**, **Sunken city** and **Heart of fire**. Scrolling turns the camera from the sun to a double rainbow over the ocean, then carries the camera through a submerged arch. Dragging the ocean slider takes control of the camera. Select the reset arrow to follow the page again. The effects link to their respective snippets. [Scene shaders](demo/gpu/effects/) import the same TypeScript examples as the individual demos.
+
+The checked-in posters keep the views usable without JavaScript or WebGPU. To regenerate the model, landscape and GPU preview posters and the social card, install the Playwright browser once and run the export on a machine with WebGPU. The normal website build uses the checked-in files.
 
 ```sh
 npm --prefix site exec -- playwright install chromium
@@ -67,7 +69,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks keyboard, pointer and motion controls, device loss and the mobile fallback.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It also compares 1,024 GPU wave heights to the CPU sampler.
 
 ## Find a recipe
 
@@ -100,6 +102,16 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Share a layout between typed CPU writes and WGSL | `slop3.js/webgpu/uniform-block` | [uniformLayout](examples/webgpu-uniform-block.ts) |
 | Bind named textures and samplers with cached views | `slop3.js/webgpu/texture-bindings` | [TextureBindings](examples/webgpu-texture-bindings.ts) |
 | Reuse pipelines per material, attachment format and sample count | `slop3.js/webgpu/render-pipelines` | [RenderPipelines](examples/webgpu-render-pipelines.ts) |
+| Animate layered ribbons of polar light | `slop3.js/webgpu/aurora` | [auroraWgsl](examples/webgpu-aurora.ts) |
+| Place a moon with relief, phase and eclipse tint | `slop3.js/webgpu/moon` | [moonWgsl](examples/webgpu-moon.ts) |
+| Light a galaxy with stars and meteors | `slop3.js/webgpu/starfield` | [starfieldWgsl](examples/webgpu-starfield.ts) |
+| Add halos, double rainbows and lightning | `slop3.js/webgpu/sky-optics` | [skyOpticsWgsl](examples/webgpu-sky-optics.ts) |
+| Match swell, fragment slopes and CPU buoyancy | `slop3.js/webgpu/ocean-waves` | [oceanWaves](examples/webgpu-ocean-waves.ts) |
+| March a cloud bank through a noise volume | `slop3.js/webgpu/volumetric-clouds` | [cloudMarchWgsl](examples/webgpu-volumetric-clouds.ts) |
+| Use scene depth for solar shafts and flare | `slop3.js/webgpu/sun-shafts` | [sunLensWgsl](examples/webgpu-sun-shafts.ts) |
+| Refract light on submerged surfaces | `slop3.js/webgpu/caustics` | [causticsWgsl](examples/webgpu-caustics.ts) |
+| Trace relief in padded texture tiles | `slop3.js/webgpu/parallax` | [parallaxWgsl](examples/webgpu-parallax.ts) |
+| Shade flames, glow and drifting soot | `slop3.js/webgpu/flame-smoke` | [flameWgsl](examples/webgpu-flame-smoke.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -276,6 +288,22 @@ For a world made of opaque sections, [VoxelSections](examples/voxel-sections.ts)
 | `sampler`, `comparison` | Regular or comparison sampler |
 
 An optional fixed uniform buffer takes binding 0 and is visible in both shader stages. Supply its WGSL declaration yourself. The group index defaults to 0. Updating texture contents reuses the last bind group. Changing an input identity rebuilds the group and reuses unchanged views. Use `clear()` to drop cached references. The application owns all buffers and textures.
+
+## Compose weather and surface effects
+
+The effect modules provide WGSL source strings and typed factories. The caller creates the pipeline and owns its textures. Include the shared sky functions once even when several effects use them.
+
+```ts
+import { auroraWgsl, skyNoiseWgsl } from 'slop3.js/webgpu/aurora'
+import { moonWgsl } from 'slop3.js/webgpu/moon'
+import { starfieldWgsl } from 'slop3.js/webgpu/starfield'
+
+const sky = [skyNoiseWgsl, auroraWgsl, moonWgsl, starfieldWgsl].join('\n')
+```
+
+Append your entry points and pass the combined source to `device.createShaderModule`. The [polar scene](demo/gpu/effects/polar.ts) composes the three sky recipes. Evaluate derivative-based functions in uniform fragment flow. Supply unit viewing directions, time in seconds and world-space coordinates in consistent units.
+
+For boats or physics, `swellSampler(settings)` works on the CPU alone. Use the same settings, unit wind direction, offsets and two phases in `oceanWaves(settings)` to keep displacement in sync. The [ocean scene](demo/gpu/effects/ocean.ts) combines these waves with a noise volume, angular sky effects and a second pass for solar scattering.
 
 ## Draw on WebGPU
 

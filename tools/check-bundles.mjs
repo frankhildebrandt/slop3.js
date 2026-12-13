@@ -54,6 +54,14 @@ async function measure(path, symbols) {
 const batches = ['ranges/range-pool.js', 'ranges/visible-ranges.js', 'webgpu/batches.js', 'webgpu/page.js', 'webgpu/pulling.js']
 for (const item of modules) {
   const files = await measure(item.import, item.exports)
+  const effect = item.import.slice('slop3.js/webgpu/'.length)
+  if (['caustics', 'flame-smoke', 'parallax', 'sky-optics', 'sun-shafts', 'volumetric-clouds'].includes(effect)) {
+    assert.deepEqual(files, ['webgpu/' + effect + '.js'])
+  }
+  if (['aurora', 'moon', 'starfield'].includes(effect)) {
+    assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/sky-noise.js'].sort())
+  }
+  if (effect === 'ocean-waves') assert.deepEqual(files.sort(), ['webgpu/ocean-waves.js', 'webgpu/swell.js'])
   if (item.import === 'slop3.js/animation/spring') assert.deepEqual(files, ['animation/spring.js'])
   if (item.import === 'slop3.js/geometry/rounded-box') assert.deepEqual(files, ['geometry/rounded-box.js'])
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
@@ -73,6 +81,8 @@ for (const item of modules) {
     assert.deepEqual(files.sort(), ['webgpu/identifier.js', item.import.slice('slop3.js/'.length) + '.js'])
   }
 }
+assert.deepEqual(await measure('slop3.js/webgpu/ocean-waves', ['swellSampler']), ['webgpu/swell.js'])
+assert.deepEqual(await measure('slop3.js/webgpu/aurora', ['auroraWgsl']), ['webgpu/aurora.js'])
 assert.deepEqual(await measure('slop3.js/ranges', ['RangePool']), ['ranges/range-pool.js'])
 assert.deepEqual(await measure('slop3.js/geometry', ['indexedNormals']), ['geometry/indexed-normals.js'])
 assert.deepEqual(await measure('slop3.js/geometry', ['positionBounds']), ['geometry/position-bounds.js'])

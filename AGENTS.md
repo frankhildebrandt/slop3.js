@@ -19,6 +19,10 @@ Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --p
 
 Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU. See the README for setup.
 
+## Compose a sky or surface
+
+Use the WGSL fragments from the smallest matching `webgpu/` recipe. Include `skyNoiseWgsl` once when combining aurora, moon and starfield. Keep cloud fields, samplers, depth and color textures under the caller's ownership. The scene compositions in `demo/gpu/effects/` use the same checked examples as the inline previews. For CPU buoyancy only, import `swellSampler` from `slop3.js/webgpu/ocean-waves`.
+
 ## Generate a material
 
 Use `npx --no-install slop3 show materials/presets` for the available factories. To bake images directly on Node.js 24+, run `npx --no-install slop3 bake marble --size 2048 --seed 42 --maps color,normal,orm,height --out ./marble`. Use a fresh output path. Read the JSON manifest for the output files. Only color and emissive are sRGB. For custom masks, decals or partial uploads read `slop3 show materials`. Include every recipe input and the version in cache keys.

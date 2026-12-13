@@ -2,6 +2,7 @@ import { studio, type Studio, type Pose } from './studio.js'
 import type { Mesh } from './mesh.js'
 import { cardMotion, motion } from './motion.js'
 import { orbit } from './orbit.js'
+import { landscapes } from './landscapes.js'
 
 type Built = { id: string, mesh: Mesh, atlas?: Uint8Array<ArrayBuffer>, pose?: Pose }
 
@@ -23,16 +24,23 @@ async function start(signal: AbortSignal, dispose: () => void) {
   signal.addEventListener('abort', () => worker.terminate())
   worker.addEventListener('error', dispose, { signal })
   const preferences = matchMedia('(prefers-reduced-motion: reduce)')
-  const toggle = document.querySelector<HTMLButtonElement>('[data-motion]')!
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-motion]')
   let playing = !preferences.matches
+  const refresh = landscapes(device, signal, () => playing)
   function play(value: boolean) {
     playing = value
-    toggle.setAttribute('aria-label', value ? 'Pause animation' : 'Play animation')
-    toggle.dataset.motion = value ? 'playing' : 'paused'
-    if (playing) views.forEach(view => view.request())
+    for (const toggle of toggles) {
+      const what = toggle.closest('[data-chapter]') ? 'all scenes' : 'animation'
+      toggle.setAttribute('aria-label', (value ? 'Pause ' : 'Play ') + what)
+      toggle.dataset.motion = value ? 'playing' : 'paused'
+    }
+    if (playing) {
+      views.forEach(view => view.request())
+      refresh()
+    }
   }
   play(playing)
-  toggle.addEventListener('click', () => play(!playing), { signal })
+  for (const toggle of toggles) toggle.addEventListener('click', () => play(!playing), { signal })
   preferences.addEventListener('change', () => play(!preferences.matches), { signal })
 
   let mount: Studio

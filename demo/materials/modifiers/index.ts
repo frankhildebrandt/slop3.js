@@ -41,7 +41,7 @@ function baker(onDispose: DemoContext['onDispose'], receive: (result: BakedMaps 
   return submit
 }
 
-export default function studio({ canvas, controls, frame, onDispose, setExample, stats }: DemoContext) {
+export default function studio({ canvas, controls, frame, request, onDispose, setExample, stats }: DemoContext) {
   let recipe: Recipe = structuredClone(recipes['Blue agate'])
   let angle = 0, bakedAngle = 0
   let active: View = 'Sphere'
@@ -84,7 +84,10 @@ export default function studio({ canvas, controls, frame, onDispose, setExample,
   }
 
   let result: BakedMaps | string | Error | undefined
-  const submit = baker(onDispose, data => { result = data })
+  const submit = baker(onDispose, data => {
+    result = data
+    request()
+  })
   function queue(next: Recipe) {
     if (result instanceof Error) return
     recipe = next

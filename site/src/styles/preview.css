@@ -1,0 +1,59 @@
+[data-live-demo] {
+  --border: var(--line);
+  margin-bottom: 18px;
+  min-width: 0;
+  font-size: 14px;
+  container-name: live;
+  container-type: inline-size;
+}
+[data-live-demo] :is(button, .settings-header, #controls-title) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-live-demo] button { justify-content: center; padding: 7px; font-weight: 550; border-radius: 8px }
+[data-live-demo] button:hover { color: var(--blue); background-color: #ebf0fd }
+[data-live-demo] #stage:not(.expanded) { height: clamp(310px, 50cqw, 560px); min-height: 0; position: relative; top: 0 }
+[data-live-demo] #stage.expanded { z-index: 100 }
+[data-live-demo]:has(.expanded) { container-type: normal }
+[data-live-demo] #stage .still { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0 }
+[data-live-demo] #stage:has([data-ready]) .still,
+[data-live-demo] #stage:not(:has([data-ready])) .camera-tools,
+[data-live-demo] #stage:not(:has([data-ready])) + .settings,
+[data-live-demo] #stage[data-scene="materials/modifiers"] [data-play-demo],
+[data-play-demo="playing"] svg:last-child, [data-play-demo="paused"] svg:first-child { display: none }
+[data-live-demo] #message:not(:empty) {
+  background: #ffffffed;
+  font-size: 13px;
+  border-radius: 9px;
+  text-wrap: balance;
+  padding: 8px 12px;
+  inset: auto 12px 12px;
+  max-height: 45%;
+  overflow: auto;
+}
+[data-live-demo] #message { pointer-events: none }
+[data-live-demo] #message:not(:empty) { pointer-events: auto }
+[data-live-demo] #stage:has([data-failed]) #message { font-size: 12px }
+[data-live-demo] #stage.expanded #viewport { touch-action: none }
+[data-live-demo] #stats { flex-wrap: wrap; row-gap: 6px; max-width: calc(100% - 24px) }
+[data-live-demo] .settings { padding: 13px 20px 19px; margin-top: 10px; background: var(--wash) }
+[data-live-demo] .settings-header { display: flex; width: 100%; justify-content: space-between; margin-bottom: 12px }
+[data-live-demo] #controls { gap: 16px 17px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(134px, 100%), 1fr)) }
+[data-live-demo] #controls label { line-height: 1.35; font-size: 13px; gap: 7px }
+[data-live-demo] #controls label:has(input[type="checkbox"]) { justify-content: space-between }
+[data-live-demo] #stage[data-scene="voxel/surfaces"]:not(.expanded) canvas { touch-action: pan-y }
+[data-live-demo] #stage[data-scene="materials/modifiers"]:not(.expanded) { min-height: 445px }
+[data-live-demo] #stage[data-scene="materials/modifiers"] + .settings #controls { display: flex; gap: 13px }
+[data-live-demo] .modifier-list { max-height: 480px; overflow: auto }
+[data-live-demo] .texture-toolbar a { display: inline-flex; align-items: center }
+@container live (max-width: 580px) {
+  [data-live-demo] .settings { padding: 10px 14px 17px }
+  [data-live-demo] #stage[data-scene="webgpu/uniform-block"]:not(.expanded) { height: 540px }
+  [data-live-demo] #stage:is([data-scene="voxel/vertices"], [data-scene="geometry/loft"],
+    [data-scene="three/sky-harmonics"]):not(.expanded) { height: 435px }
+  [data-live-demo] #controls { gap: 14px 18px; grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr)) }
+  [data-live-demo] #controls label { font-size: 13px }
+  [data-live-demo] #stats b { font-size: 12px }
+  [data-live-demo] #hint { font-size: 11px }
+}

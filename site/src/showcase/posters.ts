@@ -1,3 +1,5 @@
+import { still } from './landscape-art.js'
+import { scenes } from '../../../demo/gpu/effects/scenes.js'
 import { cube } from './cube.js'
 import { families } from './families.js'
 import { cubePose } from './orbit.js'
@@ -33,6 +35,7 @@ export async function posters() {
       render(name, 1440, 1368, assembly, pose)
     }
     for (const [name, { build, pose }] of Object.entries(families)) render(name, 650, 494, build(), pose)
+    for (const id of Object.keys(scenes)) output[id] = await still(device, id, 1600, 900)
     const error = await device.popErrorScope()
     if (error) throw new Error(error.message)
     return output

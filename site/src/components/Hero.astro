@@ -12,9 +12,10 @@ import Install from './Install.astro'
         <span>v{version}</span>
         <span class="rule"></span>
         Open source · MIT
+        <a href="#scenes">See scenes <Icon name="down" size={14} /></a>
       </div>
       <h1>Modular 3D<br /><em>for the web.</em></h1>
-      <p>Animate 3D shapes, bake procedural textures and render voxel worlds with {modules.length} independent TypeScript modules for the CPU, WebGPU and Three.js.</p>
+      <p>Animate 3D shapes, bake procedural textures and render skies, oceans and voxel worlds with {modules.length} independent TypeScript modules for the CPU, WebGPU and Three.js.</p>
       <div class="actions">
         <a class="action primary" href={link.modules}>Explore modules <Icon name="arrow" size={19} /></a>
         <a class="action" href={link.snippets}><Icon name="code" size={19} /> View snippets</a>
@@ -56,6 +57,8 @@ import Install from './Install.astro'
     letter-spacing: -.01em;
   }
   .release span:first-child::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+  .release a { display: inline-flex; gap: 3px; align-items: center; color: var(--blue); letter-spacing: .02em }
+  .release a:hover { text-decoration: underline; text-underline-offset: 4px }
   .rule { width: 26px; height: 1px; background: #bec9da }
   h1 {
     font-size: clamp(64px, 7.25vw, 106px);
@@ -92,10 +95,13 @@ import Install from './Install.astro'
     h1 { font-size: clamp(46px, 14.6vw, 66px) }
     .intro { padding-top: 35px }
     p { font-size: 16px }
-    .release { font-size: 11px }
+    .release { font-size: 11px; gap: 9px }
+    .rule { width: 15px }
     .action { padding: 11px 13px; font-size: 14px; gap: 7px }
   }
   @media (max-width: 374px) {
+    .release { gap: 7px; letter-spacing: .015em; font-size: 10px }
+    .rule { display: none }
     .action { padding-inline: 10px; gap: 5px; font-size: 13px }
   }
 </style>

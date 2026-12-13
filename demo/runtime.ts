@@ -1,8 +1,9 @@
 import type { DemoContext } from './context.js'
 import { runtime, type Entry } from './catalog.js'
+import { playback } from './playback.js'
 import { rangeField } from './range-field.js'
 
-const viewport = document.querySelector('#viewport')!
+const viewport = document.getElementById('viewport')!
 const controls = document.getElementById('controls')!
 const stats = document.querySelector('#stats')!
 const message = document.querySelector('#message')!
@@ -47,6 +48,8 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
   const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-label', entry.title)
   viewport.replaceChildren(canvas)
+  delete viewport.dataset.failed
+  const { frame, request } = playback(canvas, controls, signal, error)
   stats.replaceChildren()
   controls.replaceChildren()
   message.textContent = 'Loading…'
@@ -59,6 +62,7 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
   function error(reason: unknown) {
     if (signal.aborted) return
     dispose()
+    viewport.dataset.failed = ''
     message.textContent = reason instanceof Error ? reason.message : String(reason)
     controls.replaceChildren()
     stats.replaceChildren()
@@ -66,31 +70,17 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
   }
 
   function resize() {
-    const scale = Math.min(devicePixelRatio, 2)
+    const max = viewport.closest('[data-live-demo]') ? 1600 : Infinity
+    const scale = Math.min(devicePixelRatio, 2, max / Math.max(1, canvas.clientWidth, canvas.clientHeight))
     const width = Math.max(1, Math.round(canvas.clientWidth * scale))
     const height = Math.max(1, Math.round(canvas.clientHeight * scale))
     if (canvas.width !== width) canvas.width = width
     if (canvas.height !== height) canvas.height = height
-  }
-
-  function frame(draw: (dt: number) => void) {
-    let last = 0
-    function tick(time: number) {
-      if (signal.aborted) return
-      const dt = last ? Math.min((time - last) / 1000, .1) : 0
-      last = time
-      try {
-        draw(dt)
-        requestAnimationFrame(tick)
-      } catch (reason) {
-        error(reason)
-      }
-    }
-    requestAnimationFrame(tick)
+    request()
   }
 
   const context: DemoContext = {
-    canvas, controls, setExample, signal, slider, toggle, frame, stats: showStats,
+    canvas, controls, setExample, signal, slider, toggle, frame, request, stats: showStats,
     onDispose(release) {
       if (signal.aborted) release()
       else cleanup.push(release)

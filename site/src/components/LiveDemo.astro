@@ -1,0 +1,43 @@
+---
+import type { Module } from '../catalog.js'
+import { href } from '../links.js'
+import { icon } from '../../../demo/icons.js'
+import Icon from './Icon.astro'
+
+interface Props { entry: Module }
+const { id, title, runtime } = Astro.props.entry
+---
+<div data-live-demo>
+  <div id="stage" data-scene={id} role="region" aria-label={title + ' preview'}>
+    {runtime === 'WebGPU' && (
+      <img class="still" src={href('art/demos/' + id.replaceAll('/', '-') + '.webp')} alt={title + ' still frame'} />
+    )}
+    <div id="viewport"></div>
+    <div id="stats"></div>
+    <div id="message" role="status"></div>
+    <div class="camera-tools">
+      <span id="hint"><Fragment set:html={icon('mouse')} />Drag to orbit</span>
+      <button type="button" id="home" aria-label="Reset camera" title="Reset camera" set:html={icon('camera')} />
+      <button type="button" data-play-demo aria-label="Pause preview">
+        <Icon name="pause" /><Icon name="play" />
+      </button>
+      <button type="button" id="expand" aria-label="Expand view" title="Expand view" set:html={icon('expand')} />
+    </div>
+  </div>
+  <div class="settings">
+    <div class="settings-header">
+      <h2 id="controls-title"><Fragment set:html={icon('controls')} /><span>Controls</span></h2>
+      <button type="button" id="reset"><Fragment set:html={icon('reset')} />Reset</button>
+    </div>
+    <div id="controls" role="group" aria-labelledby="controls-title"></div>
+  </div>
+</div>
+
+<script>
+  import '../preview.js'
+</script>
+
+<style is:global>
+  @import '../../../demo/stage.css';
+  @import '../styles/preview.css';
+</style>

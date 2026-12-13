@@ -122,6 +122,56 @@ export const demos: Entry[] = [
     load: () => import('./gpu/render-pipelines.js'),
   },
   {
+    id: 'webgpu/aurora', group: 'WebGPU', title: 'Aurora', icon: 'aurora',
+    description: 'Change the polar lights from jade to violet over a mountain lake.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('polar', 'aurora')),
+  },
+  {
+    id: 'webgpu/caustics', group: 'WebGPU', title: 'Caustics', icon: 'caustics',
+    description: 'Sweep sunlight across the submerged arcade and the tiled floor.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('ruins', 'caustics')),
+  },
+  {
+    id: 'webgpu/flame-smoke', group: 'WebGPU', title: 'Flame & Smoke', icon: 'flame',
+    description: 'Stoke a brazier and watch the smoke and sparks above it.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('forge', 'flame-smoke')),
+  },
+  {
+    id: 'webgpu/moon', group: 'WebGPU', title: 'Moon', icon: 'moon',
+    description: 'Move the terminator across the lunar surface and its reflection.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('polar', 'moon')),
+  },
+  {
+    id: 'webgpu/ocean-waves', group: 'WebGPU', title: 'Ocean Waves', icon: 'waves',
+    description: 'Raise the swell and compare surface normals, foam and reflected sunlight.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('ocean', 'ocean-waves')),
+  },
+  {
+    id: 'webgpu/parallax', group: 'WebGPU', title: 'Parallax', icon: 'relief',
+    description: 'Compare a flat mosaic to the same stones with height-mapped seams.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('forge', 'parallax')),
+  },
+  {
+    id: 'webgpu/sky-optics', group: 'WebGPU', title: 'Sky Optics', icon: 'optics',
+    description: 'Turn from a ring around the sun to a double rainbow across the water.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('ocean', 'sky-optics')),
+  },
+  {
+    id: 'webgpu/starfield', group: 'WebGPU', title: 'Starfield', icon: 'stars',
+    description: 'Bring the Milky Way and shooting stars into view over the ridgeline.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('polar', 'starfield')),
+  },
+  {
+    id: 'webgpu/sun-shafts', group: 'WebGPU', title: 'Sun Shafts', icon: 'sun',
+    description: 'Scatter the setting sun through gaps in the cloud bank.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('ocean', 'sun-shafts')),
+  },
+  {
+    id: 'webgpu/volumetric-clouds', group: 'WebGPU', title: 'Volumetric Clouds', icon: 'clouds',
+    description: 'Build up a cloud deck and watch the light change on the water.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('ocean', 'volumetric-clouds')),
+  },
+  {
     id: 'three/batches', group: 'Three.js', title: 'Indexed Batches', icon: 'batches',
     description: 'Combine translated meshes that share a Three.js material into batched draws.',
     load: () => import('./gpu/batches.js'),

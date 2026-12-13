@@ -162,6 +162,86 @@
       "example": "examples/webgpu-render-pipelines.ts"
     },
     {
+      "import": "slop3.js/webgpu/aurora",
+      "exports": ["auroraWgsl", "skyNoiseWgsl"],
+      "task": "Light a night sky with moving curtains of green and violet aurora.",
+      "requires": ["WebGPU device"],
+      "contract": "Include skyNoiseWgsl once across sky libraries. Pass a normalized view ray, a unit XZ heading, violet and variant in [0, 1], time in seconds and detail from 0 to 2. The function returns additive RGB.",
+      "example": "examples/webgpu-aurora.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/caustics",
+      "exports": ["causticsWgsl"],
+      "task": "Project moving bands of refracted sunlight onto submerged surfaces.",
+      "requires": ["WebGPU device"],
+      "contract": "Use in a fragment shader with world-space position, upward normal component and Y water level in the same units as fadeEnd (> 1). Pass a unit light direction, seconds and a uniform immersion flag. The result includes the original surface color.",
+      "example": "examples/webgpu-caustics.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/flame-smoke",
+      "exports": ["flameNoiseWgsl", "flameWgsl", "glowWgsl", "plumeWgsl", "sootWgsl"],
+      "task": "Build flickering flames, soft glow and rising smoke from independent WGSL functions.",
+      "requires": ["WebGPU device"],
+      "contract": "Share flameNoiseWgsl across torchFlame and soot. Place fire and glow on unit UVs with the base at y = 0. Pass seconds and a stable seed. For smoke, transform corners in [−1, 1] with plume and shade them with soot at the same normalized age. Blend straight alpha.",
+      "example": "examples/webgpu-flame-smoke.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/moon",
+      "exports": ["moonWgsl", "skyNoiseWgsl"],
+      "task": "Shade a cratered moon with changing phases, a halo or a copper eclipse.",
+      "requires": ["WebGPU device"],
+      "contract": "Include skyNoiseWgsl once. Pass unit view and moon directions, projected disc radius, phase in radians (0 new, π full), halo and copper in [0, 1] and detail 0–2. Use lunarDisk to position the moon opposite a sun. Add the returned light to the sky.",
+      "example": "examples/webgpu-moon.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/ocean-waves",
+      "exports": ["oceanWaves", "swellSampler", "whitecapsWgsl"],
+      "task": "Match CPU buoyancy to ocean swell and shade filtered ripples, rain and whitecaps on the GPU.",
+      "requires": ["WebGPU device"],
+      "contract": "Use the same WaveSettings for oceanWaves and swellSampler. Pass unit XZ wind, phases in radians, swell amplitude and wind-space origin offset to both. CPU x and z are height derivatives. Use phases alone for displacement or append ripples and slope for fragment normals. Whitecaps require phases.",
+      "example": "examples/webgpu-ocean-waves.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/parallax",
+      "exports": ["parallaxWgsl"],
+      "task": "Trace per-pixel surface relief through the alpha channel of a padded tile atlas.",
+      "requires": ["WebGPU device"],
+      "contract": "Specify atlas width, interior tile width and per-side padding in texels. Allow at least three padding texels and duplicate the edges. Encode peaks at alpha 1 and valleys at 0.5. Pass atlas UV, view-space position and unit normal in the fragment stage. Sample the returned UV with the original gradients.",
+      "example": "examples/webgpu-parallax.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/sky-optics",
+      "exports": ["rainbowBandWgsl", "skyOpticsWgsl"],
+      "task": "Add a solar halo, sundogs, a double rainbow or distant lightning to a sky.",
+      "requires": ["WebGPU device"],
+      "contract": "Include rainbowBandWgsl once. Supply normalized view and sun directions and a unit XZ lightning heading. Rainbow radii are increasing intervals in degrees from the antisolar point. The halo uses degrees from the sun. Set unused intensities to zero. Add the result to sky radiance.",
+      "example": "examples/webgpu-sky-optics.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/starfield",
+      "exports": ["skyNoiseWgsl", "starfieldWgsl"],
+      "task": "Scatter antialiased stars, a galactic band and moving meteors across a sky.",
+      "requires": ["WebGPU device"],
+      "contract": "Include skyNoiseWgsl once. Evaluate starField in uniform fragment flow with a projected sky point and detail 0–2. Use a unit view ray and a signed cross-band coordinate for galaxy. Supply a stable lane, unit heading and seconds for each meteor.",
+      "example": "examples/webgpu-starfield.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/sun-shafts",
+      "exports": ["sunLensWgsl"],
+      "task": "Scatter sunlight through gaps in the scene depth and add optional lens flare.",
+      "requires": ["WebGPU device"],
+      "contract": "Render color and depth first, with open sky at depth 1. Read matching single-sampled color and depth textures in a separate pass. Pass normalized top-left screen and sun UVs plus RGB intensity. Add the returned light before tone mapping. The caller owns both textures.",
+      "example": "examples/webgpu-sun-shafts.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/volumetric-clouds",
+      "exports": ["cloudNoise", "cloudDensityWgsl", "cloudMarchWgsl"],
+      "task": "Ray march a drifting cloud layer or an oriented cloud bank through a noise volume.",
+      "requires": ["WebGPU device"],
+      "contract": "Upload cloudNoise to a 64³ r8unorm 3D texture and use a repeating linear sampler. Include cloudDensityWgsl before cloudMarchWgsl. Use positive half extents and step count. Matrix column 0 holds RGB, column 1 holds opacity and projected depth. Disable discardEmpty when compositing over an existing sky. Release the volume with the view.",
+      "example": "examples/webgpu-volumetric-clouds.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",

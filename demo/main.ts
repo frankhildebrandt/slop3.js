@@ -1,6 +1,7 @@
 import pkg from '../package.json' with { type: 'json' }
 import { demos, recipe, runtime } from './catalog.js'
 import { icon, type Icon } from './icons.js'
+import { stageTools } from './stage.js'
 import { mount } from './runtime.js'
 
 const byId = (id: string) => document.getElementById(id)!
@@ -54,15 +55,7 @@ byId('menu').onclick = () => menu(!document.body.classList.contains('menu-open')
 nav.onclick = () => menu(false)
 document.querySelector('main')!.addEventListener('click', () => menu(false))
 
-function expand(open: boolean) {
-  stage.classList.toggle('expanded', open)
-  const button = byId('expand')
-  button.title = open ? 'Exit expanded view' : 'Expand view'
-  button.setAttribute('aria-label', button.title)
-  button.innerHTML = icon(open ? 'shrink' : 'expand')
-}
-byId('expand').onclick = () => expand(!stage.classList.contains('expanded'))
-byId('home').onclick = () => stage.querySelector('canvas')?.dispatchEvent(new Event('resetcamera'))
+stageTools(stage)
 
 const initial = demos.find(demo => demo.id === 'voxel/surfaces')!
 let current = initial
@@ -115,10 +108,7 @@ window.addEventListener('hashchange', () => {
 })
 window.addEventListener('keydown', event => {
   if (document.querySelector('dialog[open]')) return
-  if (event.key === 'Escape') {
-    expand(false)
-    menu(false)
-  }
+  if (event.key === 'Escape') menu(false)
   if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ||
     event.metaKey || event.ctrlKey || event.altKey) return
   const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0

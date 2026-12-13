@@ -19,9 +19,12 @@ export function cardMotion(canvas: HTMLCanvasElement, pose: Pose) {
 }
 
 /** Schedule frames only for visible views. A still view redraws on input and resize. */
-export function motion(canvas: HTMLCanvasElement, draw: (pose: Pose) => void, playing: () => boolean,
-  step: (time: number, dt: number, still: boolean) => Pose, signal: AbortSignal) {
+export function motion<T>(canvas: HTMLCanvasElement, draw: (pose: T) => void, playing: () => boolean,
+  step: (time: number, dt: number, still: boolean) => T, signal: AbortSignal) {
   const hero = canvas.dataset.model === 'cube'
+  const landscape = !!canvas.dataset.landscape
+  const interval = landscape ? 30 : hero ? 15 : 40
+  const limit = landscape ? 1600 : hero ? 1080 : 410
   let visible = false, dirty = true, next = 0, last = 0, elapsed = 0
   function schedule() {
     if (!next && visible && !document.hidden && !signal.aborted) next = requestAnimationFrame(tick)
@@ -38,7 +41,7 @@ export function motion(canvas: HTMLCanvasElement, draw: (pose: Pose) => void, pl
       last = 0
       return
     }
-    if (run && last && now - last < (hero ? 15 : 40)) return schedule()
+    if (run && last && now - last < interval) return schedule()
     const dt = last && run ? Math.min((now - last) / 1000, .08) : 0
     last = run ? now : 0
     elapsed += dt
@@ -54,9 +57,11 @@ export function motion(canvas: HTMLCanvasElement, draw: (pose: Pose) => void, pl
   })
   observer.observe(canvas)
   const resize = new ResizeObserver(() => {
-    const scale = Math.min(devicePixelRatio, 2, (hero ? 1080 : 410) / Math.max(canvas.clientWidth, 1))
-    canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale))
-    canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale))
+    const scale = Math.min(devicePixelRatio, 2, limit / Math.max(canvas.clientWidth, canvas.clientHeight, 1))
+    const width = Math.max(1, Math.round(canvas.clientWidth * scale))
+    const height = Math.max(1, Math.round(canvas.clientHeight * scale))
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
     request()
   })
   resize.observe(canvas)

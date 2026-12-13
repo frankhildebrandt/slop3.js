@@ -40,6 +40,7 @@ function orbit(canvas: HTMLCanvasElement) {
     y = event.clientY
   }
   canvas.onwheel = event => {
+    if (canvas.closest('[data-live-demo]') && !canvas.closest('.expanded')) return
     event.preventDefault()
     view.zoom = Math.max(.5, Math.min(3, view.zoom * Math.exp(-event.deltaY * .001)))
   }

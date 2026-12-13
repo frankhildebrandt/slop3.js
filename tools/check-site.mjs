@@ -24,6 +24,15 @@ for (const [, group] of modules.matchAll(/<section data-group="([^"]+)"/g)) {
   assert.ok(home.includes('data-model="' + group + '"'), 'Missing interactive model: ' + group)
   assert.ok(home.includes(base + 'art/' + group + '.webp'), 'Missing family poster: ' + group)
 }
+for (const id of ['polar', 'ocean', 'ruins', 'forge']) {
+  assert.ok(home.includes('data-landscape="' + id + '"'), 'Missing scene: ' + id)
+  assert.ok(home.includes(base + 'art/' + id + '.webp'), 'Missing scene poster: ' + id)
+}
+const effects = ['aurora', 'moon', 'starfield', 'caustics', 'parallax', 'flame-smoke', 'ocean-waves', 'sky-optics',
+  'volumetric-clouds', 'sun-shafts']
+for (const slug of effects) {
+  assert.ok(home.includes('href="' + base + 'snippets/webgpu/' + slug + '/"'), 'Missing scene recipe: ' + slug)
+}
 for (const entry of catalog.modules) {
   const id = entry.import.slice(pkg.name.length + 1)
   const example = readFileSync(entry.example, 'utf8')
@@ -39,8 +48,11 @@ for (const entry of catalog.modules) {
   assert.ok(agents.includes('href="' + base + recipe + '"'), 'Missing agent link: ' + id)
   assert.ok(modules.includes('href="' + base + path + '"'), 'Missing snippet link: ' + id)
   assert.ok(snippet.includes(entry.example), 'Missing source: ' + id)
-  for (const page of [modules, snippet]) {
-    assert.ok(page.includes('href="' + demo + '"'), 'Missing demo link: ' + id)
+  assert.ok(modules.includes('href="' + demo + '"'), 'Missing catalog demo: ' + id)
+  assert.ok(snippet.includes('data-scene="' + id + '"') && snippet.includes('id="viewport"'), 'Missing live example: ' + id)
+  assert.ok(!snippet.includes('Open live demo'), 'Live examples must run next to the source: ' + id)
+  if (entry.requires.includes('WebGPU device')) {
+    assert.ok(snippet.includes('art/demos/' + id.replaceAll('/', '-') + '.webp'), 'Missing fallback: ' + id)
   }
 }
 

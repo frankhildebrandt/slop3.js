@@ -1,5 +1,6 @@
-import { writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { demoPosters } from './demo-posters.mjs'
 import { withBrowser } from './browser.mjs'
 
 /** Compose the social card with the actual brand, type and new studio render. */
@@ -43,9 +44,11 @@ const images = await withBrowser('dev', async (browser, url) => {
     images.set(name + '.webp', pixels)
   }
   images.set('social.png', await socialCard(page, posters.assembly))
-  return images
+  await page.close()
+  return new Map([...images, ...await demoPosters(browser, url)])
 })
 
+await mkdir(new URL('../public/art/demos/', import.meta.url), { recursive: true })
 for (const [file, data] of images) {
   await writeFile(new URL('../public/art/' + file, import.meta.url), data)
   console.log('Rendered', file, data.length, 'bytes')

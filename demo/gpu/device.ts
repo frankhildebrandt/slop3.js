@@ -1,7 +1,7 @@
 import type { DemoContext } from '../context.js'
 
 /** Own a device per view, including when navigation races adapter or device creation. */
-export async function gpu({ canvas, onDispose, signal, frame }: DemoContext) {
+export async function gpu({ canvas, onDispose, signal, frame, request }: DemoContext) {
   const context = canvas.getContext('webgpu')
   const adapter = await navigator.gpu.requestAdapter()
   signal.throwIfAborted()
@@ -15,8 +15,12 @@ export async function gpu({ canvas, onDispose, signal, frame }: DemoContext) {
   })
 
   let error: Error | undefined
-  device.addEventListener('uncapturederror', event => { error = new Error(event.error.message) }, { signal })
-  device.lost.then(info => { error = new Error(info.message || 'WebGPU device lost.') })
+  function fail(message: string) {
+    error = new Error(message)
+    request()
+  }
+  device.addEventListener('uncapturederror', event => fail(event.error.message), { signal })
+  device.lost.then(info => fail(info.message || 'WebGPU device lost.'))
   return {
     context, device,
     animate(draw: (dt: number) => void) {

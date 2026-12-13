@@ -3,6 +3,7 @@ import { modules, type Module } from '../../catalog.js'
 import { link, repository } from '../../links.js'
 import Layout from '../../components/Layout.astro'
 import SnippetNav from '../../components/SnippetNav.astro'
+import LiveDemo from '../../components/LiveDemo.astro'
 import Source from '../../components/Source.astro'
 import Icon from '../../components/Icon.astro'
 import Runtime from '../../components/Runtime.astro'
@@ -26,13 +27,13 @@ const next = modules[index + 1]
   <div class="wrap library">
     <SnippetNav current={id} />
     <article>
-      <div class="row-heading">
-        <div class="eyebrow">{group.title} <span>/ TypeScript</span> <Runtime entry={entry} /></div>
-        <a class="action primary" href={link.demo(id)}><Icon name="play" size={17} /> Open live demo</a>
-      </div>
+      <div class="eyebrow">{group.title} <span>/ TypeScript</span> <Runtime entry={entry} /></div>
       <h1><span>slop3.js/</span><wbr />{id}</h1>
       <p class="body">{recipe.task}</p>
-      <Source title={recipe.example} code={code} />
+      <div class="example">
+        <LiveDemo entry={entry} />
+        <Source title={recipe.example} code={code} />
+      </div>
       <div class="resources">
         <a href={repository + '/blob/main/' + recipe.example}><Icon name="github" size={17} /> Source on GitHub</a>
         <a href={link.recipe(id)}><Icon name="agent" size={16} /> Agent JSON</a>
@@ -65,7 +66,6 @@ const next = modules[index + 1]
   article { min-width: 0 }
   .eyebrow span { color: var(--muted) }
   .eyebrow :global(.runtime) { margin-left: 4px; letter-spacing: 0; text-transform: none }
-  .action { min-height: 42px; padding: 10px 16px; font-size: 14px }
   h1 { font-size: clamp(29px, 3vw, 47px); margin: 13px 0 12px; overflow-wrap: anywhere }
   h1 span { color: #63728b; font-weight: 480 }
   h1 + p { margin: 0 0 25px; max-width: 760px }
@@ -82,13 +82,28 @@ const next = modules[index + 1]
   article nav { display: flex; justify-content: space-between; gap: 18px; border-top: 1px solid var(--line); padding-top: 25px }
   article nav a { overflow-wrap: anywhere }
   a[rel="next"] { margin-left: auto; text-align: right }
+  @media (min-width: 1220px) {
+    .library { width: min(93%, 1640px); grid-template-columns: clamp(225px, 17vw, 286px) minmax(0, 1fr); gap: 3vw }
+    .example:not(:has([data-scene="materials/modifiers"])) {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: clamp(16px, 1.55vw, 26px);
+    }
+    .example :global([data-live-demo]) { margin-bottom: 0 }
+    .example :global([data-scene="materials/modifiers"] + .settings) { margin-bottom: 18px }
+    .example :global([data-source] pre) { font-size: 13px; padding: 18px }
+  }
+  @media (min-width: 1220px) and (min-height: 740px) {
+    .example:not(:has([data-scene="materials/modifiers"], .expanded)) :global([data-live-demo]) {
+      position: sticky; top: 20px;
+    }
+  }
   @media (max-width: 820px) {
     .library { padding-top: 18px; grid-template-columns: minmax(0,1fr) }
   }
   @media (max-width: 550px) {
-    .action { padding: 8px 11px; min-height: 38px; font-size: 13px }
     .eyebrow { gap: 6px }
-    .row-heading { column-gap: 8px }
     .eyebrow span { display: none }
     h1 { font-size: clamp(23px, 6.6vw, 30px) }
     dl { grid-template-columns: 1fr; gap: 5px }

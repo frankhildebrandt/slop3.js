@@ -1,0 +1,174 @@
+---
+import { scenes } from '../../../demo/gpu/effects/scenes.js'
+import { modules } from '../catalog.js'
+import { href, link } from '../links.js'
+import Icon from './Icon.astro'
+
+const shots = [
+  { id: 'polar', control: 0, color: '#63f4d0', alt: 'Turquoise and violet curtains of light reflected in a mountain lake beneath the moon.' },
+  { id: 'ocean', control: 2, color: '#ffbf78', alt: 'A sailboat crosses a copper sunset under a ring of light.' },
+  { id: 'ruins', control: 0, color: '#7be5ff', alt: 'A shoal swims through columns of sunlight and the arches of a submerged city.' },
+  { id: 'forge', control: 0, color: '#ff9558', alt: 'A brazier lights a stone hall with a brass ring behind the flame.' },
+]
+---
+<section id="scenes" aria-labelledby="scenes-title">
+  <div class="wrap heading">
+    <div>
+      <div class="eyebrow"><Icon name="layers" size={17} /> WebGPU showcase</div>
+      <h2 id="scenes-title">Four scenes. Ten modules.</h2>
+    </div>
+    <p>Scroll to turn toward a rainbow and dive beneath the waves. Select an effect to see its code.</p>
+  </div>
+  {shots.map(({ id, control, color, alt }, i) => {
+    const scene = scenes[id]
+    const dial = scene.dials[control]
+    const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === 'webgpu/' + d.module)!] : [])
+    return (
+      <div class="track" data-track={id}>
+        <figure data-chapter={id} style={`--accent:${color}`} aria-labelledby={id + '-title'}>
+          <img width="1600" height="900" loading="lazy" src={href('art/' + id + '.webp')} alt={alt} />
+          <canvas data-landscape={id} aria-hidden="true"></canvas>
+          <figcaption class="wrap">
+            <div>
+              <div class="number">0{i + 1}<span></span>0{shots.length}</div>
+              <h3 id={id + '-title'}>{scene.title}</h3>
+              <div class="modules">
+                <Icon name="code" size={19} />
+                {parts.map(entry => (
+                  <a href={link.snippet(entry.id)}>{entry.title}<Icon name="external" size={14} /></a>
+                ))}
+              </div>
+            </div>
+            <div class="tune">
+              <button type="button" data-motion aria-label="Pause all scenes">
+                <Icon name="pause" /><Icon name="play" />
+              </button>
+              {id === 'ocean' && (
+                <button type="button" data-follow hidden aria-label="Follow scrolling again" title="Follow scrolling again">
+                  <Icon name="reset" size={17} />
+                </button>
+              )}
+              <div class="slider">
+                <label for={'control-' + id}>{dial.label}</label>
+                <output aria-live="off" for={'control-' + id}>{dial.value}%</output>
+                <input id={'control-' + id} type="range" data-dial={control} min="0" max="100" value={dial.value} />
+              </div>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    )
+  })}
+</section>
+
+<style>
+  #scenes { background: #060d1a; color: white; scroll-margin-top: var(--header) }
+  .heading { display: flex; justify-content: space-between; gap: 25px; align-items: end; padding-block: clamp(36px, 4vw, 60px) }
+  .eyebrow { color: #91b4ff; margin-bottom: 14px }
+  h2 { font-size: clamp(32px, 3.85vw, 54px); font-weight: 560 }
+  p { max-width: 370px; color: #b5c2dc; font-size: 17px; line-height: 1.52; letter-spacing: -.016em }
+  figure {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: end;
+    height: clamp(480px, min(83svh, 56vw), 1060px);
+    max-width: 2200px;
+    margin-inline: auto;
+    overflow: hidden;
+    background: #08122a;
+  }
+  .track + .track { border-top: 1px solid #fff2 }
+  figure { width: 100% }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
+    #scenes[data-journey] .track:is([data-track="ocean"], [data-track="ruins"]) { height: 205svh }
+    #scenes[data-journey] .track[data-track="ruins"] { height: 175svh }
+    #scenes[data-journey] .track:is([data-track="ocean"], [data-track="ruins"]) figure {
+      position: sticky; top: 0; height: 100svh;
+    }
+  }
+  figure::after, img, canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+  img { object-fit: cover; z-index: -3 }
+  canvas { z-index: -2; visibility: hidden }
+  canvas[data-ready] { visibility: visible }
+  figure::after {
+    content: '';
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(0deg, #030917ed 0%, #0309179c 15%, #03091700 40%);
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    padding-bottom: clamp(27px, 3.6vw, 54px);
+    pointer-events: none;
+  }
+  .modules, .tune { pointer-events: auto }
+  .number { display: flex; gap: 12px; align-items: center; color: var(--accent); font: 500 13px var(--mono) }
+  .number span { display: inline-block; width: 42px; height: 1px; background: currentColor; opacity: .75 }
+  h3 { font-size: clamp(40px, 5.4vw, 78px); letter-spacing: -.056em; font-weight: 520; margin: 8px 0 18px }
+  .modules { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 22px }
+  .modules > :global(svg) { color: var(--accent) }
+  .modules a { display: inline-flex; gap: 4px; align-items: center; color: #ebf0fc; font-size: 15px; font-weight: 500 }
+  a :global(svg) { opacity: .7 }
+  .modules a:hover, .modules a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 5px }
+  .tune {
+    display: none;
+    padding: 14px 20px 12px 14px;
+    gap: 17px;
+    align-items: center;
+    background: #091222aa;
+    border: 1px solid #ffffff40;
+    backdrop-filter: blur(18px);
+    border-radius: 16px;
+  }
+  canvas[data-ready] + figcaption .tune { display: flex }
+  button {
+    flex: none; display: grid; place-content: center;
+    background: #ffffff18; border: 1px solid #ffffff2e; width: 44px; height: 44px; border-radius: 50%;
+  }
+  [data-follow][hidden], [data-motion="paused"] + [data-follow] { display: none }
+  button:hover { background: #ffffff32 }
+  [data-motion="playing"] :global(svg:last-child), [data-motion="paused"] :global(svg:first-child) { display: none }
+  .slider { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: center; width: clamp(176px, 16vw, 232px) }
+  label { font-size: 14px; font-weight: 500 }
+  output { color: var(--accent); font: 500 13px var(--mono) }
+  input {
+    grid-column: 1 / -1; appearance: none; margin: 0; width: 100%; height: 24px;
+    background: linear-gradient(to right, var(--accent) var(--amount), #ffffff47 var(--amount)) center / 100% 3px no-repeat;
+    cursor: pointer; accent-color: var(--accent);
+  }
+  input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; background: white; border-radius: 50% }
+  input::-moz-range-thumb { width: 14px; height: 14px; background: white; border: 0; border-radius: 50% }
+  :focus-visible { outline-color: var(--accent) }
+  @media (max-width: 950px) {
+    .heading { flex-direction: column; align-items: start; gap: 14px }
+    p { max-width: none; font-size: 16px }
+    .modules { column-gap: 14px }
+    .modules a { font-size: 14px }
+  }
+  @media (max-width: 760px) {
+    figure { height: auto; display: block; background: #060d1a }
+    img, canvas { height: clamp(308px, 99vw, 520px) }
+    img { position: relative }
+    figure::after {
+      height: clamp(308px, 99vw, 520px);
+      background: linear-gradient(0deg, #060d1a 0%, #060d1a00 29%);
+    }
+    @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
+      #scenes[data-journey] .track:is([data-track="ocean"], [data-track="ruins"]) {
+        img, canvas, figure::after { height: calc(100svh - 222px) }
+      }
+    }
+    figcaption { align-items: start; flex-direction: column; gap: 23px; margin-top: -44px; padding-bottom: 36px }
+    .number { font-size: 12px }
+    h3 { font-size: clamp(30px, 8vw, 48px); margin: 8px 0 14px }
+    .modules > :global(svg) { display: none }
+    .tune { width: 100% }
+    .slider { width: auto; flex: 1; min-width: 0 }
+    .tune:has([data-follow]:not([hidden])) { gap: 9px; padding-inline: 10px }
+    .tune:has([data-follow]:not([hidden])) button { width: 36px; height: 36px }
+  }
+</style>

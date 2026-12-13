@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { checkSwell } from '../../tools/check-swell.mjs'
+import { checkExamples } from './test-examples.mjs'
+import { checkLandscapes } from './test-landscapes.mjs'
 import { withBrowser } from './browser.mjs'
 
 /** Observe actual WebGPU submissions and simulate a lost device without replacing the renderer. */
@@ -15,14 +18,14 @@ function observeDevice() {
     return gpu
   }
   GPUCanvasContext.prototype.getCurrentTexture = function () {
-    const id = this.canvas.dataset.model
-    window.drawCounts[id] = (window.drawCounts[id] ?? 0) + 1
+    const id = this.canvas.dataset.model ?? this.canvas.dataset.landscape
+    if (id) window.drawCounts[id] = (window.drawCounts[id] ?? 0) + 1
     return texture.call(this)
   }
 }
 
 async function checkPosters(page) {
-  assert.equal(await page.locator('[data-motion]').isVisible(), false)
+  assert.equal(await page.locator('.scene [data-motion]').isVisible(), false)
   for (const view of ['assembly', 'exploded', 'blueprint']) {
     await page.locator('label:has(input[value="' + view + '"])').click()
     await page.waitForFunction(name => {
@@ -38,7 +41,7 @@ async function checkAnimation(page, url) {
   await page.goto(url)
   const cube = page.locator('.scene canvas')
   const counter = () => page.evaluate(() => window.drawCounts.cube)
-  await page.waitForFunction(() => Object.keys(window.drawCounts).length === document.querySelectorAll('[data-model]').length)
+  await page.waitForFunction(() => [...document.querySelectorAll('[data-model]')].every(el => window.drawCounts[el.dataset.model]))
   const { x, y, width, height } = await cube.boundingBox()
   const frame = async () => {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -73,9 +76,11 @@ async function checkAnimation(page, url) {
   const paused = await frame()
   assert.ok(!paused.equals(blueprint))
   assert.ok(paused.equals(await frame()))
+  await checkLandscapes(page)
   await page.evaluate(() => window.activeDevice.destroy())
   await page.waitForSelector('[data-ready]', { state: 'detached' })
   await checkPosters(page)
+  assert.equal(await page.locator('[data-chapter] .tune:visible').count(), 0)
   assert.deepEqual(await page.evaluate(() => window.gpuErrors), [])
 }
 
@@ -86,11 +91,14 @@ await withBrowser('preview', async (browser, url) => {
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', response => { if (!response.ok() && response.status() >= 400) errors.push(response.url()) })
   await checkAnimation(page, url)
+  await checkSwell(page)
   await page.setViewportSize({ width: 320, height: 760 })
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }))
   await page.reload()
   await checkPosters(page)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  assert.equal(await page.locator('[data-chapter] .tune:visible').count(), 0)
+  await checkExamples(browser, url, observeDevice)
   assert.deepEqual(errors, [])
   console.log('Verified the animated views, keyboard, drag, pause, reduced motion, device loss and mobile posters.')
 })
