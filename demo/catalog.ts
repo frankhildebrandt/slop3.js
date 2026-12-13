@@ -66,14 +66,29 @@ export const demos: Entry[] = [
     load: () => import('./core/box-culling.js'),
   },
   {
+    id: 'three/geometry-views', group: 'Three.js', title: 'Geometry Views', icon: 'views',
+    description: 'Decode a vertex’s normal and color for WebGPU while sharing its original position buffer.',
+    load: () => import('./core/geometry-views.js'),
+  },
+  {
     id: 'three/native-pass', group: 'Three.js', title: 'Native Pass', icon: 'pass',
     description: 'Draw directly into the WebGPU render pass before Three.js draws its opaque objects.',
     load: () => import('./gpu/native-pass.js'),
   },
   {
+    id: 'three/sky-harmonics', group: 'Three.js', title: 'Sky Harmonics', icon: 'probe',
+    description: 'Explore how six faces of a sky cube light a sphere through nine spherical harmonic coefficients.',
+    load: () => import('./core/sky-harmonics.js'),
+  },
+  {
     id: 'three/static-draws', group: 'Three.js', title: 'Static Draws', icon: 'reuse',
     description: 'Reuse prepared draws for static meshes that share a node material.',
     load: () => import('./gpu/static-draws.js'),
+  },
+  {
+    id: 'three/surface-geometry', group: 'Three.js', title: 'Surface Geometry', icon: 'steps',
+    description: 'Inspect a voxel mesh, its bounds and the arrays shared with Three.js.',
+    load: () => import('./core/surface-geometry.js'),
   },
   {
     id: 'three/uniform-uploads', group: 'Three.js', title: 'Uniform Uploads', icon: 'uploads',

@@ -1,4 +1,7 @@
 const shapes = {
+  views: '<rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><path d="M6 9v3h12V9m-6 3v3"/><rect x="3" y="15" width="18" height="6" rx="1"/>',
+  probe: '<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  steps: '<path d="M3 20v-5h6v-5h6V5h6v15zM9 15h12M15 10h6"/>',
   frustum: '<path d="m3 10 17-7v18L3 14zM8 8v8m4-10v12M4 12h17" />',
   geometry: '<path d="m3 8 8-5 9 4 1 9-8 5-9-4zM3 8l10 13 7-14M3 8l9 3 8-4m-8 4-1-8m1 8 1 10"/>',
   slots: '<path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4"/>',

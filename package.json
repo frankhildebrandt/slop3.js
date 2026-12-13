@@ -1,6 +1,6 @@
 {
   "name": "slop3.js",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Composable 3D rendering modules for WebGPU, with optional Three.js adapters and offline agent recipes.",
   "license": "MIT",
   "repository": "github:frankhildebrandt/slop3.js",
@@ -20,8 +20,11 @@
     "./webgpu/batches": "./dist/webgpu/batches.js",
     "./three/batches": "./dist/three/batches.js",
     "./three/box-culling": "./dist/three/box-culling.js",
+    "./three/geometry-views": "./dist/three/geometry-views.js",
     "./three/native-pass": "./dist/three/native-pass.js",
+    "./three/sky-harmonics": "./dist/three/sky-harmonics.js",
     "./three/static-draws": "./dist/three/static-draws.js",
+    "./three/surface-geometry": "./dist/three/surface-geometry.js",
     "./three/uniform-uploads": "./dist/three/uniform-uploads.js",
     "./three/volume-uploads": "./dist/three/volume-uploads.js",
     "./agents.json": "./agents.json"

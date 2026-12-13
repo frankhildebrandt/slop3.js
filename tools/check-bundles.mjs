@@ -5,6 +5,7 @@ import { build } from 'vite'
 
 const { modules } = JSON.parse(readFileSync('agents.json', 'utf8'))
 const entry = 'virtual:slop3-consumer'
+const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/sky-harmonics', 'three/surface-geometry'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
 async function measure(path, symbols) {
@@ -29,6 +30,11 @@ async function measure(path, symbols) {
   assert.ok(files.length, 'Package must be bundled, not external')
   assert.ok(files.every(file => !file.includes('node_modules') && !file.includes('/src/')), files.join(', '))
   assert.equal(chunk.dynamicImports.length, 0)
+  const subpath = path.slice('slop3.js/'.length)
+  if (publicThree.has(subpath)) {
+    assert.deepEqual(chunk.imports, ['three'])
+    assert.deepEqual(files, [subpath + '.js'])
+  }
   if (!path.startsWith('slop3.js/three/')) {
     assert.deepEqual(chunk.imports, [])
     assert.ok(files.every(file => !file.startsWith('three/')))
@@ -44,7 +50,6 @@ for (const item of modules) {
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
   if (item.import === 'slop3.js/lighting/slots') assert.deepEqual(files, ['lighting/slots.js'])
   if (item.import === 'slop3.js/voxel/vertices') assert.deepEqual(files, ['voxel/vertices.js'])
-  if (item.import === 'slop3.js/three/box-culling') assert.deepEqual(files, ['three/box-culling.js'])
   if (item.import === 'slop3.js/three/volume-uploads') assert.deepEqual(files, ['three/volume-uploads.js'])
   if (item.import === 'slop3.js/three/static-draws') {
     assert.deepEqual(files.sort(), ['three/static-bindings.js', 'three/static-draws.js'])

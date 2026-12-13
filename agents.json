@@ -74,6 +74,14 @@
       "example": "examples/three-box-culling.ts"
     },
     {
+      "import": "slop3.js/three/geometry-views",
+      "exports": ["GeometryViews"],
+      "task": "Prepare cached WebGPU views of packed Three.js geometry.",
+      "requires": ["three r183"],
+      "contract": "Use static vertex data. Call get(source) before drawing. The default shares Float32 and unnormalized 32-bit integer attributes and widens packed data. A custom layout selects Float32 attributes to share and per-vertex attributes to interleave as floats. Dispose the source on replacement and the cache at teardown.",
+      "example": "examples/three-geometry-views.ts"
+    },
+    {
       "import": "slop3.js/three/native-pass",
       "exports": ["installNativePass"],
       "task": "Insert raw WebGPU commands after Three.js clears its render pass and before opaque draws.",
@@ -82,12 +90,28 @@
       "example": "examples/three-native-pass.ts"
     },
     {
+      "import": "slop3.js/three/sky-harmonics",
+      "exports": ["projectCubeFaces"],
+      "task": "Project a linear HDR cube map onto a Three.js light probe.",
+      "requires": ["three r183"],
+      "contract": "Supply six square RGBA half-float Uint16Arrays in WebGL readback order (+X, -X, +Y, -Y, +Z, -Z) and the positive integer side length. Pass probe.sh to overwrite the nine coefficients in place.",
+      "example": "examples/three-sky-harmonics.ts"
+    },
+    {
       "import": "slop3.js/three/static-draws",
       "exports": ["StaticDraws"],
       "task": "Reuse prepared WebGPU draws for static meshes sharing a node material.",
       "requires": ["three r183", "WebGPU device"],
       "contract": "Prepare a dedicated material before compilation. Use immutable geometry, one scene, ungrouped single-pass draws and no per-object callbacks or dynamic uniforms. Only flag textures with stable GPU storage as updated in place. Fall back to renderer.renderObject on false. Dispose the adapter before renderer teardown.",
       "example": "examples/three-static-draws.ts"
+    },
+    {
+      "import": "slop3.js/three/surface-geometry",
+      "exports": ["SurfaceGeometry"],
+      "task": "Wrap a packed voxel surface as Three.js geometry without copying its arrays.",
+      "requires": ["three r183"],
+      "contract": "Use a nonempty SurfaceMesh from SurfaceBuffer.pack(). Keep its arrays and local bounds immutable. Create a new geometry when replacing the surface and dispose the old geometry.",
+      "example": "examples/three-surface-geometry.ts"
     },
     {
       "import": "slop3.js/three/uniform-uploads",
