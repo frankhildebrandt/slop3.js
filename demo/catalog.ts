@@ -6,6 +6,7 @@ export interface Entry {
   id: string
   group: 'Core' | 'Materials' | 'Voxel' | 'WebGPU' | 'Three.js'
   title: string
+  controlsTitle?: string
   icon: Icon
   description: string
   load(): Promise<{ default: Demo }>
@@ -59,6 +60,11 @@ export const demos: Entry[] = [
     id: 'materials/patterns', group: 'Materials', title: 'Patterns', icon: 'cells',
     description: 'Compare periodic noise, cellular masks and warped coordinates.',
     load: () => import('./materials/patterns.js'),
+  },
+  {
+    id: 'materials/modifiers', group: 'Materials', title: 'Texture Studio', icon: 'nodes', controlsTitle: 'Modifier stack',
+    description: 'Stack modifiers from top to bottom to build a procedural texture.',
+    load: () => import('./materials/modifiers/index.js'),
   },
   {
     id: 'materials/presets', group: 'Materials', title: 'Material Library', icon: 'swatches',

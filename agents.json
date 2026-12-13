@@ -50,6 +50,14 @@
       "example": "examples/materials-patterns.ts"
     },
     {
+      "import": "slop3.js/materials/modifiers",
+      "exports": ["materialChain"],
+      "task": "Build procedural materials from masked modifiers, blend modes, channel routing, UV transforms, relief filters, surface details and color ramps.",
+      "requires": [],
+      "contract": "Pass a TextureSource or pure Sampler, ordered MaterialModifier array and optional { resolution } for neighborhood filters (1–4096, default 256). Rebuild after edits. Scalar input and channel default to height. Masks use an incoming channel or another field. Set blend and opacity per modifier, or enabled: false to skip. Use radians for angles, increasing unit positions and sRGB bytes for ramps. Each active neighborhood filter can cache one square Float32 input plane.",
+      "example": "examples/materials-modifiers.ts"
+    },
+    {
       "import": "slop3.js/materials/presets",
       "exports": ["sand", "soil", "moss", "snow", "granite", "marble", "slate", "lava", "brick", "terrazzo", "ceramic", "oak", "bark", "planks", "linen", "denim", "leather", "brushedSteel", "copper", "water"],
       "task": "Pick a seamless PBR sampler for terrain, stone, walls, wood, fabric, metals or water.",

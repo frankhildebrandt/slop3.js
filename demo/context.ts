@@ -1,5 +1,7 @@
 export interface DemoContext {
   canvas: HTMLCanvasElement
+  controls: HTMLElement
+  setExample(code: string): void
   signal: AbortSignal
   slider(label: string, min: number, max: number, initial: number, step?: number): () => number
   toggle(label: string, initial: boolean): () => boolean
