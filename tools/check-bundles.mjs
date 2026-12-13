@@ -48,6 +48,7 @@ async function measure(path, symbols) {
 for (const item of modules) {
   const files = await measure(item.import, item.exports)
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
+  if (item.import === 'slop3.js/geometry/sweep') assert.deepEqual(files.sort(), ['geometry/sections.js', 'geometry/sweep.js'])
   if (item.import === 'slop3.js/lighting/slots') assert.deepEqual(files, ['lighting/slots.js'])
   if (item.import === 'slop3.js/voxel/vertices') assert.deepEqual(files, ['voxel/vertices.js'])
   if (item.import === 'slop3.js/three/volume-uploads') assert.deepEqual(files, ['three/volume-uploads.js'])
@@ -61,5 +62,9 @@ for (const item of modules) {
 assert.deepEqual(await measure('slop3.js/ranges', ['RangePool']), ['ranges/range-pool.js'])
 assert.deepEqual(await measure('slop3.js/geometry', ['indexedNormals']), ['geometry/indexed-normals.js'])
 assert.deepEqual(await measure('slop3.js/geometry', ['positionBounds']), ['geometry/position-bounds.js'])
+assert.deepEqual(await measure('slop3.js/geometry', ['boxUvs']), ['geometry/box-uvs.js'])
+assert.deepEqual((await measure('slop3.js/geometry/loft', ['loft'])).sort(), ['geometry/loft.js', 'geometry/sections.js'])
+assert.deepEqual((await measure('slop3.js/geometry/loft', ['loftContours'])).sort(),
+  ['geometry/loft-contours.js', 'geometry/sections.js'])
 assert.deepEqual((await measure('slop3.js/voxel/surfaces', ['SurfaceBuffer'])).sort(),
   ['geometry/position-bounds.js', 'voxel/surfaces.js'])

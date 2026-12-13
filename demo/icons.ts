@@ -1,4 +1,6 @@
 const shapes = {
+  loft: '<ellipse cx="12" cy="4" rx="5" ry="2"/><path d="M7 4c3 7-8 8-1 16 2 2 10 2 12 0 7-8-4-9-1-16M4 14c4 3 12 3 16 0"/>',
+  sweep: '<path d="M2 15C5 15 4 5 8 5s4 14 0 14 1-14 7-14 4 14 0 14 1-14 7-14"/>',
   views: '<rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="3" width="7" height="6" rx="1"/><path d="M6 9v3h12V9m-6 3v3"/><rect x="3" y="15" width="18" height="6" rx="1"/>',
   probe: '<circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   steps: '<path d="M3 20v-5h6v-5h6V5h6v15zM9 15h12M15 10h6"/>',

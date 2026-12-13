@@ -35,7 +35,9 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Task | Import | Example |
 | --- | --- | --- |
 | Cull translated boxes with a WebGPU projection | `slop3.js/frustum` | [Frustum](examples/frustum.ts) |
-| Compute bounds and area-weighted normals | `slop3.js/geometry` | [Indexed triangles](examples/geometry.ts) |
+| Compute bounds, area-weighted normals and box UVs | `slop3.js/geometry` | [Indexed triangles](examples/geometry.ts) |
+| Connect elliptical rings or convex outlines | `slop3.js/geometry/loft` | [Vase and bevel](examples/geometry-loft.ts) |
+| Bend a tube along a 3D path | `slop3.js/geometry/sweep` | [Bent tube](examples/geometry-sweep.ts) |
 | Crossfade a limited set of lights | `slop3.js/lighting/slots` | [LightSlots](examples/lighting-slots.ts) |
 | Reuse contiguous ranges and plan visibility | `slop3.js/ranges` | [RangePool](examples/ranges.ts) |
 | Build indexed cuboids with atlas UVs | `slop3.js/voxel/surfaces` | [SurfaceBuffer](examples/voxel-surfaces.ts) |
@@ -65,6 +67,12 @@ if (span) {
 ```
 
 This works in Node and browsers. The package has no default aggregate import. A bundler can remove the other exports of the selected module.
+
+## Build a shape from cross-sections
+
+Use `loft` for horizontal elliptical rings, `loftContours` for matching convex outlines, and `sweep` for oriented ellipses along a path. All three run on the CPU without Three.js. Each returns a `MeshTemplate` with XYZ triples in `points` and four numbers per triangle in `triangles`. The first three numbers index points. The fourth selects a palette entry. The [tube example](examples/geometry-sweep.ts) separates the indices and palette IDs for rendering.
+
+Keep adjacent sections in order. A ring or station with zero radii retains its vertices and forms a pointed end with some zero-area triangles. For texture coordinates, expand the triangles into XYZ corners and call `boxUvs` from `slop3.js/geometry`. Each face uses its dominant projection plane, so corners at a seam can have different UVs.
 
 ## Build a voxel mesh
 

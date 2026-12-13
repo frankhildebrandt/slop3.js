@@ -11,11 +11,27 @@
     },
     {
       "import": "slop3.js/geometry",
-      "exports": ["indexedNormals", "positionBounds"],
-      "task": "Measure a local bounding box or calculate area-weighted vertex normals on the CPU.",
+      "exports": ["indexedNormals", "positionBounds", "boxUvs"],
+      "task": "Measure bounds, calculate area-weighted normals or project texture coordinates on the CPU.",
       "requires": [],
-      "contract": "Supply packed Float32Array XYZ positions. Bounds require at least one vertex. Normals take a Uint16Array or Uint32Array of triangle indices. Unused vertices keep zero normals.",
+      "contract": "Supply packed Float32Array XYZ positions. Bounds require at least one vertex. Normals take Uint16Array or Uint32Array triangle indices. For boxUvs supply flat, unindexed triangles, nine numbers per face. UVs are in model units.",
       "example": "examples/geometry.ts"
+    },
+    {
+      "import": "slop3.js/geometry/loft",
+      "exports": ["loft", "loftContours"],
+      "task": "Join elliptical rings into a vase or shell, or connect matching convex outlines into a beveled solid.",
+      "requires": [],
+      "contract": "Use loft(rings, sides, capSwatch, open) with at least two XZ rings ordered bottom to top, nonnegative radii and at least three sides. For loftContours pass matching counterclockwise XY outlines from back to front. Output points are XYZ triples. Each triangle is [a, b, c, swatch] with three vertex indices and a palette ID.",
+      "example": "examples/geometry-loft.ts"
+    },
+    {
+      "import": "slop3.js/geometry/sweep",
+      "exports": ["sweep"],
+      "task": "Sweep a varying elliptical cross-section along a 3D path to form tubes, cables or tapered strands.",
+      "requires": [],
+      "contract": "Supply at least two stations, at least three sides, nonnegative half sizes and a facing direction transverse to the local path tangent. The first and last stations color the caps. Output points are XYZ triples. Split each [a, b, c, swatch] record before using it as GPU indices.",
+      "example": "examples/geometry-sweep.ts"
     },
     {
       "import": "slop3.js/lighting/slots",

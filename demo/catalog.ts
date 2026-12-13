@@ -31,6 +31,16 @@ export const demos: Entry[] = [
     load: () => import('./core/geometry.js'),
   },
   {
+    id: 'geometry/loft', group: 'Core', title: 'Loft', icon: 'loft',
+    description: 'Reshape the rings of a vase and compare the profile with its lofted surface.',
+    load: () => import('./core/loft.js'),
+  },
+  {
+    id: 'geometry/sweep', group: 'Core', title: 'Sweep', icon: 'sweep',
+    description: 'Wind a tube into a helix and inspect the cross-sections along its path.',
+    load: () => import('./core/sweep.js'),
+  },
+  {
     id: 'lighting/slots', group: 'Core', title: 'Light Slots', icon: 'slots',
     description: 'Watch nearby lights fade in and out as a moving point changes which lights are closest.',
     load: () => import('./core/slots.js'),
