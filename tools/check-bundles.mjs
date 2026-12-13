@@ -61,6 +61,22 @@ for (const item of modules) {
   if (['aurora', 'moon', 'starfield'].includes(effect)) {
     assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/sky-noise.js'].sort())
   }
+  if (['wind-grass', 'firefly-light', 'ground-mist', 'terrain-shadows', 'aerial-perspective'].includes(effect)) {
+    assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/field-layout.js'].sort())
+  }
+  if (effect === 'weather-particles') {
+    assert.deepEqual(files.sort(), ['webgpu/field-layout.js', 'webgpu/weather-particles.js', 'webgpu/weather-shape.js'])
+  }
+  if (['emissive-tiles', 'atlas-tiles', 'surface-detail'].includes(effect)) {
+    assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/tile-layout.js'].sort())
+  }
+  if (effect === 'surface-weather') {
+    assert.deepEqual(files.sort(), ['webgpu/field-layout.js', 'webgpu/surface-weather.js', 'webgpu/tile-layout.js'])
+  }
+  if (['fire-particles', 'auto-exposure', 'heat-haze', 'depth-of-field', 'motion-blur', 'screen-reflections',
+    'screen-light', 'bilateral-upsample', 'temporal-resolve', 'volumetric-light'].includes(effect)) {
+    assert.deepEqual(files, ['webgpu/' + effect + '.js'])
+  }
   if (effect === 'volumetric-clouds') {
     assert.deepEqual(files.sort(), ['webgpu/cloud-noise.js', 'webgpu/volumetric-clouds.js'])
   }
@@ -84,6 +100,8 @@ for (const item of modules) {
     assert.deepEqual(files.sort(), ['webgpu/identifier.js', item.import.slice('slop3.js/'.length) + '.js'])
   }
 }
+assert.deepEqual(await measure('slop3.js/webgpu/weather-particles', ['weatherShapeWgsl']), ['webgpu/weather-shape.js'])
+assert.deepEqual(await measure('slop3.js/webgpu/atlas-tiles', ['tileTintWgsl']), ['webgpu/atlas-tiles.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/volumetric-clouds', ['cloudNoise']), ['webgpu/cloud-noise.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/ocean-waves', ['swellSampler']), ['webgpu/swell.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/aurora', ['auroraWgsl']), ['webgpu/aurora.js'])

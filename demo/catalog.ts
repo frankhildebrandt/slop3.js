@@ -172,6 +172,106 @@ export const demos: Entry[] = [
     load: () => import('./gpu/effects/demo.js').then(m => m.effect('ocean', 'volumetric-clouds')),
   },
   {
+    id: 'webgpu/wind-grass', group: 'WebGPU', title: 'Wind Grass', icon: 'wave',
+    description: 'Bend grass in gusts and flatten blades under snow.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('meadow', 'wind-grass')),
+  },
+  {
+    id: 'webgpu/firefly-light', group: 'WebGPU', title: 'Firefly Light', icon: 'stars',
+    description: 'Light nearby surfaces with pulses from a sparse firefly habitat.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('meadow', 'firefly-light')),
+  },
+  {
+    id: 'webgpu/weather-particles', group: 'WebGPU', title: 'Weather Particles', icon: 'vertices',
+    description: 'Wrap seeded rain, snow, petals and fireflies around a moving camera.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('meadow', 'weather-particles')),
+  },
+  {
+    id: 'webgpu/ground-mist', group: 'WebGPU', title: 'Ground Mist', icon: 'clouds',
+    description: 'March a low fog bank over a height field with optional shadowed sunlight.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('meadow', 'ground-mist')),
+  },
+  {
+    id: 'webgpu/terrain-shadows', group: 'WebGPU', title: 'Terrain Shadows', icon: 'shadow',
+    description: 'Trace the horizon of a packed height field to cast long terrain shadows.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('caldera', 'terrain-shadows')),
+  },
+  {
+    id: 'webgpu/aerial-perspective', group: 'WebGPU', title: 'Aerial Perspective', icon: 'sky',
+    description: 'Fade distant terrain through altitude fog and moving rain curtains.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('caldera', 'aerial-perspective')),
+  },
+  {
+    id: 'webgpu/emissive-tiles', group: 'WebGPU', title: 'Emissive Tiles', icon: 'flame',
+    description: 'Animate flowing and flickering emission on two selected atlas tiles.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('caldera', 'emissive-tiles')),
+  },
+  {
+    id: 'webgpu/fire-particles', group: 'WebGPU', title: 'Fire Particles', icon: 'aurora',
+    description: 'Animate rising embers, smoke and drifting sparks from stable seeds.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('caldera', 'fire-particles')),
+  },
+  {
+    id: 'webgpu/surface-weather', group: 'WebGPU', title: 'Surface Weather', icon: 'waves',
+    description: 'Collect snow, wet film, puddles and raindrop rings on exposed surfaces.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('district', 'surface-weather')),
+  },
+  {
+    id: 'webgpu/screen-reflections', group: 'WebGPU', title: 'Screen Reflections', icon: 'mirror',
+    description: 'Trace reflections across glossy floors in a resolved color and depth buffer.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('district', 'screen-reflections')),
+  },
+  {
+    id: 'webgpu/volumetric-light', group: 'WebGPU', title: 'Volumetric Light', icon: 'volume',
+    description: 'Integrate directional light through haze up to the first visible surface.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('district', 'volumetric-light')),
+  },
+  {
+    id: 'webgpu/depth-of-field', group: 'WebGPU', title: 'Depth of Field', icon: 'eye',
+    description: 'Defocus a scene around the depth at the center of the lens.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('district', 'depth-of-field')),
+  },
+  {
+    id: 'webgpu/atlas-tiles', group: 'WebGPU', title: 'Atlas Tiles', icon: 'cells',
+    description: 'Repeat a padded atlas tile with stable gradients and optional palette tinting.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('atrium', 'atlas-tiles')),
+  },
+  {
+    id: 'webgpu/surface-detail', group: 'WebGPU', title: 'Surface Detail', icon: 'texture',
+    description: 'Blend fine slopes, roughness and brightness from a packed detail atlas.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('atrium', 'surface-detail')),
+  },
+  {
+    id: 'webgpu/screen-light', group: 'WebGPU', title: 'Screen Light', icon: 'sun',
+    description: 'Gather ambient occlusion, color bounce and short contact shadows from depth.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('atrium', 'screen-light')),
+  },
+  {
+    id: 'webgpu/bilateral-upsample', group: 'WebGPU', title: 'Bilateral Upsample', icon: 'layers',
+    description: 'Upsample low resolution lighting across matching depths without erasing silhouettes.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('atrium', 'bilateral-upsample')),
+  },
+  {
+    id: 'webgpu/temporal-resolve', group: 'WebGPU', title: 'Temporal Resolve', icon: 'temporal',
+    description: 'Reproject and clip a previous frame before temporal antialiasing.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('velocity', 'temporal-resolve')),
+  },
+  {
+    id: 'webgpu/auto-exposure', group: 'WebGPU', title: 'Auto Exposure', icon: 'levels',
+    description: 'Meter HDR luminance on the GPU and adapt exposure over time.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('velocity', 'auto-exposure')),
+  },
+  {
+    id: 'webgpu/heat-haze', group: 'WebGPU', title: 'Heat Haze', icon: 'warp',
+    description: 'Refract the air above bright, hot surfaces in an HDR image.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('velocity', 'heat-haze')),
+  },
+  {
+    id: 'webgpu/motion-blur', group: 'WebGPU', title: 'Motion Blur', icon: 'steps',
+    description: 'Integrate camera motion from depth and the previous projection.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('velocity', 'motion-blur')),
+  },
+  {
     id: 'three/batches', group: 'Three.js', title: 'Indexed Batches', icon: 'batches',
     description: 'Combine translated meshes that share a Three.js material into batched draws.',
     load: () => import('./gpu/batches.js'),

@@ -7,12 +7,22 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
   const gallery = document.getElementById('scenes')!
   gallery.dataset.journey = ''
   signal.addEventListener('abort', () => { delete gallery.dataset.journey })
+  let revision = 0
+  const invalidate = () => { revision++ }
+  window.addEventListener('scroll', invalidate, { signal, passive: true })
+  window.addEventListener('resize', invalidate, { signal })
+
   const requests = new Set<() => void>()
+  const mounted = new Set<HTMLCanvasElement>()
+  const releases = new Map<HTMLCanvasElement, () => void>()
   const observer = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting || !(target instanceof HTMLCanvasElement)) continue
-      observer.unobserve(target)
-      mount(target).catch(() => { delete target.dataset.ready })
+      if (!(target instanceof HTMLCanvasElement)) continue
+      if (!isIntersecting) releases.get(target)?.()
+      else if (!mounted.has(target)) {
+        mounted.add(target)
+        mount(target).catch(() => { delete target.dataset.ready })
+      }
     }
   }, { rootMargin: '256px 0px' })
   for (const canvas of document.querySelectorAll('canvas[data-landscape]')) observer.observe(canvas)
@@ -25,6 +35,10 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
     const view = await landscape(device, context, scene, signal)
     if (signal.aborted) return view.dispose()
     signal.addEventListener('abort', view.dispose)
+    releases.set(canvas, () => {
+      view.release()
+      delete canvas.dataset.ready
+    })
     const frame: Frame = { time: scene.start, travel: .5, look: [0, 0], values: initial(scene) }
     const target = [0, 0]
     const chapter = canvas.closest<HTMLElement>('[data-chapter]')!
@@ -33,7 +47,7 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
     const output = chapter.querySelector('output')!
     const follow = chapter.querySelector<HTMLButtonElement>('[data-follow]')
     const index = Number(dial.dataset.dial)
-    let progress = .5, manual = false
+    let progress = .5, manual = false, measured = -1
     function tune(value: number) {
       frame.values[index] = value
       const rounded = String(Math.round(value))
@@ -43,6 +57,10 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
     }
     const request = motion(canvas, view.draw, playing, (time, dt, still) => {
       if (!still) {
+        if (measured !== revision || !dt) {
+          measured = revision
+          progress = scrollProgress(track, chapter)
+        }
         const gain = dt ? 1 - Math.exp(-8 * dt) : 1
         frame.travel += (progress - frame.travel) * gain
         if (follow && !manual) {
@@ -70,15 +88,6 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
     }, { signal })
     tune(dial.valueAsNumber)
 
-    function scroll() {
-      const { top, height } = track.getBoundingClientRect()
-      const distance = height - chapter.offsetHeight
-      const phase = distance > 1 ? -top / distance : (innerHeight - top) / (innerHeight + height)
-      progress = Math.min(1, Math.max(0, phase))
-    }
-    scroll()
-    window.addEventListener('scroll', scroll, { signal, passive: true })
-    window.addEventListener('resize', scroll, { signal })
     canvas.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse' || !playing()) return
       target[0] = event.offsetX / canvas.clientWidth * 2 - 1
@@ -88,4 +97,12 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
   }
 
   return () => requests.forEach(request => request())
+}
+
+/** Pinned scenes follow the sticky span. Other views travel once across the viewport. */
+function scrollProgress(track: HTMLElement, chapter: HTMLElement) {
+  const { top, height } = track.getBoundingClientRect()
+  const distance = height - chapter.offsetHeight
+  const phase = distance > 1 ? -top / distance : (innerHeight - top) / (innerHeight + height)
+  return Math.min(1, Math.max(0, phase))
 }

@@ -35,7 +35,10 @@ export async function posters() {
       render(name, 1440, 1368, assembly, pose)
     }
     for (const [name, { build, pose }] of Object.entries(families)) render(name, 650, 494, build(), pose)
-    for (const id of Object.keys(scenes)) output[id] = await still(device, id, 1600, 900)
+    for (const id of Object.keys(scenes)) {
+      output[id] = await still(device, id, 1600, 900)
+      output['thumb-' + id] = await still(device, id, 272, 153)
+    }
     const error = await device.popErrorScope()
     if (error) throw new Error(error.message)
     return output

@@ -242,6 +242,166 @@
       "example": "examples/webgpu-volumetric-clouds.ts"
     },
     {
+      "import": "slop3.js/webgpu/wind-grass",
+      "exports": ["bladeWgsl"],
+      "task": "Bend grass in gusts and flatten blades under snow.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass the width of the square roof field in cells. In the vertex stage supply local point (side, height in [0,1], 0), world root, (length, yaw in radians, width), wind in XZ and clock in seconds. R stores roof Y for each world cell. Add XYZ to the root. W is frost weight. Bind your own field and set snow to zero to skip roof reads.",
+      "example": "examples/webgpu-wind-grass.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/firefly-light",
+      "exports": ["swarmGlowWgsl"],
+      "task": "Light nearby surfaces with pulses from a sparse firefly habitat.",
+      "requires": ["WebGPU device"],
+      "contract": "Bind a square float texture with even width grid. In BA pack 64 pairs of consecutive texels as (x,y) then (z,strength) for an 8×8 grid with seven-unit spacing. Set origin to the first cell in grid units. The XZ radius must fit within half the texture width. Add returned linear RGB to the surface lighting.",
+      "example": "examples/webgpu-firefly-light.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/weather-particles",
+      "exports": ["weatherParticleWgsl", "weatherShapeWgsl"],
+      "task": "Wrap seeded rain, snow, petals and fireflies around a moving camera.",
+      "requires": ["WebGPU device"],
+      "contract": "Use a unit seed per instance and quad corners in [-1,1]. The columns of weatherParticle are view position, opacity/altitude/twinkle and seed. Project column 0 and pass 1 and 2 to weatherShape. Kinds 0–9 are rain, snow, ash, ember, mote, splash, hail, petal, glimmer and sparkle. Bind roof Y and heat in R and ground Y/occupancy in habitat RG. For swarm motes use the BA layout from firefly-light. Use a positive even grid covering the particle diameter and 128 texels. Time is in seconds.",
+      "example": "examples/webgpu-weather-particles.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/ground-mist",
+      "exports": ["groundMistWgsl"],
+      "task": "March a low fog bank over a height field with optional shadowed sunlight.",
+      "requires": ["WebGPU device"],
+      "contract": "Provide a square grid with terrain Y in R, a repeating R density texture, a sampler and a depth map. Use ceiling for missing cells, waterline for distant banks and positive step counts. Set volumeSteps to zero for the cheaper local march. With shadows enabled supply a world-to-unit-shadow matrix and normalized sun. The result preserves source alpha.",
+      "example": "examples/webgpu-ground-mist.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/terrain-shadows",
+      "exports": ["terrainVisibilityWgsl"],
+      "task": "Trace the horizon of a packed height field to cast long terrain shadows.",
+      "requires": ["WebGPU device"],
+      "contract": "Store height minus the supplied base as low and high bytes in RG8Unorm. Pass world position, unit light direction, shadow strength, peak Y, world XZ corner and extent, positive grid spacing and a linear clamp sampler. Multiply direct light by visibility. Sampling stops outside the map or at 680 world units.",
+      "example": "examples/webgpu-terrain-shadows.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/aerial-perspective",
+      "exports": ["aerialTransmissionWgsl"],
+      "task": "Fade distant terrain through altitude fog and moving rain curtains.",
+      "requires": ["WebGPU device"],
+      "contract": "Supply the reference waterline in metres. Pass world eye and target, increasing distance limits, drifting XZ offset, detail from 0 to 2, rain and mist in [0,1]. Use submerged for distance falloff only. Mix the haze color towards the lit surface by the returned transmission.",
+      "example": "examples/webgpu-aerial-perspective.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/emissive-tiles",
+      "exports": ["emissiveTilesWgsl"],
+      "task": "Animate flowing and flickering emission on two selected atlas tiles.",
+      "requires": ["WebGPU device"],
+      "contract": "Supply two nonoverlapping squares in normalized bottom-left UV as [x,y,width]. Multiply the emissive channel by blockGlow at the original atlas UV. Time is in seconds. The final input controls the warm tint of the flow tile. Outside both tiles the multiplier is white.",
+      "example": "examples/webgpu-emissive-tiles.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/fire-particles",
+      "exports": ["fireMotionWgsl", "fireColorWgsl"],
+      "task": "Animate rising embers, smoke and drifting sparks from stable seeds.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass (seed, heading in radians, kind, scale selector) and seconds. Columns hold world offset, life/seed/kind and size. Kinds 0–5 are flame, smoke, ember, spiral, drifting cloud and radial burst. Pass column 1 and quad corners in [-1,1] to fireColor in a fragment shader. Corners are discarded. Use alpha or additive blending and disable depth writes.",
+      "example": "examples/webgpu-fire-particles.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/surface-weather",
+      "exports": ["weatherCoatWgsl"],
+      "task": "Collect snow, wet film, puddles and raindrop rings on exposed surfaces.",
+      "requires": ["WebGPU device"],
+      "contract": "Bind roof heights in the red channel of a square grid, one texel per world XZ cell. Pass a world normal, sky visibility, time, rain, accumulated wetness, snow and grid origin. Optionally exclude a dry tile as bottom-left UV and width. Evaluate in a fragment shader with derivatives. The four outputs are frost, wet film, puddles and drop rings.",
+      "example": "examples/webgpu-surface-weather.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/screen-reflections",
+      "exports": ["mirrorRayWgsl"],
+      "task": "Trace reflections across glossy floors in a resolved color and depth buffer.",
+      "requires": ["WebGPU device"],
+      "contract": "Call in the fragment stage before divergent branches. Supply view position reconstructed from the same depth texture, camera-to-world matrix, WebGPU projection and inverse, wetness in [0,1] and matching single-sample color and depth. Blend RGB by A. Misses have zero weight.",
+      "example": "examples/webgpu-screen-reflections.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/volumetric-light",
+      "exports": ["sunMistWgsl"],
+      "task": "Integrate directional light through haze up to the first visible surface.",
+      "requires": ["WebGPU device"],
+      "contract": "Supply a position in view space, camera-to-world matrix, linear light, normalized world sun direction, density per metre and pixel coordinates. The last three inputs are a depth map, world-to-unit-shadow transform and shadow enable flag. A disabled map still needs a valid binding. Add the returned scattering before display mapping.",
+      "example": "examples/webgpu-volumetric-light.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/depth-of-field",
+      "exports": ["depthOfFieldWgsl"],
+      "task": "Defocus a scene around the depth at the center of the lens.",
+      "requires": ["WebGPU device"],
+      "contract": "Choose subtle or cinematic at shader creation. Use regular WebGPU depth with positive near and far in metres, matching color and depth dimensions, top-left UV, unmodified depth at the pixel, center RGB and aperture in [0,1]. Focus is the depth at the image center. Use a linear clamp sampler. Pass 'inline' as the second option to update var color from scene, linearSampler, z, p, size, d and range at full aperture.",
+      "example": "examples/webgpu-depth-of-field.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/atlas-tiles",
+      "exports": ["tileTintWgsl", "atlasTilesWgsl"],
+      "task": "Repeat a padded atlas tile with stable gradients and optional palette tinting.",
+      "requires": ["WebGPU device"],
+      "contract": "Supply columns per side, interior width and gutter in pixels for a square atlas. Include tileTintWgsl once. Use continuous face UV, zero-based row-major tile, shading and [0,1] detail weight. Palette texels store target RGB and reference luminance in A. Use zero alpha to keep the original color. Sample in the fragment stage with gradients.",
+      "example": "examples/webgpu-atlas-tiles.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/surface-detail",
+      "exports": ["surfaceGrainWgsl"],
+      "task": "Blend fine slopes, roughness and brightness from a packed detail atlas.",
+      "requires": ["WebGPU device"],
+      "contract": "Match the base atlas layout. Pass bottom-left UV, logical detail size, roughness, detail texture and sampler. Store a one-byte slot ID per base tile in the alpha of the top-left lookup region. Slot zero disables detail. A wider texture uses padded slots with brightness and XY slopes centered on 128 plus roughness in A. Equal widths select repeating RGB noise. Evaluate before divergent branches.",
+      "example": "examples/webgpu-surface-detail.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/screen-light",
+      "exports": ["surfaceLightWgsl"],
+      "task": "Gather ambient occlusion, color bounce and short contact shadows from depth.",
+      "requires": ["WebGPU device"],
+      "contract": "Generate one gather shader with 1–64 samples, occlusion, bounce (off, soft or strong) and contacts. Bind linear color and regular WebGPU depth, inverse projection, projection, unit sun in view space and intensity. Render to a separate floating-point target, often half size. RGB is indirect light and A is direct attenuation. Use bilateral-upsample for reconstruction.",
+      "example": "examples/webgpu-screen-light.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/bilateral-upsample",
+      "exports": ["combineLightWgsl"],
+      "task": "Upsample low resolution lighting across matching depths without erasing silhouettes.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass full resolution linear color, low resolution indirect RGB with attenuation in alpha, full size resolved depth, top-left UV and perspective near/far. Use the same camera for all textures. Draw into a target separate from the inputs. Background depth 1 preserves the original scene.",
+      "example": "examples/webgpu-bilateral-upsample.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/temporal-resolve",
+      "exports": ["temporalWgsl"],
+      "task": "Reproject and clip a previous frame before temporal antialiasing.",
+      "requires": ["WebGPU device"],
+      "contract": "Use same-size linear current and previous color, a clamp sampler, top-left UV, resolved WebGPU depth and previous view-projection times inverse current view-projection. Store the result in a separate history texture. Swap after submission. Supply valid = 0 on the first frame, resize and camera cuts. An identity transform only suits a stationary camera.",
+      "example": "examples/webgpu-temporal-resolve.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/auto-exposure",
+      "exports": ["adaptWgsl"],
+      "task": "Meter HDR luminance on the GPU and adapt exposure over time.",
+      "requires": ["WebGPU device"],
+      "contract": "Render one invocation into a 1×1 float target. Supply linear HDR color, previous exposure, elapsed seconds and a valid flag. Reset on camera cuts and when history is missing. Swap two small textures so the current source is never the target. Multiply linear color by the result before tone mapping.",
+      "example": "examples/webgpu-auto-exposure.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/heat-haze",
+      "exports": ["heatHazeWgsl"],
+      "task": "Refract the air above bright, hot surfaces in an HDR image.",
+      "requires": ["WebGPU device"],
+      "contract": "Use a linear HDR texture with warm highlights above 1.6, a linear clamp sampler and matching non-reversed WebGPU depth. Supply top-left UV and time in seconds. The return value is a UV for the color lookup. Use original UV for depth and camera motion. In 'inline' mode update var p using scene, linearSampler, z, at, size and clock in the calling function.",
+      "example": "examples/webgpu-heat-haze.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/motion-blur",
+      "exports": ["motionBlurWgsl"],
+      "task": "Integrate camera motion from depth and the previous projection.",
+      "requires": ["WebGPU device"],
+      "contract": "Supply resolved linear color, a clamp sampler, original and refracted UVs, original WebGPU depth, previous view-projection times inverse current view-projection, shutter fraction and center RGB. Use shutter zero at cuts. Both UVs can be identical. The kernel limits motion to six percent of the image height. In 'inline' mode update var color using scene, linearSampler, at, p, size, d, reprojection and shutter.",
+      "example": "examples/webgpu-motion-blur.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",

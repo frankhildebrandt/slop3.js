@@ -11,7 +11,7 @@ const families = [
 
 function moduleTitle(id: string) {
   const name = id.startsWith('lighting/') ? id.replace('/', '-') : id.split('/').at(-1)!
-  return name.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ')
+  return name.split('-').map(word => word === 'of' ? word : word[0].toUpperCase() + word.slice(1)).join(' ')
 }
 
 /** Use the public catalog and original TypeScript sources without loading demo code. */

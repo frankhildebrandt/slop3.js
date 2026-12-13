@@ -3,7 +3,7 @@ export const common = /* wgsl */ `
   diagnostic(off, derivative_uniformity);
   struct Controls {
     size: vec2f, time: f32, travel: f32,
-    look: vec2f, focus: f32, pad: f32, knobs: vec4f
+    look: vec2f, focus: f32, pad: f32, knobs: vec4f, past: vec4f
   }
   @group(0) @binding(0) var<uniform> u: Controls;
 

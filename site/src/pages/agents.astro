@@ -37,12 +37,12 @@ const commands = [install, 'npx --no-install slop3 list', 'npx --no-install slop
       <section>
         <span>02</span>
         <h2>Read one recipe</h2>
-        <p>Try <a href={link.recipe('geometry/rounded-box')}>roundedBox</a> for the cube or <a href={link.recipe('webgpu/aurora')}>aurora</a> for the night sky. Include <code>skyNoiseWgsl</code> only once when combining sky effects. Use <code>code</code> for imports and <code>contract</code> for ownership. The copy icon in the index copies the CLI command.</p>
+        <p>Try <a href={link.recipe('geometry/rounded-box')}>roundedBox</a> for the cube or <a href={link.recipe('webgpu/aurora')}>aurora</a> for the night sky. Include <code>skyNoiseWgsl</code> only once when combining sky effects. Use <code>code</code> for imports and <code>contract</code> for texture layouts and ownership. The copy icon in the index copies the CLI command.</p>
       </section>
       <section>
         <span>03</span>
         <h2>Verify the result</h2>
-        <p>Type-check the consumer. For rendering, change visibility and draw again. Remove a mesh, recreate the view and check cleanup. <a href={repository + '/blob/main/AGENTS.md'}>Read AGENTS.md</a></p>
+        <p>Type-check the consumer. For rendering, change visibility and draw again. For <a href={link.recipe('webgpu/temporal-resolve')}>temporal resolve</a> and <a href={link.recipe('webgpu/auto-exposure')}>auto exposure</a>, reset history on resize and camera cuts. Recreate the view and check cleanup. <a href={repository + '/blob/main/AGENTS.md'}>Read AGENTS.md</a></p>
       </section>
     </div>
     <RecipeIndex />

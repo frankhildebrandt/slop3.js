@@ -19,9 +19,13 @@ Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --p
 
 Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU. See the README for setup.
 
-## Compose a sky or surface
+## Compose WebGPU effects
 
 Use the WGSL fragments from the smallest matching `webgpu/` recipe. Include `skyNoiseWgsl` once when combining aurora, moon and starfield. Keep cloud fields, samplers, depth and color textures under the caller's ownership. The scene compositions in `demo/gpu/effects/` use the same checked examples as the inline previews. For CPU buoyancy only, import `swellSampler` from `slop3.js/webgpu/ocean-waves`.
+
+For grass, fog and particles, match the grid dimensions and channel layout in the individual recipes. Share the same swarm cells between weather particles and firefly lighting. Include `tileTintWgsl` once when sampling atlas tiles. Pass tile geometry explicitly.
+
+For screen-space passes, keep color linear, use single-sample WebGPU depth and supply matching camera matrices. Read the previous color and exposure from separate textures, swap after submission and reset both histories on camera cuts and resize. See `demo/gpu/effects/velocity.ts`. Choose the default standalone lens functions unless you already provide the shared variables for the inline forms.
 
 ## Generate a material
 

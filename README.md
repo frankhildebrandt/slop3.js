@@ -1,6 +1,6 @@
 # slop3.js
 
-Small ES modules for building, animating and rendering 3D geometry, baking procedural materials and composing light, sky and water effects. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
+Small ES modules for building, animating and rendering 3D geometry, baking procedural materials and composing weather, lighting, water and camera effects. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
 [Website](https://frankhildebrandt.github.io/slop3.js/) · [WebGPU scenes](https://frankhildebrandt.github.io/slop3.js/#scenes) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
 
@@ -56,11 +56,25 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all four landscapes. Reduced motion starts paused. Each landscape loads on approach, shares the landing page device and stops drawing outside the viewport.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all nine scenes. Reduced motion starts paused. Each scene loads on approach, shares the landing page device and stops drawing outside the viewport. Scrolling farther away releases its render targets.
 
-Scroll from **Polar night** through **After the storm**, **Sunken city** and **Heart of fire**. Scrolling turns the camera from the sun to a double rainbow over the ocean, then carries the camera through a submerged arch. Dragging the ocean slider takes control of the camera. Select the reset arrow to follow the page again. The effects link to their respective snippets. [Scene shaders](demo/gpu/effects/) import the same TypeScript examples as the individual demos.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) links to nine compositions. The [scene shaders](demo/gpu/effects/) use the same TypeScript examples as the interactive snippets. Choose an effect below the view to put its control first and open its source alongside the running example.
 
-The checked-in posters keep the views usable without JavaScript or WebGPU. To regenerate the model, landscape and GPU preview posters and the social card, install the Playwright browser once and run the export on a machine with WebGPU. The normal website build uses the checked-in files.
+| Scene | Try this |
+| --- | --- |
+| [Glow meadow](https://frankhildebrandt.github.io/slop3.js/#scene-meadow) | Dim the fireflies to see their glow leave the grass. |
+| [Polar night](https://frankhildebrandt.github.io/slop3.js/#scene-polar) | Change the violet tint in the aurora and its reflection. |
+| [Caldera](https://frankhildebrandt.github.io/slop3.js/#scene-caldera) | Scroll to move the sun across a height field lit by lava. |
+| [Heart of fire](https://frankhildebrandt.github.io/slop3.js/#scene-forge) | Lower the flame and inspect the stone relief in the brazier. |
+| [After midnight](https://frankhildebrandt.github.io/slop3.js/#scene-district) | Let the pavement dry and watch the neon reflections recede. |
+| [After the storm](https://frankhildebrandt.github.io/slop3.js/#scene-ocean) | Scroll from a halo around the sun to the double rainbow opposite it. |
+| [Sunken city](https://frankhildebrandt.github.io/slop3.js/#scene-ruins) | Dive below a stone arch and change the underwater caustics. |
+| [The atrium](https://frankhildebrandt.github.io/slop3.js/#scene-atrium) | Replace the tiled mosaic with plain stone and compare the indirect light. |
+| [Light speed](https://frankhildebrandt.github.io/slop3.js/#scene-velocity) | Scroll to roll the camera and lengthen the light trails. |
+
+On scroll-controlled sliders, manual input takes priority. Use the reset arrow to follow the page again. The scene number returns to the index.
+
+The checked-in thumbnails and posters keep the views usable without JavaScript or WebGPU. To regenerate the model, landscape and GPU preview posters and the social card, install the Playwright browser once and run the export on a machine with WebGPU. The normal website build uses the checked-in files.
 
 ```sh
 npm --prefix site exec -- playwright install chromium
@@ -69,7 +83,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It also compares 1,024 GPU wave heights to the CPU sampler.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles the twenty meadow, caldera, street, atrium and tunnel examples together and compares 1,024 GPU wave heights to the CPU sampler.
 
 ## Find a recipe
 
@@ -112,6 +126,26 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Refract light on submerged surfaces | `slop3.js/webgpu/caustics` | [causticsWgsl](examples/webgpu-caustics.ts) |
 | Trace relief in padded texture tiles | `slop3.js/webgpu/parallax` | [parallaxWgsl](examples/webgpu-parallax.ts) |
 | Shade flames, glow and drifting soot | `slop3.js/webgpu/flame-smoke` | [flameWgsl](examples/webgpu-flame-smoke.ts) |
+| Bend grass in gusts and flatten blades under snow | `slop3.js/webgpu/wind-grass` | [bladeWgsl](examples/webgpu-wind-grass.ts) |
+| Light nearby surfaces with pulses from a sparse firefly habitat | `slop3.js/webgpu/firefly-light` | [swarmGlowWgsl](examples/webgpu-firefly-light.ts) |
+| Wrap seeded rain, snow, petals and fireflies around a moving camera | `slop3.js/webgpu/weather-particles` | [weatherParticleWgsl](examples/webgpu-weather-particles.ts) |
+| March a low fog bank over a height field with optional shadowed sunlight | `slop3.js/webgpu/ground-mist` | [groundMistWgsl](examples/webgpu-ground-mist.ts) |
+| Trace the horizon of a packed height field to cast long terrain shadows | `slop3.js/webgpu/terrain-shadows` | [terrainVisibilityWgsl](examples/webgpu-terrain-shadows.ts) |
+| Fade distant terrain through altitude fog and moving rain curtains | `slop3.js/webgpu/aerial-perspective` | [aerialTransmissionWgsl](examples/webgpu-aerial-perspective.ts) |
+| Animate flowing and flickering emission on two selected atlas tiles | `slop3.js/webgpu/emissive-tiles` | [emissiveTilesWgsl](examples/webgpu-emissive-tiles.ts) |
+| Animate rising embers, smoke and drifting sparks from stable seeds | `slop3.js/webgpu/fire-particles` | [fireMotionWgsl](examples/webgpu-fire-particles.ts) |
+| Collect snow, wet film, puddles and raindrop rings on exposed surfaces | `slop3.js/webgpu/surface-weather` | [weatherCoatWgsl](examples/webgpu-surface-weather.ts) |
+| Trace reflections across glossy floors in a resolved color and depth buffer | `slop3.js/webgpu/screen-reflections` | [mirrorRayWgsl](examples/webgpu-screen-reflections.ts) |
+| Integrate directional light through haze up to the first visible surface | `slop3.js/webgpu/volumetric-light` | [sunMistWgsl](examples/webgpu-volumetric-light.ts) |
+| Defocus a scene around the depth at the center of the lens | `slop3.js/webgpu/depth-of-field` | [depthOfFieldWgsl](examples/webgpu-depth-of-field.ts) |
+| Repeat a padded atlas tile with stable gradients and optional palette tinting | `slop3.js/webgpu/atlas-tiles` | [tileTintWgsl](examples/webgpu-atlas-tiles.ts) |
+| Blend fine slopes, roughness and brightness from a packed detail atlas | `slop3.js/webgpu/surface-detail` | [surfaceGrainWgsl](examples/webgpu-surface-detail.ts) |
+| Gather ambient occlusion, color bounce and short contact shadows from depth | `slop3.js/webgpu/screen-light` | [surfaceLightWgsl](examples/webgpu-screen-light.ts) |
+| Upsample low resolution lighting across matching depths without erasing silhouettes | `slop3.js/webgpu/bilateral-upsample` | [combineLightWgsl](examples/webgpu-bilateral-upsample.ts) |
+| Reproject and clip a previous frame before temporal antialiasing | `slop3.js/webgpu/temporal-resolve` | [temporalWgsl](examples/webgpu-temporal-resolve.ts) |
+| Meter HDR luminance on the GPU and adapt exposure over time | `slop3.js/webgpu/auto-exposure` | [adaptWgsl](examples/webgpu-auto-exposure.ts) |
+| Refract the air above bright, hot surfaces in an HDR image | `slop3.js/webgpu/heat-haze` | [heatHazeWgsl](examples/webgpu-heat-haze.ts) |
+| Integrate camera motion from depth and the previous projection | `slop3.js/webgpu/motion-blur` | [motionBlurWgsl](examples/webgpu-motion-blur.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -304,6 +338,14 @@ const sky = [skyNoiseWgsl, auroraWgsl, moonWgsl, starfieldWgsl].join('\n')
 Append your entry points and pass the combined source to `device.createShaderModule`. The [polar scene](demo/gpu/effects/polar.ts) composes the three sky recipes. Evaluate derivative-based functions in uniform fragment flow. Supply unit viewing directions, time in seconds and world-space coordinates in consistent units.
 
 For boats or physics, `swellSampler(settings)` works on the CPU alone. Use the same settings, unit wind direction, offsets and two phases in `oceanWaves(settings)` to keep displacement in sync. For a shared CPU noise volume, import `cloudNoise` by itself. It fills a 64³ byte array and leaves the ray marcher in the WebGPU chunk. The [ocean scene](demo/gpu/effects/ocean.ts) combines these waves with a noise volume, angular sky effects and a second pass for solar scattering.
+
+## Combine surface and camera passes
+
+- Share a height field between [wind-driven grass](examples/webgpu-wind-grass.ts) and [ground mist](examples/webgpu-ground-mist.ts) when their heights agree. The [meadow](demo/gpu/effects/meadow.ts) uses the spare channels for 64 firefly cells. The glow and the particles read the same positions.
+- Bind landscape heights and tile layouts explicitly. The [caldera](demo/gpu/effects/caldera.ts) decodes a packed RG height texture. [The atrium](demo/gpu/effects/atrium.ts) uses a padded color atlas, a palette and material detail. Supply continuous UVs before wrapping for stable gradients.
+- Use linear color and regular WebGPU depth. The [rainy street](demo/gpu/effects/district.ts) resolves depth before tracing reflections. The atrium gathers indirect light at reduced resolution and uses full-size depth to recover edges.
+- For [temporal resolve](examples/webgpu-temporal-resolve.ts), bind the previous view-projection times the inverse current view-projection, including jitter. Reset on cuts, seek and resize. Run [exposure metering](examples/webgpu-auto-exposure.ts) into a 1×1 target. Alternate two histories for each pass to avoid reading the output of an active render pass. The [tunnel](demo/gpu/effects/velocity.ts) keeps both histories on the GPU.
+- Heat haze, motion blur and depth of field return WGSL functions by default. When combining them in one lens, their `inline` forms share the depth lookup. The recipes specify the required locals and [the composition test](tools/check-effects.mjs) shows the order.
 
 ## Draw on WebGPU
 

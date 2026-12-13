@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict'
 import catalog from '../../agents.json' with { type: 'json' }
 
-const effects = new Set(['aurora', 'moon', 'caustics', 'flame-smoke', 'parallax', 'starfield',
-  'ocean-waves', 'sky-optics', 'sun-shafts', 'volumetric-clouds'])
-
 async function checkControl(page, id) {
   const image = () => page.locator('#viewport').screenshot()
   const before = await image()
@@ -28,6 +25,10 @@ export async function checkExamples(browser, url, observeDevice) {
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()) })
   await page.addInitScript(observeDevice)
+  await page.goto(url)
+  const effects = await page.locator('[data-chapter] .modules a').evaluateAll(links =>
+    links.map(link => link.pathname.split('/snippets/')[1].slice(0, -1)))
+  assert.equal(new Set(effects).size, 30)
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
     console.log('Testing', id)
@@ -38,7 +39,7 @@ export async function checkExamples(browser, url, observeDevice) {
     assert.equal(await page.locator('#stage').getAttribute('data-scene'), id)
     assert.ok((await page.locator('[data-source] code').textContent()).includes("from '" + recipe.import + "'"))
     assert.equal(await page.getByText('Open live demo', { exact: true }).count(), 0)
-    if (effects.has(id.split('/')[1]) || id === 'voxel/surfaces') await checkControl(page, id)
+    if (effects.includes(id) || id === 'voxel/surfaces') await checkControl(page, id)
     await page.setViewportSize({ width: 320, height: 740 })
     await page.waitForFunction(() => document.getElementById('viewport').clientWidth < 320)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, id + ' overflows a phone')

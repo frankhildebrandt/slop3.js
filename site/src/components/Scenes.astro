@@ -3,34 +3,45 @@ import { scenes } from '../../../demo/gpu/effects/scenes.js'
 import { modules } from '../catalog.js'
 import { href, link } from '../links.js'
 import Icon from './Icon.astro'
+import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'meadow', control: 1, color: '#e4ff83', alt: 'Luminous swarms drift through a meadow of windblown grass and pink petals beneath a lavender sky.' },
   { id: 'polar', control: 0, color: '#63f4d0', alt: 'Turquoise and violet curtains of light reflected in a mountain lake beneath the moon.' },
+  { id: 'caldera', control: 0, color: '#ffae75', alt: 'A volcanic summit rises above branching rivers of molten rock and sparks.' },
+  { id: 'forge', control: 0, color: '#ff9558', alt: 'A brazier lights a stone hall with a brass ring behind the flame.' },
+  { id: 'district', control: 0, color: '#6ffaff', alt: 'Blue and vermilion signs cast long reflections onto a narrow street in the rain.' },
   { id: 'ocean', control: 2, color: '#ffbf78', alt: 'A sailboat crosses a copper sunset under a ring of light.' },
   { id: 'ruins', control: 0, color: '#7be5ff', alt: 'A shoal swims through columns of sunlight and the arches of a submerged city.' },
-  { id: 'forge', control: 0, color: '#ff9558', alt: 'A brazier lights a stone hall with a brass ring behind the flame.' },
+  { id: 'atrium', control: 0, color: '#ffe5aa', alt: 'Sunlight cuts across a tiled gallery of sandstone arches and a hanging sculpture.' },
+  { id: 'velocity', control: 3, color: '#ff9ed4', alt: 'Bands of white, pink and blue light streak down a luminous transit tunnel.' },
 ]
+const number = (value: number) => String(value).padStart(2, '0')
 ---
 <section id="scenes" aria-labelledby="scenes-title">
   <div class="wrap heading">
     <div>
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGPU showcase</div>
-      <h2 id="scenes-title">Four scenes. Ten modules.</h2>
+      <h2 id="scenes-title">Nine scenes. Thirty modules.</h2>
     </div>
-    <p>Scroll to turn toward a rainbow and dive beneath the waves. Select an effect to see its code.</p>
+    <p>Scroll to move the sun, dive below the waves and fly through a tunnel of light. Select an effect to try its code.</p>
   </div>
+  <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
+    const follow = id === 'ocean' || id === 'caldera' || id === 'velocity'
     const scene = scenes[id]
     const dial = scene.dials[control]
     const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === 'webgpu/' + d.module)!] : [])
     return (
-      <div class="track" data-track={id}>
+      <div class="track" data-track={id} id={'scene-' + id} data-pin={follow || id === 'ruins' ? '' : undefined}>
         <figure data-chapter={id} style={`--accent:${color}`} aria-labelledby={id + '-title'}>
           <img width="1600" height="900" loading="lazy" src={href('art/' + id + '.webp')} alt={alt} />
           <canvas data-landscape={id} aria-hidden="true"></canvas>
           <figcaption class="wrap">
             <div>
-              <div class="number">0{i + 1}<span></span>0{shots.length}</div>
+              <a class="number" href="#scenes" aria-label="Back to all scenes" title="Back to all scenes">
+                {number(i + 1)}<span></span>{number(shots.length)}
+              </a>
               <h3 id={id + '-title'}>{scene.title}</h3>
               <div class="modules">
                 <Icon name="code" size={19} />
@@ -43,7 +54,7 @@ const shots = [
               <button type="button" data-motion aria-label="Pause all scenes">
                 <Icon name="pause" /><Icon name="play" />
               </button>
-              {id === 'ocean' && (
+              {follow && (
                 <button type="button" data-follow hidden aria-label="Follow scrolling again" title="Follow scrolling again">
                   <Icon name="reset" size={17} />
                 </button>
@@ -62,8 +73,8 @@ const shots = [
 </section>
 
 <style>
-  #scenes { background: #060d1a; color: white; scroll-margin-top: var(--header) }
-  .heading { display: flex; justify-content: space-between; gap: 25px; align-items: end; padding-block: clamp(36px, 4vw, 60px) }
+  #scenes { background: #060d1a; color: white }
+  .heading { display: flex; justify-content: space-between; gap: 25px; align-items: end; padding: clamp(36px, 4vw, 60px) 0 32px }
   .eyebrow { color: #91b4ff; margin-bottom: 14px }
   h2 { font-size: clamp(32px, 3.85vw, 54px); font-weight: 560 }
   p { max-width: 370px; color: #b5c2dc; font-size: 17px; line-height: 1.52; letter-spacing: -.016em }
@@ -81,9 +92,9 @@ const shots = [
   .track + .track { border-top: 1px solid #fff2 }
   figure { width: 100% }
   @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
-    #scenes[data-journey] .track:is([data-track="ocean"], [data-track="ruins"]) { height: 205svh }
-    #scenes[data-journey] .track[data-track="ruins"] { height: 175svh }
-    #scenes[data-journey] .track:is([data-track="ocean"], [data-track="ruins"]) figure {
+    #scenes[data-journey] [data-pin] { height: 175svh }
+    #scenes[data-journey] [data-track="ocean"] { height: 205svh }
+    #scenes[data-journey] [data-pin] figure {
       position: sticky; top: 0; height: 100svh;
     }
   }
@@ -106,15 +117,17 @@ const shots = [
     pointer-events: none;
   }
   .modules, .tune { pointer-events: auto }
-  .number { display: flex; gap: 12px; align-items: center; color: var(--accent); font: 500 13px var(--mono) }
+  .number { display: inline-flex; pointer-events: auto; gap: 12px; align-items: center; color: var(--accent); font: 500 13px var(--mono) }
+  .number:hover, .number:focus-visible { color: white }
   .number span { display: inline-block; width: 42px; height: 1px; background: currentColor; opacity: .75 }
   h3 { font-size: clamp(40px, 5.4vw, 78px); letter-spacing: -.056em; font-weight: 520; margin: 8px 0 18px }
   .modules { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 22px }
   .modules > :global(svg) { color: var(--accent) }
-  .modules a { display: inline-flex; gap: 4px; align-items: center; color: #ebf0fc; font-size: 15px; font-weight: 500 }
+  .modules a { white-space: nowrap; display: inline-flex; gap: 4px; align-items: center; color: #ebf0fc; font-size: 15px; font-weight: 500 }
   a :global(svg) { opacity: .7 }
   .modules a:hover, .modules a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 5px }
   .tune {
+    flex: none;
     display: none;
     padding: 14px 20px 12px 14px;
     gap: 17px;
@@ -143,13 +156,17 @@ const shots = [
   input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; background: white; border-radius: 50% }
   input::-moz-range-thumb { width: 14px; height: 14px; background: white; border: 0; border-radius: 50% }
   :focus-visible { outline-color: var(--accent) }
+  @media (max-width: 1180px) {
+    .modules:has(a:nth-of-type(4)) { display: grid; grid-template-columns: max-content max-content }
+    .modules:has(a:nth-of-type(4)) > :global(svg) { display: none }
+  }
   @media (max-width: 950px) {
     .heading { flex-direction: column; align-items: start; gap: 14px }
     p { max-width: none; font-size: 16px }
     .modules { column-gap: 14px }
     .modules a { font-size: 14px }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 850px) {
     figure { height: auto; display: block; background: #060d1a }
     img, canvas { height: clamp(308px, 99vw, 520px) }
     img { position: relative }
@@ -158,8 +175,8 @@ const shots = [
       background: linear-gradient(0deg, #060d1a 0%, #060d1a00 29%);
     }
     @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
-      #scenes[data-journey] .track:is([data-track="ocean"], [data-track="ruins"]) {
-        img, canvas, figure::after { height: calc(100svh - 222px) }
+      #scenes[data-journey] [data-pin] {
+        img, canvas, figure::after { height: calc(100svh - 252px) }
       }
     }
     figcaption { align-items: start; flex-direction: column; gap: 23px; margin-top: -44px; padding-bottom: 36px }
@@ -167,8 +184,16 @@ const shots = [
     h3 { font-size: clamp(30px, 8vw, 48px); margin: 8px 0 14px }
     .modules > :global(svg) { display: none }
     .tune { width: 100% }
+    #scenes[data-journey] canvas:not([data-ready]) + figcaption .tune { display: flex; visibility: hidden }
+    .modules a { font-size: clamp(12px, 3.5vw, 14px) }
+    .modules { gap: 10px 12px }
+    .modules a :global(svg) { width: 12px }
     .slider { width: auto; flex: 1; min-width: 0 }
     .tune:has([data-follow]:not([hidden])) { gap: 9px; padding-inline: 10px }
     .tune:has([data-follow]:not([hidden])) button { width: 36px; height: 36px }
+  }
+  @media (max-width: 380px) {
+    .modules a :global(svg) { display: none }
+    label { font-size: 12px }
   }
 </style>

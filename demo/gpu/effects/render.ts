@@ -1,5 +1,5 @@
-import { common } from './common.js'
-import type { Scene } from './scenes.js'
+import { paint, Stage, type Compose } from './stage.js'
+import type { Program, Scene } from './scenes.js'
 
 export interface Frame {
   time: number
@@ -9,92 +9,84 @@ export interface Frame {
   focus?: number
 }
 
-/** Compile only the selected scene. A second pass and depth are optional. */
+/** Single full-screen material, with an optional second pass over linear color and depth. */
+function surface(program: Program): Compose {
+  return async stage => {
+    const [layer, combine] = await Promise.all([
+      stage.layer(program.fragment, program.post ? { color: 'rgba16float', depth: 'write' } : {}),
+      program.post && stage.layer(program.post),
+    ])
+    const sampler = stage.device.createSampler({
+      minFilter: 'linear', magFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', addressModeW: 'repeat',
+    })
+    const base = program.texture ? layer(stage.input(program.texture(stage.device)), sampler) : layer()
+    return (w, h) => {
+      if (!combine) return (encoder, output) => paint(encoder, output, [base])
+      const color = stage.target(w, h), depth = stage.target(w, h, 'depth32float')
+      const post = combine(color, depth)
+      return (encoder, output) => {
+        paint(encoder, color, [base], depth)
+        paint(encoder, output, [post])
+      }
+    }
+  }
+}
+
+/** Load only the selected composition and invalidate temporal data on resize, seek and cut. */
 export async function landscape(device: GPUDevice, context: GPUCanvasContext, scene: Scene, signal?: AbortSignal) {
   const { default: program } = await scene.load()
   signal?.throwIfAborted()
-  const format = navigator.gpu.getPreferredCanvasFormat()
-  function pipeline(shader: string, target: GPUTextureFormat, depth = false) {
-    const module = device.createShaderModule({ label: scene.title, code: common + shader })
-    return device.createRenderPipelineAsync({
-      label: scene.title, layout: 'auto', vertex: { module, entryPoint: 'vertex' },
-      fragment: { module, entryPoint: 'fragment', targets: [{ format: target }] },
-      depthStencil: depth ? { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'always' } : undefined,
-    })
+  const stage = new Stage(device, scene.title)
+  const compose = typeof program === 'function' ? program : surface(program)
+  let resize: Awaited<ReturnType<Compose>>
+  try {
+    resize = await compose(stage)
+    signal?.throwIfAborted()
+  } catch (error) {
+    stage.dispose()
+    throw error
   }
-  const [surface, composite] = await Promise.all([
-    pipeline(program.fragment, program.post ? 'rgba16float' : format, !!program.post),
-    program.post ? pipeline(program.post, format) : undefined,
-  ])
-  signal?.throwIfAborted()
-  context.configure({ device, format })
-  const values = new Float32Array(12)
-  const buffer = device.createBuffer({ size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
-  const texture = program.texture?.(device)
-  const sampler = texture && device.createSampler({
-    minFilter: 'linear', magFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', addressModeW: 'repeat',
-  })
-  function bindings(pipeline: GPURenderPipeline, ...extra: GPUBindingResource[]) {
-    return device.createBindGroup({
-      layout: pipeline.getBindGroupLayout(0),
-      entries: [{ resource: { buffer }, binding: 0 }, ...extra.map((resource, i) => ({ resource, binding: i + 1 }))],
-    })
-  }
-  const group = texture && sampler ? bindings(surface, texture.createView(), sampler) : bindings(surface)
-  let targets: ReturnType<typeof attachments> | undefined
-  function attachments(width: number, height: number, pipeline: GPURenderPipeline) {
-    const make = (format: GPUTextureFormat) => device.createTexture({
-      format, size: [width, height], usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-    })
-    const color = make('rgba16float'), z = make('depth32float')
-    const view = color.createView(), depth = z.createView()
-    return {
-      width, height, view, depth, group: bindings(pipeline, view, depth),
-      dispose() { color.destroy(); z.destroy() },
-    }
-  }
+  const values = new Float32Array(16)
+  let render: ReturnType<typeof resize> | undefined
 
-  function draw(frame: Frame) {
-    const { width, height } = context.canvas
-    values[0] = width
-    values[1] = height
-    values[2] = frame.time
+  function submit(frame: Frame, time: number, start: boolean) {
+    values[12] = start ? time : values[2]
+    values[13] = start ? frame.travel : values[3]
+    values[14] = start ? 0 : 1
+    values[15] = Math.max(0, time - values[12])
+    values[2] = time
     values[3] = frame.travel
     values.set(frame.look, 4)
     values[6] = frame.focus ?? 0
     for (let i = 0; i < frame.values.length; i++) values[8 + i] = frame.values[i] * .01
-    device.queue.writeBuffer(buffer, 0, values)
+    device.queue.writeBuffer(stage.uniform, 0, values)
     const encoder = device.createCommandEncoder()
-    const output = context.getCurrentTexture().createView()
-    if (composite) {
-      if (targets?.width !== width || targets.height !== height) {
-        targets?.dispose()
-        targets = attachments(width, height, composite)
-      }
-      pass(encoder, surface, group, targets.view, targets.depth)
-      pass(encoder, composite, targets.group, output)
-    } else pass(encoder, surface, group, output)
+    render!(encoder, context.getCurrentTexture().createView())
     device.queue.submit([encoder.finish()])
   }
 
-  function dispose() {
-    targets?.dispose()
-    texture?.destroy()
-    buffer.destroy()
+  function draw(frame: Frame) {
+    const { width, height } = context.canvas
+    const changed = !render || values[0] !== width || values[1] !== height
+    if (changed) {
+      if (!render) context.configure({ device, format: stage.format })
+      stage.release()
+      values[0] = width
+      values[1] = height
+      render = resize(width, height)
+    }
+    const reset = changed || frame.time - values[2] < .0001 || frame.time - values[2] > .15 ||
+      Math.abs(frame.travel - values[3]) > .1
+    if (scene.history && reset) submit(frame, frame.time - 1 / 30, true)
+    submit(frame, frame.time, reset && !scene.history)
+  }
+
+  function release() {
+    if (!render) return
+    stage.release()
+    render = undefined
     context.unconfigure()
   }
 
-  return { draw, dispose }
-}
-
-function pass(encoder: GPUCommandEncoder, pipeline: GPURenderPipeline, group: GPUBindGroup,
-  view: GPUTextureView, depth?: GPUTextureView) {
-  const pass = encoder.beginRenderPass({
-    colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],
-    depthStencilAttachment: depth ? { view: depth, depthLoadOp: 'clear', depthStoreOp: 'store', depthClearValue: 1 } : undefined,
-  })
-  pass.setPipeline(pipeline)
-  pass.setBindGroup(0, group)
-  pass.draw(3)
-  pass.end()
+  return { draw, release, dispose() { release(); stage.dispose() } }
 }
