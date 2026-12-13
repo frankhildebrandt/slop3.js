@@ -1,29 +1,15 @@
 import type { DemoContext } from './context.js'
 import { runtime, type Entry } from './catalog.js'
+import { rangeField } from './range-field.js'
 
 const viewport = document.querySelector('#viewport')!
-const controls = document.querySelector('#controls')!
+const controls = document.getElementById('controls')!
 const stats = document.querySelector('#stats')!
 const message = document.querySelector('#message')!
 const numbers = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
-function slider(label: string, min: number, max: number, initial: number, step = 1) {
-  const field = document.createElement('label')
-  const input = document.createElement('input')
-  const value = document.createElement('span')
-  input.type = 'range'
-  input.min = String(min)
-  input.max = String(max)
-  input.step = String(step)
-  input.value = String(initial)
-  input.setAttribute('aria-label', label)
-  const update = () => {
-    value.textContent = input.value
-    input.style.setProperty('--progress', `${100 * (input.valueAsNumber - min) / (max - min)}%`)
-  }
-  input.oninput = update
-  update()
-  field.append(label, value, input)
+function slider(...args: Parameters<typeof rangeField>) {
+  const { field, input } = rangeField(...args)
   controls.append(field)
   return () => input.valueAsNumber
 }
@@ -54,7 +40,7 @@ function showStats(values: Record<string, string | number>) {
 }
 
 /** Each demo owns a fresh canvas, a clock and the resources registered during setup. */
-export function mount(entry: Entry) {
+export function mount(entry: Entry, setExample: DemoContext['setExample']) {
   const controller = new AbortController()
   const { signal } = controller
   const cleanup: (() => void)[] = []
@@ -104,7 +90,7 @@ export function mount(entry: Entry) {
   }
 
   const context: DemoContext = {
-    canvas, signal, slider, toggle, frame, stats: showStats,
+    canvas, controls, setExample, signal, slider, toggle, frame, stats: showStats,
     onDispose(release) {
       if (signal.aborted) release()
       else cleanup.push(release)

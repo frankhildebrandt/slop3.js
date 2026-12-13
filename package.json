@@ -17,6 +17,7 @@
     "./geometry/sweep": "./dist/geometry/sweep.js",
     "./materials": "./dist/materials.js",
     "./materials/patterns": "./dist/materials/patterns.js",
+    "./materials/modifiers": "./dist/materials/modifiers.js",
     "./materials/presets": "./dist/materials/presets.js",
     "./materials/cache": "./dist/materials/cache.js",
     "./lighting/slots": "./dist/lighting/slots.js",

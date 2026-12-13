@@ -55,6 +55,7 @@ byId('home').onclick = () => stage.querySelector('canvas')?.dispatchEvent(new Ev
 
 const initial = demos.find(demo => demo.id === 'voxel/surfaces')!
 let current = initial
+let exampleCode: string
 let dispose: (() => void) | undefined
 function render() {
   dispose?.()
@@ -69,14 +70,16 @@ function render() {
     else link.removeAttribute('aria-current')
   }
   stage.dataset.scene = id
-  dispose = mount(current)
+  byId('controls-label').textContent = current.controlsTitle ?? 'Controls'
+  exampleCode = examples['../' + recipe(current).example]
+  dispose = mount(current, code => { exampleCode = code })
 }
 
 byId('example').onclick = () => {
   const entry = recipe(current)
   byId('example-title').textContent = entry.import
   byId('copy').innerHTML = icon('copy') + 'Copy'
-  code.textContent = examples['../' + entry.example]
+  code.textContent = exampleCode
   byId('contract').textContent = entry.contract
   dialog.showModal()
   code.parentElement!.scrollTo(0, 0)
@@ -99,12 +102,13 @@ window.addEventListener('hashchange', () => {
   render()
 })
 window.addEventListener('keydown', event => {
-  if (dialog.open) return
+  if (document.querySelector('dialog[open]')) return
   if (event.key === 'Escape') {
     expand(false)
     menu(false)
   }
-  if (event.target instanceof HTMLInputElement || event.metaKey || event.ctrlKey || event.altKey) return
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement ||
+    event.metaKey || event.ctrlKey || event.altKey) return
   const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
   if (step) location.hash = demos[(demos.indexOf(current) + step + demos.length) % demos.length].id
 })

@@ -1,0 +1,51 @@
+.texture-toolbar {
+  position: absolute;
+  top: 14px;
+  right: 62px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #536680;
+  & > span:not([hidden]) { display: flex; align-items: center; gap: 5px }
+  & svg { width: 16px; height: 16px }
+  & select {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    font: inherit;
+    cursor: pointer;
+    color: #354762;
+  }
+  & a { display: inline; font-weight: 600; color: var(--blue) }
+  & a[hidden] { display: none }
+}
+.texture-progress:not(:empty) {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  background: #fffffff2;
+  color: #354762;
+  box-shadow: 0 2px 8px #1627451a;
+  pointer-events: none;
+}
+canvas[aria-busy="true"] ~ .texture-progress { animation: show-bake .12s .18s both }
+.texture-toolbar:has(+ .texture-progress:not(:empty)) a { visibility: hidden }
+@keyframes show-bake { from { opacity: 0 } }
+@container (max-width: 470px) {
+  .texture-toolbar { gap: 8px }
+  .texture-toolbar > span:not([hidden]) { display: none }
+}
+@container (max-width: 420px) {
+  [data-scene="materials/modifiers"] #stats span + span { display: none }
+}
+@container (max-width: 360px) {
+  .texture-toolbar a span { display: none }
+  .texture-toolbar select { padding-inline: 4px }
+}

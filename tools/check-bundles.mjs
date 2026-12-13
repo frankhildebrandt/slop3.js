@@ -71,6 +71,9 @@ assert.deepEqual((await measure('slop3.js/voxel/surfaces', ['SurfaceBuffer'])).s
 assert.deepEqual((await measure('slop3.js/materials', ['layer'])).sort(), ['materials/layers.js', 'materials/patterns.js'])
 assert.deepEqual((await measure('slop3.js/materials', ['bakeMaterial'])).sort(), ['materials/bake.js', 'materials/surface.js'])
 assert.deepEqual((await measure('slop3.js/materials/patterns', ['addGrain'])).sort(), ['materials/grain.js', 'materials/hash.js'])
+assert.deepEqual((await measure('slop3.js/materials/modifiers', ['materialChain'])).sort(),
+  ['detail-fields', 'hash', 'height-filters', 'layers', 'modifier-blend', 'modifier-colors', 'modifier-fields',
+    'modifier-grid', 'modifier-uv', 'modifiers', 'patterns'].map(file => 'materials/' + file + '.js'))
 assert.deepEqual((await measure('slop3.js/materials/presets', ['marble'])).sort(),
   ['materials/hash.js', 'materials/patterns.js', 'materials/presets/preset.js', 'materials/presets/stone.js'])
 assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureCache'])).sort(),

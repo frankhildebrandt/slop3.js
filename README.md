@@ -40,6 +40,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Bend a tube along a 3D path | `slop3.js/geometry/sweep` | [Bent tube](examples/geometry-sweep.ts) |
 | Layer materials, bake maps and pack atlas tiles | `slop3.js/materials` | [Worn metal and strips](examples/materials.ts) |
 | Make repeatable noise, veins and masks | `slop3.js/materials/patterns` | [Veined stone](examples/materials-patterns.ts) |
+| Chain procedural texture modifiers | `slop3.js/materials/modifiers` | [Blue agate](examples/materials-modifiers.ts) |
 | Select one of 20 tileable PBR samplers | `slop3.js/materials/presets` | [Green marble](examples/materials-presets.ts) |
 | Cache finished images in memory or IndexedDB | `slop3.js/materials/cache` | [Cached floor](examples/materials-cache.ts) |
 | Crossfade a limited set of lights | `slop3.js/lighting/slots` | [LightSlots](examples/lighting-slots.ts) |
@@ -120,6 +121,56 @@ Factories take an integer `seed`, a positive integer repeat count `scale` and op
 | `height`, `roughness`, `metalness`, `occlusion`, `alpha`, `emission` | 1 each | Linear scalar data |
 
 Use `materialStrips` to upload or encode one strip before requesting the next. Full images and strips use wrapped central differences with matching strength per repeat. The sampler must be deterministic because strips can resample neighboring rows. A single 4096² RGBA map takes 64 MiB. For editable tiles, `paintSurface` retains float heights and byte color, roughness and emission. `writeAtlasTile` packs these into three RGBA atlases with repeating padding, per-tile emission tint and an optional minimum relief byte.
+
+### Chain texture modifiers
+
+Run `npm run dev` and open **Materials → Texture Studio** (`#materials/modifiers`). Use the gallery button beside **Recipe** to browse 15 editable examples or choose **From scratch**. Try **Molten basalt** for emission, **Oxidized copper** for masked surfaces and **Weathered rock** for curvature. Move steps with the arrows. The eye bypasses a step without losing its values.
+
+Drag the sphere to rotate it or select **Tiled** to inspect seams. **All maps** exposes nine PNG outputs at 384 × 384 pixels. Copy **Example code** to reuse the current recipe or bake it at another size. Switching recipes discards unsaved edits.
+
+```ts
+import { bakeMaterial } from 'slop3.js/materials'
+import { materialChain } from 'slop3.js/materials/modifiers'
+
+const sample = materialChain({ type: 'cells', period: 7, seed: 12 }, [
+  { type: 'warp', period: 3, seed: 42, strength: .08 },
+  { type: 'levels', low: .05, high: .75 },
+  { type: 'ramp', stops: [
+    { at: 0, color: [234, 171, 68] },
+    { at: .12, color: [9, 58, 72] },
+    { at: 1, color: [97, 196, 168] },
+  ] },
+  { type: 'surface', roughness: .25, metalness: .1, relief: .5 },
+  { type: 'route', input: 'height', channel: 'metalness', low: 1, high: 0 },
+  { type: 'grain', period: 120, seed: 3, channel: 'roughness', blend: 'overlay',
+    opacity: .35, mask: { source: 'metalness', low: .7, high: .95 } },
+], { resolution: 512 })
+const maps = bakeMaterial(sample, { width: 1024, maps: ['color', 'height', 'normal', 'orm'] })
+```
+
+Start with `noise`, `cells`, `wave`, `gradient`, `constant`, `checker`, `bricks`, `cracks`, `scratches`, `scatter` or `grain`. Each field supplies matching grayscale and height. You can also pass a pure sampler such as `marble({ seed: 42 })`. The chain snapshots settings in array order. Rebuild it after edits. Set `enabled: false` to bypass a step.
+
+Scalar filters read `input` and write `channel`. Both default to `height`. Other choices are `roughness`, `metalness`, `occlusion`, `alpha`, `emission` and `color`. Scalar reads of color use luma, and scalar writes to color supply grayscale. Coordinate transforms affect the entire material unless you select a channel.
+
+Open **Blending & mask** to choose `normal`, `multiply`, `screen`, `overlay`, `add`, `subtract`, `min` or `max`. Each step blends against the incoming value, then interpolates by opacity times mask coverage. A mask reads an incoming channel or an independent texture source. Adjust `low` and `high` to set the transition. Reverse them to invert it, or set them equal for a hard threshold.
+
+| Modifier | Effect on the preceding steps |
+| --- | --- |
+| `mapping` | Resample at transformed UVs. Use integer scales and quarter turns in radians to keep tiles seamless. |
+| `warp` | Distort UVs with two periodic noise fields. Strength is in texture repeats. |
+| `mirror`, `polar` | Fold either axis or use radius and angle as coordinates. Polar mapping can introduce seams. |
+| `mix` | Blend an independent field into a channel. The unit amount multiplies opacity. |
+| `levels`, `route` | Levels stretches the chosen input interval to 0–1. Route maps 0–1 into a chosen output interval. |
+| `terrace`, `bevel` | Quantize into steps with adjustable softness, or round sharp transitions. |
+| `directionalBlur`, `slopeBlur` | Smooth along an angle or downhill along the local gradient. |
+| `curvature` | Detect raised edges, cavities or both. Route the result into a channel such as occlusion. |
+| `cracks`, `scratches`, `scatter`, `grain` | Cut fractures or scratches with subtract, raise scattered particles with add, or apply fine grain with overlay. |
+| `ramp`, `colorAdjust` | Use increasing unit stops with sRGB byte colors, or adjust HSV hue, saturation and brightness. |
+| `surface` | Set roughness and metalness, multiply height by relief and clamp it to 0–1. |
+
+Move **Levels** above **Color ramp** to change the palette distribution. Move it below to adjust relief while keeping the colors. The baker derives normals from the final height.
+
+Angles use radians and filter radii use UV repeats. Each active bevel, blur or curvature filter lazily caches a wrapped square input plane. Pass `{ resolution: 512 }` as the third argument to control detail independently of output size (default 256, range 1–4096). Each plane occupies `4 × resolution²` bytes. Custom index-dependent samplers receive the plane's row-major index during this pass. Partial UV transforms sample both the original and transformed coordinates, so long stacks of them can be expensive.
 
 ### Cache finished maps
 
