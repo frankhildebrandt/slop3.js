@@ -57,13 +57,16 @@ test('rejects a depth-writing variant on a color-only pass instead of silently d
   expect(descriptors).toHaveLength(0)
 })
 
-test('a color-only pass works without depth state or any WebGPU globals', () => {
+function quadCache() {
   const module = {} as GPUShaderModule
   const device = { createRenderPipeline: (state: GPURenderPipelineDescriptor) => state } as unknown as GPUDevice
-  const cache = new RenderPipelines(device, () => ({
+  return new RenderPipelines(device, () => ({
     layout: 'auto', vertex: { module }, fragment: { module },
   }))
-  expect(cache.get('quad', { colorFormat: 'bgra8unorm', sampleCount: 1 })).toMatchObject({
+}
+
+test('a color-only pass works without depth state or any WebGPU globals', () => {
+  expect(quadCache().get('quad', { colorFormat: 'bgra8unorm', sampleCount: 1 })).toMatchObject({
     fragment: { targets: [{ format: 'bgra8unorm' }] }, depthStencil: undefined,
   })
 })
@@ -74,4 +77,10 @@ test('rejects invalid sample counts before asking the device to create a pipelin
     expect(() => cache.get('lit', { ...target, sampleCount })).toThrow(/sampleCount/)
   }
   expect(descriptors).toHaveLength(0)
+})
+
+test('keeps a shared depth attachment untouched when a material does not request a depth test', () => {
+  expect(quadCache().get('overlay', target)).toMatchObject({
+    depthStencil: { format: 'depth24plus', depthWriteEnabled: false, depthCompare: 'always' },
+  })
 })

@@ -13,6 +13,7 @@ export interface PipelineVariant {
   readonly fragment: Omit<GPUFragmentState, 'targets'>
   readonly primitive?: GPUPrimitiveState
   readonly color?: Omit<GPUColorTargetState, 'format'>
+  /** Defaults to an unconditional pass without depth writes if a depth attachment is present. */
   readonly depthStencil?: Omit<GPUDepthStencilState, 'format'>
 }
 
@@ -37,7 +38,11 @@ export class RenderPipelines<Mode extends string> {
     const pipeline = this.device.createRenderPipeline({
       ...state,
       fragment: { ...fragment, targets: [{ ...color, format: colorFormat }] },
-      depthStencil: depthFormat ? { ...depthStencil, format: depthFormat } : undefined,
+      depthStencil: depthFormat ? {
+        ...depthStencil, format: depthFormat,
+        depthWriteEnabled: depthStencil?.depthWriteEnabled ?? false,
+        depthCompare: depthStencil?.depthCompare ?? 'always',
+      } : undefined,
       multisample: { count: sampleCount },
     })
     const entry = { colorFormat, depthFormat, sampleCount, pipeline }

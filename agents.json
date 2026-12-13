@@ -142,7 +142,7 @@
       "exports": ["RenderPipelines"],
       "task": "Reuse one WebGPU render pipeline per material variant, attachment format and sample count.",
       "requires": ["WebGPU device"],
-      "contract": "Create one cache per device. Supply a variant callback with a vertex and fragment stage, layout and optional fixed state. Call get(mode, target) with one colorFormat, positive integer sampleCount and optional depthFormat. Keep state stable for each mode. Call clear() after changing shaders or layouts and on teardown. No pass encoder is retained.",
+      "contract": "Create one cache per device. Supply a variant callback with a vertex and fragment stage, layout and optional fixed state. Call get(mode, target) with one colorFormat, positive integer sampleCount and optional depthFormat. With depthFormat, depth writes default to false and the comparison to always. Keep state stable for each mode. Call clear() after changing shaders or layouts and on teardown. No pass encoder is retained.",
       "example": "examples/webgpu-render-pipelines.ts"
     },
     {

@@ -230,7 +230,7 @@ scene.dispose()
 
 The vertex stride must match the storage layout of your WGSL `Vertex` including any padding. For voxels, supply `VoxelVertices.wgsl` before `MeshBatches.wgsl` and pass `VoxelVertices.byteStride` as `vertexStride`. Each page reuses its visibility table. Submit each camera's commands before drawing the next camera or freeing its meshes. Use opaque geometry because pages group draws by allocation.
 
-Use [RenderPipelines](examples/webgpu-render-pipelines.ts) for a pass with one color attachment and optional depth. Create a cache per device. Describe the shader stages, layout and fixed state for each material variant once in the callback. `get(variant, target)` also keys on the color format, depth format and sample count, so a resize alone reuses the pipeline. Call `clear()` when replacing shaders or layouts and on teardown. The application owns the render pass and textures.
+Use [RenderPipelines](examples/webgpu-render-pipelines.ts) for a pass with one color attachment and optional depth. Create a cache per device. Describe the shader stages, layout and fixed state for each material variant once in the callback. `get(variant, target)` also keys on the color format, depth format and sample count, so a resize alone reuses the pipeline. When a pass has a depth attachment, the default comparison is `always` and depth writes are off. Set `depthStencil` on the variant to override those defaults. Call `clear()` when replacing shaders or layouts and on teardown. The application owns the render pass and textures.
 
 ## Integrate with Three.js
 
