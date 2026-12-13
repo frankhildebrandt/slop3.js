@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "modules": [
     {
+      "import": "slop3.js/animation/spring",
+      "exports": ["Spring"],
+      "task": "Animate a scalar such as a camera angle or an exploded view with continuous velocity when the target changes.",
+      "requires": [],
+      "contract": "Keep one Spring(initial) per scalar. Call step(target, elapsedSeconds, frequencyHz, damping) with a nonnegative frame delta, positive frequency (default 2) and damping from 0 to 1 (default 0.8). Read value and velocity. At 1 the spring is critically damped. Use snap(value) to stop immediately. The caller owns the clock.",
+      "example": "examples/animation-spring.ts"
+    },
+    {
       "import": "slop3.js/frustum",
       "exports": ["Frustum"],
       "task": "Cull translated axis-aligned boxes against a WebGPU camera on the CPU.",
@@ -26,11 +34,19 @@
       "example": "examples/geometry-loft.ts"
     },
     {
+      "import": "slop3.js/geometry/rounded-box",
+      "exports": ["roundedBox"],
+      "task": "Create a centered box with rounded edges, smooth vertex normals and a UV square on each face.",
+      "requires": [],
+      "contract": "Pass full positive XYZ dimensions, a radius between zero and half the shortest side, and 1–64 segments per bevel (default 4). Radius zero makes a sharp box. The caller owns the Float32 positions, normals and uv arrays and the Uint32 triangle indices. Vertices are duplicated at UV seams.",
+      "example": "examples/geometry-rounded-box.ts"
+    },
+    {
       "import": "slop3.js/geometry/sweep",
       "exports": ["sweep"],
-      "task": "Sweep a varying elliptical cross-section along a 3D path to form tubes, cables or tapered strands.",
+      "task": "Sweep a varying elliptical cross-section along a 3D path to form tubes, cables, tapered strands or closed knots.",
       "requires": [],
-      "contract": "Supply at least two stations, at least three sides, nonnegative half sizes and a facing direction transverse to the local path tangent. The first and last stations color the caps. Output points are XYZ triples. Split each [a, b, c, swatch] record before using it as GPU indices.",
+      "contract": "Supply at least two stations, at least three sides, nonnegative half sizes and a facing direction transverse to the local path tangent. The first and last stations color the caps. For a loop, call sweep(stations, sides, true) with at least three stations and omit the repeated endpoint. The last station colors the closing band. Output points are XYZ triples. Split each [a, b, c, swatch] record before using it as GPU indices.",
       "example": "examples/geometry-sweep.ts"
     },
     {

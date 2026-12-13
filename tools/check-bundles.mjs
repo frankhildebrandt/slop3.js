@@ -54,6 +54,8 @@ async function measure(path, symbols) {
 const batches = ['ranges/range-pool.js', 'ranges/visible-ranges.js', 'webgpu/batches.js', 'webgpu/page.js', 'webgpu/pulling.js']
 for (const item of modules) {
   const files = await measure(item.import, item.exports)
+  if (item.import === 'slop3.js/animation/spring') assert.deepEqual(files, ['animation/spring.js'])
+  if (item.import === 'slop3.js/geometry/rounded-box') assert.deepEqual(files, ['geometry/rounded-box.js'])
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
   if (item.import === 'slop3.js/geometry/sweep') assert.deepEqual(files.sort(), ['geometry/sections.js', 'geometry/sweep.js'])
   if (item.import === 'slop3.js/lighting/slots') assert.deepEqual(files, ['lighting/slots.js'])

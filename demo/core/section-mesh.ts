@@ -4,9 +4,9 @@ import { path, type Point } from '../drawing.js'
 type Vertex = [x: number, y: number, depth: number]
 
 /** Orthographic view with the camera above the object and to its right. */
-function project(points: readonly number[]) {
+function project(points: readonly number[], yaw: number) {
   const vertices: Vertex[] = []
-  const c = Math.cos(.5), s = Math.sin(.5), up = Math.cos(.3), tilt = Math.sin(.3)
+  const c = Math.cos(yaw), s = Math.sin(yaw), up = Math.cos(.3), tilt = Math.sin(.3)
   for (let i = 0; i < points.length; i += 3) {
     const x = points[i], y = points[i + 1], z = points[i + 2]
     const depth = x * s + z * c
@@ -26,8 +26,8 @@ function shade(a: Vertex, b: Vertex, c: Vertex, hue: number) {
 }
 
 /** Paint the actual indexed faces from back to front, looking up one hue per swatch. */
-export function drawSections(ctx: CanvasRenderingContext2D, { points, triangles }: MeshTemplate, hues: number[], wire: boolean) {
-  const vertices = project(points)
+export function drawSections(ctx: CanvasRenderingContext2D, { points, triangles }: MeshTemplate, hues: number[], wire: boolean, yaw = .5) {
+  const vertices = project(points, yaw)
   const pixels: Point[] = vertices.map(([x, y]) => [x, -y])
   const faces = []
   for (let i = 0; i < triangles.length; i += 4) {

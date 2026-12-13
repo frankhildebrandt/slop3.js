@@ -22,6 +22,11 @@ export function runtime(entry: Entry) {
 
 export const demos: Entry[] = [
   {
+    id: 'animation/spring', group: 'Core', title: 'Spring', icon: 'spring',
+    description: 'Tune a spring as its target moves. Compare the measured position with the dashed target line.',
+    load: () => import('./core/spring.js'),
+  },
+  {
     id: 'frustum', group: 'Core', title: 'Frustum Culling', icon: 'frustum',
     description: 'See which boxes intersect the camera’s view as it sweeps across the scene.',
     load: () => import('./core/frustum.js'),
@@ -37,8 +42,13 @@ export const demos: Entry[] = [
     load: () => import('./core/loft.js'),
   },
   {
+    id: 'geometry/rounded-box', group: 'Core', title: 'Rounded Box', icon: 'rounded',
+    description: 'Adjust the bevel radius and inspect the triangles that round each edge of the box.',
+    load: () => import('./core/rounded-box.js'),
+  },
+  {
     id: 'geometry/sweep', group: 'Core', title: 'Sweep', icon: 'sweep',
-    description: 'Wind a tube into a helix and inspect the cross-sections along its path.',
+    description: 'Compare a capped helix with a continuous trefoil knot and inspect the cross-sections in wireframe.',
     load: () => import('./core/sweep.js'),
   },
   {

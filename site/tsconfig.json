@@ -2,6 +2,7 @@
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "types": ["node", "@webgpu/types", "astro/client"],
+    "paths": { "slop3.js/*": ["../src/*"] },
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },

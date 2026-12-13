@@ -1,6 +1,6 @@
 # slop3.js
 
-Small ES modules for building and rendering 3D geometry, baking procedural materials and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
+Small ES modules for building, animating and rendering 3D geometry, baking procedural materials and managing lights. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
 [Website](https://frankhildebrandt.github.io/slop3.js/) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
 
@@ -25,6 +25,8 @@ Open the local URL printed by Vite. Each module has an interactive demo with liv
 
 Demos marked CPU use Canvas 2D. Demos marked WebGPU require a WebGPU device and a secure context such as localhost or HTTPS.
 
+- In **Spring** (`#animation/spring`), change the damping while the target alternates. At critical damping the block settles without oscillating.
+- In **Rounded Box** (`#geometry/rounded-box`), drag the radius from zero to half the edge length to turn a cube into a sphere. Toggle the wireframe to inspect the bevel geometry.
 - In **Geometry** (`#geometry`), enable **Box UVs** to project a checkerboard onto the wave. In **Loft** (`#geometry/loft`), toggle **Contours** to compare open rings with a closed solid.
 - In **Uniform Block** (`#webgpu/uniform-block`), change the tint or translation to highlight the affected floats and read their byte offsets. This runs on the CPU.
 - In **Texture Bindings** (`#webgpu/texture-bindings`), change **Repeats** to upload pixels to the same texture. Switch **Warm tile** or **Linear filter** to create a new bind group.
@@ -52,6 +54,21 @@ Open the Astro URL with the `/slop3.js/` path. The site embeds a production buil
 
 Run `npm run check:site` to type-check the site, build it and verify every snippet, example and agent recipe. Use `npm run preview:site` to serve the generated `site/dist/` locally. The Pages workflow builds and deploys the same directory on pushes to `main`.
 
+### Animate and rebuild the illustrations
+
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The pause control also stops the five family illustrations. With reduced motion enabled, animation starts paused.
+
+The checked-in posters keep the views usable without JavaScript or WebGPU. To regenerate all eight WebP files and the social card, install the Playwright browser once and run the export on a machine with WebGPU. The normal website build uses the checked-in files.
+
+```sh
+npm --prefix site exec -- playwright install chromium
+npm run art:site
+npm run check:site
+npm run test:site
+```
+
+The last command exercises the built site in Chromium and reports the selected adapter. It checks keyboard, pointer and motion controls, device loss and the mobile fallback.
+
 ## Find a recipe
 
 ```sh
@@ -63,10 +80,12 @@ Both commands return JSON and work offline. The second includes a complete, type
 
 | Task | Import | Example |
 | --- | --- | --- |
+| Animate a value and keep its velocity across target changes | `slop3.js/animation/spring` | [Exploded view](examples/animation-spring.ts) |
 | Cull translated boxes with a WebGPU projection | `slop3.js/frustum` | [Frustum](examples/frustum.ts) |
 | Compute bounds, area-weighted normals and box UVs | `slop3.js/geometry` | [Indexed triangles](examples/geometry.ts) |
 | Connect elliptical rings or convex outlines | `slop3.js/geometry/loft` | [Vase and bevel](examples/geometry-loft.ts) |
-| Bend a tube along a 3D path | `slop3.js/geometry/sweep` | [Bent tube](examples/geometry-sweep.ts) |
+| Generate a box with smooth bevels, normals and UVs | `slop3.js/geometry/rounded-box` | [Unit block](examples/geometry-rounded-box.ts) |
+| Bend a tube or close a loop along a 3D path | `slop3.js/geometry/sweep` | [Bent tube and trefoil](examples/geometry-sweep.ts) |
 | Layer materials, bake maps and pack atlas tiles | `slop3.js/materials` | [Worn metal and strips](examples/materials.ts) |
 | Make repeatable noise, veins and masks | `slop3.js/materials/patterns` | [Veined stone](examples/materials-patterns.ts) |
 | Chain procedural texture modifiers | `slop3.js/materials/modifiers` | [Blue agate](examples/materials-modifiers.ts) |
@@ -111,9 +130,28 @@ if (span) {
 
 This works in Node and browsers. The package has no default aggregate import. A bundler can remove the other exports of the selected module.
 
+## Animate an assembly
+
+```ts
+import { Spring } from 'slop3.js/animation/spring'
+import { roundedBox } from 'slop3.js/geometry/rounded-box'
+
+const block = roundedBox([1, 1, 1], .065)
+const spacing = new Spring(1.1)
+
+export function update(exploded: boolean, seconds: number) {
+  const distance = spacing.step(exploded ? 2.2 : 1.1, seconds, 1.45, .82)
+  return { block, distance }
+}
+```
+
+Upload the box's `positions`, `normals`, `uv` and `indices` once. Multiply each grid coordinate by the returned distance. Pass the elapsed time in seconds on each frame. The spring solves the motion for a fixed target over that interval. Frequency is in Hz and damping ranges from 0 (undamped) to 1 (critical). Use `snap(value)` to skip the transition and reset velocity.
+
 ## Build a shape from cross-sections
 
 Use `loft` for horizontal elliptical rings, `loftContours` for matching convex outlines, and `sweep` for oriented ellipses along a path. All three run on the CPU without Three.js. Each returns a `MeshTemplate` with XYZ triples in `points` and four numbers per triangle in `triangles`. The first three numbers index points. The fourth selects a palette entry. The [tube example](examples/geometry-sweep.ts) separates the indices and palette IDs for rendering.
+
+By default, `sweep` caps the ends. For a ring or knot, pass at least three stations to `sweep(stations, sides, true)` and omit the repeated endpoint. The final band shares vertices with the first ring and takes its color from the last station.
 
 Keep adjacent sections in order. A ring or station with zero radii retains its vertices and forms a pointed end with some zero-area triangles. For texture coordinates, expand the triangles into XYZ corners and call `boxUvs` from `slop3.js/geometry`. Each face uses its dominant projection plane, so corners at a seam can have different UVs.
 

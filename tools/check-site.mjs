@@ -15,8 +15,14 @@ const sitemap = read('sitemap.xml')
 assert.deepEqual(JSON.parse(read('agents.json')), catalog)
 assert.ok(home.includes('v' + pkg.version))
 assert.ok(home.includes('All ' + catalog.modules.length + ' modules'))
+assert.ok(home.includes('data-model="cube"'), 'Missing interactive cube')
+for (const view of ['assembly', 'exploded', 'blueprint']) {
+  assert.ok(home.includes(base + 'art/' + view + '.webp'), 'Missing cube view: ' + view)
+}
 for (const [, group] of modules.matchAll(/<section data-group="([^"]+)"/g)) {
   assert.ok(home.includes('href="' + base + 'modules/#' + group + '"'), 'Missing family link: ' + group)
+  assert.ok(home.includes('data-model="' + group + '"'), 'Missing interactive model: ' + group)
+  assert.ok(home.includes(base + 'art/' + group + '.webp'), 'Missing family poster: ' + group)
 }
 for (const entry of catalog.modules) {
   const id = entry.import.slice(pkg.name.length + 1)
