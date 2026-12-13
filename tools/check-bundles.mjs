@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import { build } from 'vite'
+
+const { modules } = JSON.parse(readFileSync('agents.json', 'utf8'))
+const entry = 'virtual:slop3-consumer'
+
+/** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
+async function measure(path, symbols) {
+  const source = `import { ${symbols.join(', ')} } from '${path}'; globalThis.probe = [${symbols.join(', ')}];`
+  const result = await build({
+    configFile: false, publicDir: false, logLevel: 'error',
+    plugins: [{
+      name: 'consumer',
+      resolveId: id => id === entry ? '\0' + id : undefined,
+      load: id => id === '\0' + entry ? source : undefined,
+    }],
+    build: {
+      write: false, minify: true, target: 'es2022',
+      rolldownOptions: { input: entry, external: /^three(?:\/|$)/ },
+    },
+  })
+  const chunks = [result].flat().flatMap(r => r.output).filter(item => item.type === 'chunk')
+  assert.equal(chunks.length, 1, path)
+  const [chunk] = chunks
+  const included = Object.keys(chunk.modules).filter(id => chunk.modules[id].renderedLength > 0)
+  const files = included.filter(id => !id.startsWith('\0')).map(id => id.split('/dist/').at(-1))
+  assert.ok(files.length, 'Package must be bundled, not external')
+  assert.ok(files.every(file => !file.includes('node_modules') && !file.includes('/src/')), files.join(', '))
+  assert.equal(chunk.dynamicImports.length, 0)
+  if (!path.startsWith('slop3.js/three/')) {
+    assert.deepEqual(chunk.imports, [])
+    assert.ok(files.every(file => !file.startsWith('three/')))
+  }
+  const bytes = Buffer.byteLength(chunk.code)
+  const gzip = gzipSync(chunk.code).length
+  console.log(`${path} (${symbols.join(', ')})  ${bytes} B  ${gzip} B gzip`)
+  return files
+}
+
+for (const item of modules) {
+  const files = await measure(item.import, item.exports)
+  if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
+  if (item.import === 'slop3.js/voxel/vertices') assert.deepEqual(files, ['voxel/vertices.js'])
+  if (item.import === 'slop3.js/webgpu/batches') {
+    assert.ok(files.every(file => /^(webgpu\/|ranges\/(range-pool|visible-ranges)\.js$)/.test(file)), files.join(', '))
+  }
+}
+assert.deepEqual(await measure('slop3.js/ranges', ['RangePool']), ['ranges/range-pool.js'])

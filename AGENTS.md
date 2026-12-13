@@ -1,0 +1,12 @@
+# Using slop3.js
+
+1. Read `agents.json` or run `npx --no-install slop3 list` in the consuming project. In this checkout use `node bin/slop3.mjs list`.
+2. Pick the smallest entry matching the task. Run `npx --no-install slop3 show <module>` to retrieve just that entry and its example. The short name `webgpu/batches` and the full specifier `slop3.js/webgpu/batches` are equivalent.
+3. Copy the named import from the example. Use only public package subpaths. The CPU and raw WebGPU modules need no Three.js. Only select a Three.js adapter for an existing r183 renderer.
+4. Follow the ownership rules in the returned contract. Type-check the consumer and test a second draw after visibility changes. Check cleanup after removing a mesh and recreating the view.
+
+## Changing this package
+
+Keep the source independent of game data. Use TypeScript with relative .js specifiers and English API comments. Keep setup inside explicit functions or constructors. Importing a module must work without device globals.
+
+For a new public module, update package exports, the catalog and a working example together. Keep its runtime dependencies out of unrelated entry points. Run `npm run check` and inspect `npm pack --dry-run`. Report device tests separately from tests with a simulated GPU.

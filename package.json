@@ -1,0 +1,46 @@
+{
+  "name": "slop3.js",
+  "version": "0.1.0",
+  "description": "Composable 3D rendering modules for WebGPU, with optional Three.js adapters and offline agent recipes.",
+  "license": "MIT",
+  "repository": "github:frankhildebrandt/slop3.js",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "examples", "bin", "agents.json", "AGENTS.md"],
+  "bin": {
+    "slop3": "./bin/slop3.mjs"
+  },
+  "exports": {
+    "./frustum": "./dist/frustum.js",
+    "./ranges": "./dist/ranges.js",
+    "./voxel/vertices": "./dist/voxel/vertices.js",
+    "./webgpu/batches": "./dist/webgpu/batches.js",
+    "./three/batches": "./dist/three/batches.js",
+    "./three/native-pass": "./dist/three/native-pass.js",
+    "./three/uniform-uploads": "./dist/three/uniform-uploads.js",
+    "./agents.json": "./agents.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "npm run build && tsc --noEmit",
+    "test": "vitest run",
+    "size": "node tools/check-bundles.mjs",
+    "check": "npm run typecheck && npm test && npm run size"
+  },
+  "peerDependencies": {
+    "three": "~0.183.2"
+  },
+  "peerDependenciesMeta": {
+    "three": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/three": "0.183.1",
+    "@webgpu/types": "0.1.74",
+    "three": "0.183.2",
+    "typescript": "5.9.3",
+    "vite": "8.0.16",
+    "vitest": "4.1.4"
+  }
+}

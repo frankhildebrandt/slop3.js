@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "types": ["node", "@webgpu/types"],
+    "noEmit": true
+  },
+  "include": ["src", "tests", "examples"]
+}

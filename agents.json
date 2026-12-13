@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "import": "slop3.js/frustum",
+      "exports": ["Frustum"],
+      "task": "Cull translated axis-aligned boxes against a WebGPU camera on the CPU.",
+      "requires": [],
+      "contract": "Call update(projection, view) once per camera with column-major 4×4 matrices and depth in [0, 1]. Pass local [min, max] corners and a translation to intersects.",
+      "example": "examples/frustum.ts"
+    },
+    {
+      "import": "slop3.js/ranges",
+      "exports": ["RangePool", "VisibleRanges", "IndexLayout", "bucketSize"],
+      "task": "Allocate stable spans, cache index copies or map visible spans to static indices on the CPU.",
+      "requires": [],
+      "contract": "Units are elements. Keep original span objects for release and caching. Begin a new pass and check fits before writing each group of visible spans.",
+      "example": "examples/ranges.ts"
+    },
+    {
+      "import": "slop3.js/voxel/vertices",
+      "exports": ["VoxelVertices"],
+      "task": "Pack a voxel section into 32-byte vertices with a matching WGSL struct.",
+      "requires": [],
+      "contract": "Supply a positive integer section size. Origins are multiples of that size within -512 to 511 sections per axis. Use only the matching wgsl and byteStride.",
+      "example": "examples/voxel-vertices.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/batches",
+      "exports": ["MeshBatches"],
+      "task": "Draw static opaque triangle meshes directly through WebGPU using vertex pulling.",
+      "requires": ["WebGPU device"],
+      "contract": "Match vertexStride to array<Vertex> in storage. Supply struct Vertex, include batches.wgsl and bind batches.layout at the chosen group. Set the pipeline before draw. Submit before drawing a second view or freeing meshes. Call dispose on teardown.",
+      "example": "examples/webgpu-batches.ts"
+    },
+    {
+      "import": "slop3.js/three/batches",
+      "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
+      "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Use one immutable layout, translation-only transforms and a dedicated node material. Flush before an incompatible draw. Dispose the pass and source geometries.",
+      "example": "examples/three-batches.ts"
+    },
+    {
+      "import": "slop3.js/three/native-pass",
+      "exports": ["installNativePass"],
+      "task": "Insert raw WebGPU commands after Three.js clears its render pass and before opaque draws.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Use an initialized WebGPURenderer with one color target and depth. Match pass formats and sample count. Return draw statistics and call the returned detach function at teardown.",
+      "example": "examples/three-native-pass.ts"
+    },
+    {
+      "import": "slop3.js/three/uniform-uploads",
+      "exports": ["batchUniformUploads"],
+      "task": "Coalesce fragmented uniform uploads for small groups on a Three.js WebGPU backend.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Install once on an initialized backend. Measure whether it helps your workload. Call the returned function before renderer disposal.",
+      "example": "examples/three-uniform-uploads.ts"
+    }
+  ]
+}

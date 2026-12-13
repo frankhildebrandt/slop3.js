@@ -1,0 +1,72 @@
+# slop3.js
+
+Small ES modules for rendering static 3D geometry. Pick a task, import its subpath and keep your own camera, render loop and materials. Only the three adapters import Three.js.
+
+## Install
+
+```sh
+npm install git+https://github.com/frankhildebrandt/slop3.js.git
+```
+
+Use Node.js 22.12+ and npm with Git. The Git install builds ESM and TypeScript declarations. Keep the resolved commit in your lockfile. For a prebuilt package, run `npm ci && npm pack` in a checkout and install the resulting tarball. No npm registry publication is required.
+
+## Find a recipe
+
+```sh
+npx --no-install slop3 list
+npx --no-install slop3 show webgpu/batches
+```
+
+Both commands return JSON and work offline. The second includes a complete, type-checked example for that import, its dependencies, public runtime symbols and the contract for using them. Agents can read [agents.json](agents.json) directly. See [AGENTS.md](AGENTS.md) for a short integration workflow.
+
+| Task | Import | Example |
+| --- | --- | --- |
+| Cull translated boxes with a WebGPU projection | `slop3.js/frustum` | [Frustum](examples/frustum.ts) |
+| Reuse contiguous ranges and plan visibility | `slop3.js/ranges` | [RangePool](examples/ranges.ts) |
+| Pack voxel attributes and generate matching WGSL | `slop3.js/voxel/vertices` | [VoxelVertices](examples/voxel-vertices.ts) |
+| Draw immutable meshes with vertex pulling | `slop3.js/webgpu/batches` | [MeshBatches](examples/webgpu-batches.ts) |
+| Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
+| Insert native draws into an existing Three.js pass | `slop3.js/three/native-pass` | [installNativePass](examples/three-native-pass.ts) |
+| Coalesce small Three.js uniform uploads | `slop3.js/three/uniform-uploads` | [batchUniformUploads](examples/three-uniform-uploads.ts) |
+
+## Start on the CPU
+
+```ts
+import { RangePool } from 'slop3.js/ranges'
+
+const slots = new RangePool(1024)
+const span = slots.take(128)
+if (span) {
+  console.log(span.start, span.count)
+  slots.release(span)
+}
+```
+
+This works in Node and browsers. The package has no default aggregate import. A bundler can remove the other exports of the selected module.
+
+## Draw on WebGPU
+
+The [two-triangle example](examples/webgpu-batches.ts) includes the WGSL shader, pipeline and command submission. Copy the example into your project, then use it with a configured canvas.
+
+```ts
+const scene = triangles(device, format)
+const stats = scene.draw(context.getCurrentTexture().createView())
+// stats.calls === 1, stats.triangles === 2
+scene.dispose()
+```
+
+The vertex stride must match the storage layout of your WGSL `Vertex` including any padding. For voxels, supply `VoxelVertices.wgsl` before `MeshBatches.wgsl` and pass `VoxelVertices.byteStride` as `vertexStride`. Each page reuses its visibility table. Submit each camera's commands before drawing the next camera or freeing its meshes. Use opaque geometry because pages group draws by allocation.
+
+The Three.js modules require an initialized WebGPU renderer from `three@0.183.2`. They access backend internals specific to r183. Keep one owner for each hook and release it before disposing the renderer. TypeScript projects without WebGPU globals can install `@webgpu/types` and include it in their compiler types. Three.js users also need the matching `@types/three`.
+
+## Verify a change
+
+```sh
+npm ci
+npm run check
+npm pack --dry-run
+```
+
+The checks compile the recipes, test the catalog and renderer contracts, and build individual consumer bundles. The bundle check rejects unexpected imports in the standalone modules and verifies that selecting RangePool eliminates the other range utilities. Tests use GPU doubles and compare the frustum against Three.js. Run the triangle example on a WebGPU device when changing the storage layout.
+
+Extracted from [Browsercraft](https://github.com/frankhildebrandt/browsercraft). Distributed under the [MIT license](LICENSE).
