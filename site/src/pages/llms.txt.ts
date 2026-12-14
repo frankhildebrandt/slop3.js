@@ -7,7 +7,7 @@ export function GET({ site }: APIContext) {
   const lines = [
     `# slop3.js v${version}`,
     '',
-    '> Independent TypeScript modules for geometry, procedural materials, voxels and WebGPU rendering including skies, oceans, particles, surface effects, indirect light and camera passes. Only the Three.js adapters need three r183.',
+    '> Independent TypeScript modules for geometry, procedural materials, voxel lighting, terrain coverage, wind and buoyancy. WebGPU modules cover skies, coastal water, particles, surface effects, direct and indirect light and camera passes. Only the Three.js adapters need three r183.',
     '',
     `Install with \`${install}\`. Use \`npx --no-install slop3 list\` and \`npx --no-install slop3 show <module>\` offline.`,
     'Choose the smallest matching import. Read its requirements and contract before copying the example. Use public subpaths only.',

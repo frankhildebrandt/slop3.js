@@ -17,6 +17,8 @@ export class Stage {
   readonly uniform: GPUBuffer
   readonly linear: GPUSampler
   readonly format = navigator.gpu.getPreferredCanvasFormat()
+  prepare?: (values: Float32Array) => void
+  private readonly buffers: GPUBuffer[] = []
   private readonly inputs: GPUTexture[] = []
   private readonly targets: GPUTexture[] = []
 
@@ -25,9 +27,15 @@ export class Stage {
     this.linear = device.createSampler({ minFilter: 'linear', magFilter: 'linear' })
   }
 
-  input(texture: GPUTexture) {
+  buffer(size: number) {
+    const buffer = this.device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
+    this.buffers.push(buffer)
+    return buffer
+  }
+
+  input(texture: GPUTexture, options?: GPUTextureViewDescriptor) {
     this.inputs.push(texture)
-    return texture.createView()
+    return texture.createView(options)
   }
 
   target(width: number, height: number, format: GPUTextureFormat = 'rgba16float') {
@@ -74,6 +82,7 @@ export class Stage {
   dispose() {
     this.release()
     for (const texture of this.inputs) texture.destroy()
+    for (const buffer of this.buffers) buffer.destroy()
     this.uniform.destroy()
   }
 }

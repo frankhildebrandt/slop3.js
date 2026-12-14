@@ -58,10 +58,25 @@ for (const item of modules) {
   if (['caustics', 'flame-smoke', 'parallax', 'sky-optics', 'sun-shafts'].includes(effect)) {
     assert.deepEqual(files, ['webgpu/' + effect + '.js'])
   }
-  if (['aurora', 'moon', 'starfield'].includes(effect)) {
+  if (['starfield', 'sky-veils'].includes(effect)) {
+    assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/sky-cells.js', 'webgpu/sky-noise.js'].sort())
+  }
+  if (['solar-eclipse', 'sun-dogs', 'horizon-haze', 'light-volume', 'shadow-filter', 'tangent-normal',
+    'color-remap', 'face-markings', 'probe-gloss'].includes(effect)) {
+    assert.deepEqual(files, ['webgpu/' + effect + '.js'])
+  }
+  if (effect === 'point-lights') assert.deepEqual(files.sort(), ['webgpu/identifier.js', 'webgpu/point-lights.js'])
+  const path = item.import.slice('slop3.js/'.length)
+  if (['animation/wind-frame', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
+    assert.deepEqual(files, [path + '.js'])
+  }
+  if (path === 'materials/tile-noise') assert.deepEqual(files.sort(), ['materials/hash.js', 'materials/tile-noise.js'])
+  if (path === 'animation/buoyancy') assert.deepEqual(files.sort(), ['animation/buoyancy.js', 'webgpu/swell.js'])
+  if (['aurora', 'moon'].includes(effect)) {
     assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/sky-noise.js'].sort())
   }
-  if (['wind-grass', 'firefly-light', 'ground-mist', 'terrain-shadows', 'aerial-perspective'].includes(effect)) {
+  if (['wind-grass', 'firefly-light', 'ground-mist', 'terrain-shadows', 'aerial-perspective',
+    'coast-depth', 'ocean-grid', 'terrain-blend'].includes(effect)) {
     assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/field-layout.js'].sort())
   }
   if (effect === 'weather-particles') {
@@ -100,6 +115,8 @@ for (const item of modules) {
     assert.deepEqual(files.sort(), ['webgpu/identifier.js', item.import.slice('slop3.js/'.length) + '.js'])
   }
 }
+assert.deepEqual(await measure('slop3.js/webgpu/ocean-grid', ['swellVisibility']), ['webgpu/ocean-grid.js'])
+assert.deepEqual(await measure('slop3.js/webgpu/sky-veils', ['skyVeilsWgsl']), ['webgpu/sky-veils.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/weather-particles', ['weatherShapeWgsl']), ['webgpu/weather-shape.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/atlas-tiles', ['tileTintWgsl']), ['webgpu/atlas-tiles.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/volumetric-clouds', ['cloudNoise']), ['webgpu/cloud-noise.js'])

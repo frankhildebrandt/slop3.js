@@ -21,9 +21,11 @@ Build landing page illustrations from public slop3.js modules in `site/src/showc
 
 ## Compose WebGPU effects
 
-Use the WGSL fragments from the smallest matching `webgpu/` recipe. Include `skyNoiseWgsl` once when combining aurora, moon and starfield. Keep cloud fields, samplers, depth and color textures under the caller's ownership. The scene compositions in `demo/gpu/effects/` use the same checked examples as the inline previews. For CPU buoyancy only, import `swellSampler` from `slop3.js/webgpu/ocean-waves`.
+Use the WGSL fragments from the smallest matching `webgpu/` recipe. Include `skyNoiseWgsl` once when combining aurora, moon, starfield or veils. The starfield source contains `skyCellsWgsl`, so add the latter only for veils without starfield. Keep cloud fields, samplers, depth and color textures under the caller's ownership. The scene compositions in `demo/gpu/effects/` use the same checked examples as the inline previews. For a single field use `swellSampler` from `slop3.js/webgpu/ocean-waves`. Use `animation/wind-frame` and `animation/buoyancy` for turning wind and mirrored water. Share the direction, phase and offsets with `webgpu/ocean-grid`.
 
 For grass, fog and particles, match the grid dimensions and channel layout in the individual recipes. Share the same swarm cells between weather particles and firefly lighting. Include `tileTintWgsl` once when sampling atlas tiles. Pass tile geometry explicitly.
+
+Use `lighting/voxel-field` for the CPU flood and `webgpu/light-volume` to sample its RGBA texture. Reuse the same field and replace its aligned buffer after a worker transfer. Batch residency changes with `voxel/coverage` and use the filtered edge channel in `webgpu/terrain-blend`. Evaluate implicit samples and `webgpu/tangent-normal` before calling a function that can discard.
 
 For screen-space passes, keep color linear, use single-sample WebGPU depth and supply matching camera matrices. Read the previous color and exposure from separate textures, swap after submission and reset both histories on camera cuts and resize. See `demo/gpu/effects/velocity.ts`. Choose the default standalone lens functions unless you already provide the shared variables for the inline forms.
 

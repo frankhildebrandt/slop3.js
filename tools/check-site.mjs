@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import catalog from '../agents.json' with { type: 'json' }
+import { modulePath, scenes } from '../demo/gpu/effects/scenes.ts'
 import pkg from '../package.json' with { type: 'json' }
 
 const root = new URL('../site/dist/', import.meta.url)
@@ -24,22 +25,16 @@ for (const [, group] of modules.matchAll(/<section data-group="([^"]+)"/g)) {
   assert.ok(home.includes('data-model="' + group + '"'), 'Missing interactive model: ' + group)
   assert.ok(home.includes(base + 'art/' + group + '.webp'), 'Missing family poster: ' + group)
 }
-for (const id of ['meadow', 'polar', 'caldera', 'forge', 'district', 'ocean', 'ruins', 'atrium', 'velocity']) {
+for (const id of Object.keys(scenes)) {
   assert.ok(home.includes('href="#scene-' + id + '"') && home.includes('id="scene-' + id + '"'), 'Missing jump link: ' + id)
   assert.ok(home.includes(base + 'art/thumb-' + id + '.webp'), 'Missing thumbnail: ' + id)
   assert.ok(home.includes('data-landscape="' + id + '"'), 'Missing scene: ' + id)
   assert.ok(home.includes(base + 'art/' + id + '.webp'), 'Missing scene poster: ' + id)
 }
-const effects = [
-  'aurora', 'moon', 'starfield', 'caustics', 'parallax',
-  'flame-smoke', 'ocean-waves', 'sky-optics', 'volumetric-clouds', 'sun-shafts',
-  'wind-grass', 'firefly-light', 'weather-particles', 'ground-mist', 'terrain-shadows',
-  'aerial-perspective', 'emissive-tiles', 'fire-particles', 'surface-weather', 'screen-reflections',
-  'volumetric-light', 'depth-of-field', 'atlas-tiles', 'surface-detail', 'screen-light',
-  'bilateral-upsample', 'temporal-resolve', 'auto-exposure', 'heat-haze', 'motion-blur',
-]
-for (const slug of effects) {
-  assert.ok(home.includes('href="' + base + 'snippets/webgpu/' + slug + '/"'), 'Missing scene recipe: ' + slug)
+const effects = Object.values(scenes).flatMap(scene => scene.dials.flatMap(d => d.module ? [modulePath(d.module)] : []))
+assert.equal(new Set(effects).size, 50)
+for (const id of effects) {
+  assert.ok(home.includes('href="' + base + 'snippets/' + id + '/"'), 'Missing scene recipe: ' + id)
 }
 for (const entry of catalog.modules) {
   const id = entry.import.slice(pkg.name.length + 1)

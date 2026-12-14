@@ -59,6 +59,7 @@ export async function landscape(device: GPUDevice, context: GPUCanvasContext, sc
     values.set(frame.look, 4)
     values[6] = frame.focus ?? 0
     for (let i = 0; i < frame.values.length; i++) values[8 + i] = frame.values[i] * .01
+    stage.prepare?.(values)
     device.queue.writeBuffer(stage.uniform, 0, values)
     const encoder = device.createCommandEncoder()
     render!(encoder, context.getCurrentTexture().createView())

@@ -1,18 +1,23 @@
 ---
-import { scenes } from '../../../demo/gpu/effects/scenes.js'
+import { modulePath, scenes } from '../../../demo/gpu/effects/scenes.js'
 import { modules } from '../catalog.js'
 import { href, link } from '../links.js'
 import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'solstice', control: 0, color: '#ffd28d', alt: 'A dark sun and its brilliant corona hang over a copper desert of shifting dunes and stone needles.' },
   { id: 'meadow', control: 1, color: '#e4ff83', alt: 'Luminous swarms drift through a meadow of windblown grass and pink petals beneath a lavender sky.' },
+  { id: 'geode', control: 0, color: '#cdacff', alt: 'A cluster of luminous amethyst crystals lights a vaulted cavern above a polished floor.' },
   { id: 'polar', control: 0, color: '#63f4d0', alt: 'Turquoise and violet curtains of light reflected in a mountain lake beneath the moon.' },
+  { id: 'regatta', control: 2, color: '#86f5fc', alt: 'Bright racing sails rise and fall on the shallow turquoise water between rocky headlands.' },
   { id: 'caldera', control: 0, color: '#ffae75', alt: 'A volcanic summit rises above branching rivers of molten rock and sparks.' },
   { id: 'forge', control: 0, color: '#ff9558', alt: 'A brazier lights a stone hall with a brass ring behind the flame.' },
+  { id: 'terraces', control: 0, color: '#bafa85', alt: 'A floating square of terraced hills, trees and turquoise channels rises from a contour map.' },
   { id: 'district', control: 0, color: '#6ffaff', alt: 'Blue and vermilion signs cast long reflections onto a narrow street in the rain.' },
   { id: 'ocean', control: 2, color: '#ffbf78', alt: 'A sailboat crosses a copper sunset under a ring of light.' },
   { id: 'ruins', control: 0, color: '#7be5ff', alt: 'A shoal swims through columns of sunlight and the arches of a submerged city.' },
+  { id: 'porcelain', control: 0, color: '#ffcb80', alt: 'A sculpted porcelain cat mask with painted accents and gilded seams floats between silk cords.' },
   { id: 'atrium', control: 0, color: '#ffe5aa', alt: 'Sunlight cuts across a tiled gallery of sandstone arches and a hanging sculpture.' },
   { id: 'velocity', control: 3, color: '#ff9ed4', alt: 'Bands of white, pink and blue light streak down a luminous transit tunnel.' },
 ]
@@ -22,16 +27,16 @@ const number = (value: number) => String(value).padStart(2, '0')
   <div class="wrap heading">
     <div>
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGPU showcase</div>
-      <h2 id="scenes-title">Nine scenes. Thirty modules.</h2>
+      <h2 id="scenes-title">Fourteen scenes. Fifty modules.</h2>
     </div>
-    <p>Scroll to move the sun, dive below the waves and fly through a tunnel of light. Select an effect to try its code.</p>
+    <p>Scroll through an eclipse, dive below the waves or trace gold seams across porcelain. Select a module to try its code.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
-    const follow = id === 'ocean' || id === 'caldera' || id === 'velocity'
+    const follow = ['solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const scene = scenes[id]
     const dial = scene.dials[control]
-    const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === 'webgpu/' + d.module)!] : [])
+    const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === modulePath(d.module!))!] : [])
     return (
       <div class="track" data-track={id} id={'scene-' + id} data-pin={follow || id === 'ruins' ? '' : undefined}>
         <figure data-chapter={id} style={`--accent:${color}`} aria-labelledby={id + '-title'}>
@@ -89,7 +94,7 @@ const number = (value: number) => String(value).padStart(2, '0')
     overflow: hidden;
     background: #08122a;
   }
-  .track + .track { border-top: 1px solid #fff2 }
+  .track + .track figure::after { box-shadow: inset 0 1px #fff2 }
   figure { width: 100% }
   @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
     #scenes[data-journey] [data-pin] { height: 175svh }
@@ -172,7 +177,7 @@ const number = (value: number) => String(value).padStart(2, '0')
     img { position: relative }
     figure::after {
       height: clamp(308px, 99vw, 520px);
-      background: linear-gradient(0deg, #060d1a 0%, #060d1a00 29%);
+      background: linear-gradient(0deg, #060d1a 0%, #060d1a9e 11%, #060d1a00 34%);
     }
     @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
       #scenes[data-journey] [data-pin] {

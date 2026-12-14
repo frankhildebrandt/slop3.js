@@ -56,19 +56,24 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all nine scenes. Reduced motion starts paused. Each scene loads on approach, shares the landing page device and stops drawing outside the viewport. Scrolling farther away releases its render targets.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all fourteen scenes. Reduced motion starts paused. Each scene loads on approach, shares the landing page device and stops drawing outside the viewport. Scrolling farther away releases its render targets.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) links to nine compositions. The [scene shaders](demo/gpu/effects/) use the same TypeScript examples as the interactive snippets. Choose an effect below the view to put its control first and open its source alongside the running example.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects fifty modules in fourteen compositions. The [scene shaders](demo/gpu/effects/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. WebGPU examples put the selected control first. CPU previews isolate the inputs so you can inspect a mask, volume or boat motion without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Totality](https://frankhildebrandt.github.io/slop3.js/#scene-solstice) | Scroll from clear sunlight to totality above the sand dunes. |
 | [Glow meadow](https://frankhildebrandt.github.io/slop3.js/#scene-meadow) | Dim the fireflies to see their glow leave the grass. |
+| [Inside the geode](https://frankhildebrandt.github.io/slop3.js/#scene-geode) | Move the lantern boundary through the cavern and its reflected crystals. |
 | [Polar night](https://frankhildebrandt.github.io/slop3.js/#scene-polar) | Change the violet tint in the aurora and its reflection. |
+| [Trade winds](https://frankhildebrandt.github.io/slop3.js/#scene-regatta) | Change the swell and follow the roll of the boats above the reef. |
 | [Caldera](https://frankhildebrandt.github.io/slop3.js/#scene-caldera) | Scroll to move the sun across a height field lit by lava. |
 | [Heart of fire](https://frankhildebrandt.github.io/slop3.js/#scene-forge) | Lower the flame and inspect the stone relief in the brazier. |
+| [Living atlas](https://frankhildebrandt.github.io/slop3.js/#scene-terraces) | Expand the survey circle and watch the topographic map gain trees and relief. |
 | [After midnight](https://frankhildebrandt.github.io/slop3.js/#scene-district) | Let the pavement dry and watch the neon reflections recede. |
 | [After the storm](https://frankhildebrandt.github.io/slop3.js/#scene-ocean) | Scroll from a halo around the sun to the double rainbow opposite it. |
 | [Sunken city](https://frankhildebrandt.github.io/slop3.js/#scene-ruins) | Dive below a stone arch and change the underwater caustics. |
+| [Gilded porcelain](https://frankhildebrandt.github.io/slop3.js/#scene-porcelain) | Scroll to reveal the gold seams, then adjust the glaze in the color example. |
 | [The atrium](https://frankhildebrandt.github.io/slop3.js/#scene-atrium) | Replace the tiled mosaic with plain stone and compare the indirect light. |
 | [Light speed](https://frankhildebrandt.github.io/slop3.js/#scene-velocity) | Scroll to roll the camera and lengthen the light trails. |
 
@@ -83,7 +88,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles the twenty meadow, caldera, street, atrium and tunnel examples together and compares 1,024 GPU wave heights to the CPU sampler.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 34 shader examples together. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
 
 ## Find a recipe
 
@@ -146,6 +151,26 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Meter HDR luminance on the GPU and adapt exposure over time | `slop3.js/webgpu/auto-exposure` | [adaptWgsl](examples/webgpu-auto-exposure.ts) |
 | Refract the air above bright, hot surfaces in an HDR image | `slop3.js/webgpu/heat-haze` | [heatHazeWgsl](examples/webgpu-heat-haze.ts) |
 | Integrate camera motion from depth and the previous projection | `slop3.js/webgpu/motion-blur` | [motionBlurWgsl](examples/webgpu-motion-blur.ts) |
+| Draw a dark solar disc with a luminous corona in a linear sky | `slop3.js/webgpu/solar-eclipse` | [eclipseWgsl](examples/webgpu-solar-eclipse.ts) |
+| Place two parhelia and an ice halo around a low sun | `slop3.js/webgpu/sun-dogs` | [sunDogsWgsl](examples/webgpu-sun-dogs.ts) |
+| Layer iridescent, noctilucent and luminous cloud bands across a sky | `slop3.js/webgpu/sky-veils` | [skyVeilsWgsl](examples/webgpu-sky-veils.ts) |
+| Match distant geometry to an atmospheric sky and the apparent sea horizon | `slop3.js/webgpu/horizon-haze` | [horizonHazeWgsl](examples/webgpu-horizon-haze.ts) |
+| Turn a wave field without making its crests slide past a moving observer | `slop3.js/animation/wind-frame` | [WindFrame](examples/animation-wind-frame.ts) |
+| Sample height and signed slopes while crossing between two moving wave fields | `slop3.js/animation/buoyancy` | [buoyancy](examples/animation-buoyancy.ts) |
+| Read shoreline depth from a partial chart with a per-vertex fallback | `slop3.js/webgpu/coast-depth` | [coastDepthWgsl](examples/webgpu-coast-depth.ts) |
+| Displace an observer-centered water grid with a stretched outer ring and near and far fades | `slop3.js/webgpu/ocean-grid` | [oceanGridWgsl](examples/webgpu-ocean-grid.ts) |
+| Propagate colored light through open voxel cells with deterministic palette priority | `slop3.js/lighting/voxel-field` | [VoxelLightField](examples/lighting-voxel-field.ts) |
+| Shade a list of finite-radius lamps and nearby diffuse emitters from a packed GPU buffer | `slop3.js/webgpu/point-lights` | [pointLightsWgsl](examples/webgpu-point-lights.ts) |
+| Blend a filtered 3D light volume into direct illumination at open and sheltered surfaces | `slop3.js/webgpu/light-volume` | [lightVolumeWgsl](examples/webgpu-light-volume.ts) |
+| Soften projected shadows with four comparison taps and an explicit bias | `slop3.js/webgpu/shadow-filter` | [shadowFilterWgsl](examples/webgpu-shadow-filter.ts) |
+| Track resident grid cells and rebuild a narrow signed distance band around changed coverage | `slop3.js/voxel/coverage` | [coverageBand](examples/voxel-coverage.ts) |
+| Dither detailed terrain into a distant color survey at streaming boundaries | `slop3.js/webgpu/terrain-blend` | [terrainBlendWgsl](examples/webgpu-terrain-blend.ts) |
+| Bake seamless grayscale noise from seeded periodic grids | `slop3.js/materials/tile-noise` | [tileNoise](examples/materials-tile-noise.ts) |
+| Reconstruct world-space normals from a slope map without storing mesh tangents | `slop3.js/webgpu/tangent-normal` | [tangentNormalWgsl](examples/webgpu-tangent-normal.ts) |
+| Rasterize progressive polylines into a compact staged mask | `slop3.js/materials/stroke-mask` | [strokeMask](examples/materials-stroke-mask.ts) |
+| Recolor a shaded swatch while preserving its painted lightness | `slop3.js/webgpu/color-remap` | [recolorWgsl](examples/webgpu-color-remap.ts) |
+| Project seven procedural markings onto normalized face coordinates | `slop3.js/webgpu/face-markings` | [markingsWgsl](examples/webgpu-face-markings.ts) |
+| Sample a filtered environment cube with roughness and a grazing Fresnel highlight | `slop3.js/webgpu/probe-gloss` | [probeGlossWgsl](examples/webgpu-probe-gloss.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -338,6 +363,14 @@ const sky = [skyNoiseWgsl, auroraWgsl, moonWgsl, starfieldWgsl].join('\n')
 Append your entry points and pass the combined source to `device.createShaderModule`. The [polar scene](demo/gpu/effects/polar.ts) composes the three sky recipes. Evaluate derivative-based functions in uniform fragment flow. Supply unit viewing directions, time in seconds and world-space coordinates in consistent units.
 
 For boats or physics, `swellSampler(settings)` works on the CPU alone. Use the same settings, unit wind direction, offsets and two phases in `oceanWaves(settings)` to keep displacement in sync. For a shared CPU noise volume, import `cloudNoise` by itself. It fills a 64³ byte array and leaves the ray marcher in the WebGPU chunk. The [ocean scene](demo/gpu/effects/ocean.ts) combines these waves with a noise volume, angular sky effects and a second pass for solar scattering.
+
+### Pair CPU data with WebGPU shaders
+
+- **Sky.** The [eclipse scene](demo/gpu/effects/solstice.ts) combines a solar disc with ice halos, cloud veils and horizon fog. `starfieldWgsl` already includes `skyCellsWgsl`. When composing starfield and veils together, include only `skyNoiseWgsl`, `starfieldWgsl` and `skyVeilsWgsl`, in that order.
+- **Water.** Keep one [WindFrame](examples/animation-wind-frame.ts) per uninterrupted camera path. Share the direction, phase and wind offsets between [buoyancy](examples/animation-buoyancy.ts) and the [ocean grid](examples/webgpu-ocean-grid.ts). In shallow water, scale height by the chart weight and distance fade. Mirrored samples reverse both derivatives. See the [regatta](demo/gpu/effects/regatta/navigation.ts).
+- **Lighting.** Rebuild [VoxelLightField](examples/lighting-voxel-field.ts) only when the volume or emitters change. Upload the result to a linear RGBA8 3D texture. In [the geode](demo/gpu/effects/geode.ts), direct light, a four-tap depth comparison and the light volume share one set of bindings. Use the returned alpha to attenuate the direct term.
+- **Terrain.** [CoverageMask](examples/voxel-coverage.ts) separates exact occupancy from a filterable distance band. Batch changed cells before calling `update()`. The [atlas](demo/gpu/effects/terraces.ts) uses the band to vary vegetation and blends detailed surfaces into a height survey. Evaluate tangent-space derivatives before any conditional discard.
+- **Materials.** Bake [tileable noise](examples/materials-tile-noise.ts) as R8 or [staged paths](examples/materials-stroke-mask.ts) as RGBA8. Keep masks linear. [Gilded porcelain](demo/gpu/effects/porcelain.ts) changes the stage through a uniform and reuses one mask, plus a cubemap with prefiltered mip levels.
 
 ## Combine surface and camera passes
 

@@ -14,6 +14,7 @@ async function checkControl(page, id) {
   await page.keyboard.press('Escape')
   await page.waitForSelector('#stage.expanded', { state: 'detached' })
   await page.locator('#reset').click()
+  await page.locator('#viewport').scrollIntoViewIfNeeded()
   await page.waitForSelector('#viewport[data-ready]')
   assert.equal(await slider.inputValue(), value)
 }
@@ -28,7 +29,7 @@ export async function checkExamples(browser, url, observeDevice) {
   await page.goto(url)
   const effects = await page.locator('[data-chapter] .modules a').evaluateAll(links =>
     links.map(link => link.pathname.split('/snippets/')[1].slice(0, -1)))
-  assert.equal(new Set(effects).size, 30)
+  assert.equal(new Set(effects).size, 50)
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
     console.log('Testing', id)
@@ -56,6 +57,14 @@ export async function checkExamples(browser, url, observeDevice) {
   await page.waitForFunction(() => document.querySelector('.still').naturalWidth > 0)
   assert.ok(await page.locator('.still').isVisible())
   assert.equal(await page.locator('.settings').isVisible(), false)
+  for (const recipe of catalog.modules) {
+    const id = recipe.import.slice('slop3.js/'.length)
+    if (recipe.requires.length || !effects.includes(id)) continue
+    console.log('Testing without WebGPU', id)
+    await page.goto(url + 'snippets/' + id + '/')
+    await page.waitForSelector('#viewport[data-ready]')
+    await checkControl(page, id)
+  }
   assert.deepEqual(errors, [])
   await page.close()
   console.log('Verified ' + catalog.modules.length + ' embedded examples, their source, controls and GPU fallback.')

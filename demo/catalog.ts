@@ -272,6 +272,106 @@ export const demos: Entry[] = [
     load: () => import('./gpu/effects/demo.js').then(m => m.effect('velocity', 'motion-blur')),
   },
   {
+    id: 'webgpu/solar-eclipse', group: 'WebGPU', title: 'Solar Eclipse', icon: 'moon',
+    description: 'Draw a dark solar disc with a luminous corona in a linear sky.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('solstice', 'solar-eclipse')),
+  },
+  {
+    id: 'webgpu/sun-dogs', group: 'WebGPU', title: 'Sun Dogs', icon: 'sun',
+    description: 'Place two parhelia and an ice halo around a low sun.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('solstice', 'sun-dogs')),
+  },
+  {
+    id: 'webgpu/sky-veils', group: 'WebGPU', title: 'Sky Veils', icon: 'clouds',
+    description: 'Layer iridescent, noctilucent and luminous cloud bands across a sky.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('solstice', 'sky-veils')),
+  },
+  {
+    id: 'webgpu/horizon-haze', group: 'WebGPU', title: 'Horizon Haze', icon: 'sky',
+    description: 'Match distant geometry to an atmospheric sky and the apparent sea horizon.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('solstice', 'horizon-haze')),
+  },
+  {
+    id: 'animation/wind-frame', group: 'Core', title: 'Wind Frame', icon: 'wave',
+    description: 'Turn a wave field without making its crests slide past a moving observer.',
+    load: () => import('./core/wind-frame.js'),
+  },
+  {
+    id: 'animation/buoyancy', group: 'Core', title: 'Buoyancy', icon: 'waves',
+    description: 'Sample height and signed slopes while crossing between two moving wave fields.',
+    load: () => import('./core/buoyancy.js'),
+  },
+  {
+    id: 'webgpu/coast-depth', group: 'WebGPU', title: 'Coast Depth', icon: 'caustics',
+    description: 'Read shoreline depth from a partial chart with a per-vertex fallback.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('regatta', 'coast-depth')),
+  },
+  {
+    id: 'webgpu/ocean-grid', group: 'WebGPU', title: 'Ocean Grid', icon: 'warp',
+    description: 'Displace an observer-centered water grid with a stretched outer ring and near and far fades.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('regatta', 'ocean-grid')),
+  },
+  {
+    id: 'lighting/voxel-field', group: 'Core', title: 'Voxel Field', icon: 'cells',
+    description: 'Propagate colored light through open voxel cells with deterministic palette priority.',
+    load: () => import('./core/voxel-field.js'),
+  },
+  {
+    id: 'webgpu/point-lights', group: 'WebGPU', title: 'Point Lights', icon: 'slots',
+    description: 'Shade a list of finite-radius lamps and nearby diffuse emitters from a packed GPU buffer.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('geode', 'point-lights')),
+  },
+  {
+    id: 'webgpu/light-volume', group: 'WebGPU', title: 'Light Volume', icon: 'levels',
+    description: 'Blend a filtered 3D light volume into direct illumination at open and sheltered surfaces.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('geode', 'light-volume')),
+  },
+  {
+    id: 'webgpu/shadow-filter', group: 'WebGPU', title: 'Shadow Filter', icon: 'shadow',
+    description: 'Soften projected shadows with four comparison taps and an explicit bias.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('geode', 'shadow-filter')),
+  },
+  {
+    id: 'voxel/coverage', group: 'Voxel', title: 'Coverage', icon: 'sections',
+    description: 'Track resident grid cells and rebuild a narrow signed distance band around changed coverage.',
+    load: () => import('./voxel/coverage.js'),
+  },
+  {
+    id: 'webgpu/terrain-blend', group: 'WebGPU', title: 'Terrain Blend', icon: 'relief',
+    description: 'Dither detailed terrain into a distant color survey at streaming boundaries.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('terraces', 'terrain-blend')),
+  },
+  {
+    id: 'materials/tile-noise', group: 'Materials', title: 'Tile Noise', icon: 'texture',
+    description: 'Bake seamless grayscale noise from seeded periodic grids.',
+    load: () => import('./materials/tile-noise.js'),
+  },
+  {
+    id: 'webgpu/tangent-normal', group: 'WebGPU', title: 'Tangent Normal', icon: 'geometry',
+    description: 'Reconstruct world-space normals from a slope map without storing mesh tangents.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('terraces', 'tangent-normal')),
+  },
+  {
+    id: 'materials/stroke-mask', group: 'Materials', title: 'Stroke Mask', icon: 'steps',
+    description: 'Rasterize progressive polylines into a compact staged mask.',
+    load: () => import('./materials/stroke-mask.js'),
+  },
+  {
+    id: 'webgpu/color-remap', group: 'WebGPU', title: 'Color Remap', icon: 'swatches',
+    description: 'Recolor a shaded swatch while preserving its painted lightness.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('porcelain', 'color-remap')),
+  },
+  {
+    id: 'webgpu/face-markings', group: 'WebGPU', title: 'Face Markings', icon: 'eye',
+    description: 'Project seven procedural markings onto normalized face coordinates.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('porcelain', 'face-markings')),
+  },
+  {
+    id: 'webgpu/probe-gloss', group: 'WebGPU', title: 'Probe Gloss', icon: 'probe',
+    description: 'Sample a filtered environment cube with roughness and a grazing Fresnel highlight.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('porcelain', 'probe-gloss')),
+  },
+  {
     id: 'three/batches', group: 'Three.js', title: 'Indexed Batches', icon: 'batches',
     description: 'Combine translated meshes that share a Three.js material into batched draws.',
     load: () => import('./gpu/batches.js'),

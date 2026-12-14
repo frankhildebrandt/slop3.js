@@ -10,7 +10,7 @@ const families = [
 ]
 
 function moduleTitle(id: string) {
-  const name = id.startsWith('lighting/') ? id.replace('/', '-') : id.split('/').at(-1)!
+  const name = id === 'lighting/slots' ? id.replace('/', '-') : id.split('/').at(-1)!
   return name.split('-').map(word => word === 'of' ? word : word[0].toUpperCase() + word.slice(1)).join(' ')
 }
 

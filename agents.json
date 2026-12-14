@@ -512,6 +512,166 @@
       "requires": ["three r183", "WebGPU device"],
       "contract": "Install once with the initialized backend and its device queue. Keep the same holder and replace its value when swapping textures. Call the returned function before renderer disposal.",
       "example": "examples/three-volume-uploads.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/solar-eclipse",
+      "exports": ["eclipseWgsl"],
+      "task": "Draw a dark solar disc with a luminous corona in a linear sky.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass linear sky RGB, unit eye ray, unit sun direction and strength in [0,1] to eclipse. Set strength to zero for a clear sun. The disc radius is 0.026 in unit direction space. Apply after the solar disc and before clouds.",
+      "example": "examples/webgpu-solar-eclipse.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/sun-dogs",
+      "exports": ["sunDogsWgsl"],
+      "task": "Place two parhelia and an ice halo around a low sun.",
+      "requires": ["WebGPU device"],
+      "contract": "Use unit directions with Y up. Add the result of sunDogs to linear sky color, scaling it by ice density. Supply the halo angle in radians, usually 0.383 for a 22 degree ring. The effect fades as the sun sets.",
+      "example": "examples/webgpu-sun-dogs.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/sky-veils",
+      "exports": ["skyVeilsWgsl", "skyNoiseWgsl", "skyCellsWgsl"],
+      "task": "Layer iridescent, noctilucent and luminous cloud bands across a sky.",
+      "requires": ["WebGPU device"],
+      "contract": "Include skyNoiseWgsl, skyCellsWgsl and skyVeilsWgsl in that order. Omit skyCellsWgsl if starfieldWgsl is present. Call skyVeil with a unit ray, its projected XZ divided by (1 + abs(ray.y)), a unit XZ heading, band 0 to 5, seconds, seed and detail 0 to 2. Bands are braided, pearl, nebula, sulfur, ember and noctilucent. Add linear RGB above the horizon.",
+      "example": "examples/webgpu-sky-veils.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/horizon-haze",
+      "exports": ["horizonHazeWgsl"],
+      "task": "Match distant geometry to an atmospheric sky and the apparent sea horizon.",
+      "requires": ["WebGPU device"],
+      "contract": "Use the elevation of a unit view ray and linear horizon, zenith and mist RGB. Supply cloudiness, low fog and overcast in [0,1], then the sea horizon as a ray elevation. Mix the returned color into the distant surface using your distance fog.",
+      "example": "examples/webgpu-horizon-haze.ts"
+    },
+    {
+      "import": "slop3.js/animation/wind-frame",
+      "exports": ["WindFrame"],
+      "task": "Turn a wave field without making its crests slide past a moving observer.",
+      "requires": [],
+      "contract": "Keep one WindFrame per continuous trajectory. Pass a maximum turn speed in radians per second. Call sample with a unit XZ heading, seconds and an XZ anchor. Supply a second anchor while blending a mirrored field. Use the returned direction and offsets for both surface displacement and buoyancy. Reset after a cut.",
+      "example": "examples/animation-wind-frame.ts"
+    },
+    {
+      "import": "slop3.js/animation/buoyancy",
+      "exports": ["buoyancy"],
+      "task": "Sample height and signed slopes while crossing between two moving wave fields.",
+      "requires": [],
+      "contract": "Create the sampler once with ocean wave settings. Supply XZ, direction, two phases in radians, amplitude and a wind offset. An optional frame mirrors XZ around its offset and blends the two fields in [0,1]. The returned x and z are partial derivatives, so normalize [-x,1,-z] for a surface normal.",
+      "example": "examples/animation-buoyancy.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/coast-depth",
+      "exports": ["coastDepthWgsl"],
+      "task": "Read shoreline depth from a partial chart with a per-vertex fallback.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass a positive maximum depth in world units. Nonnegative depths bypass the chart. A negative depth requests a bilinear lookup in the red channel of the chart inside its bounds. Supply world XZ, chart corner, positive extent, coverage scale, enable flag, texture and clamp sampler. Outside, the magnitude of the vertex depth is capped at the maximum.",
+      "example": "examples/webgpu-coast-depth.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/ocean-grid",
+      "exports": ["oceanGridWgsl", "swellVisibility"],
+      "task": "Displace an observer-centered water grid with a stretched outer ring and near and far fades.",
+      "requires": ["WebGPU device"],
+      "contract": "Supply an integer radius, near and far fade intervals. Include oceanWaves(settings).phases and coastDepthWgsl(maxDepth) once. Use a unit XZ plane with 2 × (radius + 1) cells per side, positive axis-aligned XZ scale and negative depth for chart mode. Project the returned local position. The separate CPU function swellVisibility accepts the same distance intervals.",
+      "example": "examples/webgpu-ocean-grid.ts"
+    },
+    {
+      "import": "slop3.js/lighting/voxel-field",
+      "exports": ["VoxelLightField"],
+      "task": "Propagate colored light through open voxel cells with deterministic palette priority.",
+      "requires": [],
+      "contract": "Construct with width, height, depth and an ordered list of Uint32Array palettes. Each starts at zero and has one packed RGBA8 word per level, up to 255. Rebuild with a passability function, integer world origin and sources with cell and tone. Lower tone index wins ties. Pixels are X-fastest, then Y, then Z. A transferred or replaced RGBA buffer must be aligned and sized for the volume.",
+      "example": "examples/lighting-voxel-field.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/point-lights",
+      "exports": ["pointLightsWgsl"],
+      "task": "Shade a list of finite-radius lamps and nearby diffuse emitters from a packed GPU buffer.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass a WGSL variable name for a read-only array of vec4f. Pack two vectors per lamp as XYZ plus radius, then RGB plus coverage. Supply a unit normal and positive falloff exponent. Result RGB contains direct light and A the maximum coverage. Append compact XYZ plus power emitters for proximityGlow and pass their first vector index, count and squared reach. Keep counts within the buffer.",
+      "example": "examples/webgpu-point-lights.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/light-volume",
+      "exports": ["lightVolumeWgsl"],
+      "task": "Blend a filtered 3D light volume into direct illumination at open and sheltered surfaces.",
+      "requires": ["WebGPU device"],
+      "contract": "Bind a linear RGBA 3D texture and a clamp sampler. Supply local position in voxels, positive XYZ extent, sky exposure, direct coverage, outdoor gain, modulation of the alpha channel and radiance scale. RGB is indirect light and A multiplies the direct term. The outer five voxels fade to direct lighting.",
+      "example": "examples/webgpu-light-volume.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/shadow-filter",
+      "exports": ["shadowFilterWgsl"],
+      "task": "Soften projected shadows with four comparison taps and an explicit bias.",
+      "requires": ["WebGPU device"],
+      "contract": "Supply a projected XYZ in [0,1] with Y up, strength, signed depth bias and UV half-spacing, a regular depth map and a comparison sampler with less-equal. The scalar visibility returns one outside the map. Use a separate pass to produce the depth map.",
+      "example": "examples/webgpu-shadow-filter.ts"
+    },
+    {
+      "import": "slop3.js/voxel/coverage",
+      "exports": ["coverageBand", "CoverageMask"],
+      "task": "Track resident grid cells and rebuild a narrow signed distance band around changed coverage.",
+      "requires": [],
+      "contract": "Use CoverageMask(width, rows, band) with zero-based indices. Call set(x,z,covered) and update() after a batch. Upload the stable mask bytes with nearest filtering and the edge bytes with linear filtering. Only read the arrays. For one-off masks call coverageBand with separate input and output Uint8Arrays. Distances use four neighbors and saturate at the band width.",
+      "example": "examples/voxel-coverage.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/terrain-blend",
+      "exports": ["terrainBlendWgsl"],
+      "task": "Dither detailed terrain into a distant color survey at streaming boundaries.",
+      "requires": ["WebGPU device"],
+      "contract": "Include tileTintWgsl from atlas-tiles first. Supply columns, section width and height base. Call groundColor after implicit texture samples because it may discard. The fragment inputs include bottom-left UV, world position, sky exposure and pixel coordinates. A tile table selects terrain, solid tint or cutout through alpha. Bind packed little-endian RG8 heights, linear albedo and a filtered signed coverage mask.",
+      "example": "examples/webgpu-terrain-blend.ts"
+    },
+    {
+      "import": "slop3.js/materials/tile-noise",
+      "exports": ["tileNoise", "noiseTile"],
+      "task": "Bake seamless grayscale noise from seeded periodic grids.",
+      "requires": [],
+      "contract": "Supply tile coordinates and a positive integral cell count. An optional callback maps integer X, Z and seed to [0,1]. noiseTile samples square texel centers and combines layers in order into a repeatable R8 texture. Choose nonnegative layer weights and at least one positive weight.",
+      "example": "examples/materials-tile-noise.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/tangent-normal",
+      "exports": ["tangentNormalWgsl"],
+      "task": "Reconstruct world-space normals from a slope map without storing mesh tangents.",
+      "requires": ["WebGPU device"],
+      "contract": "Evaluate in uniform fragment flow with view-space position and unit view normal, bottom-left UV, XY slopes in [-1,1], a rigid world-to-view matrix, the geometric world normal and a flattening weight. When both tangents vanish their weights are zero. Supply slopes inside the unit disk.",
+      "example": "examples/webgpu-tangent-normal.ts"
+    },
+    {
+      "import": "slop3.js/materials/stroke-mask",
+      "exports": ["strokeMask", "strokeStage"],
+      "task": "Rasterize progressive polylines into a compact staged mask.",
+      "requires": [],
+      "contract": "Supply a side in pixels and up to 255 ordered strokes of integer XY points inside the square. R stores the one-based reveal stage, G marks the one-pixel right edge and A is coverage. Sample as nearest RGBA8. strokeStage converts progress to a visible stage count.",
+      "example": "examples/materials-stroke-mask.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/color-remap",
+      "exports": ["recolorWgsl"],
+      "task": "Recolor a shaded swatch while preserving its painted lightness.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass linear RGB shade in [0,1], a positive per-channel gain and a target pigment. White gain preserves the original. The output can exceed one on highlights. Apply before tone mapping.",
+      "example": "examples/webgpu-color-remap.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/face-markings",
+      "exports": ["markingsWgsl"],
+      "task": "Project seven procedural markings onto normalized face coordinates.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass signed face XY centered at eye height and scaled to half-width and half-height. The shader mirrors X where appropriate. Select 0 for none or 1 to 7 for dots, slash, stripes, diamond, cross, oval or eye band. Multiply the scalar mask by front-facing and material weights before mixing paint.",
+      "example": "examples/webgpu-face-markings.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/probe-gloss",
+      "exports": ["probeGlossWgsl"],
+      "task": "Sample a filtered environment cube with roughness and a grazing Fresnel highlight.",
+      "requires": ["WebGPU device"],
+      "contract": "Use a direction from surface to eye, a unit world normal, linear roughness and exposure, a cubemap and filtering sampler. Supply minimum mip, mip span and X sign for the probe convention. Add the returned linear highlight to the lit surface before tone mapping.",
+      "example": "examples/webgpu-probe-gloss.ts"
     }
   ]
 }

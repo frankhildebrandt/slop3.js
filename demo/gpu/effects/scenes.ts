@@ -110,26 +110,95 @@ export const scenes: Record<string, Scene> = {
     ],
     load: () => import('./velocity.js'),
   },
+  solstice: {
+    title: 'Totality', start: 3.6,
+    dials: [
+      { label: 'Totality', value: 94, module: 'solar-eclipse' },
+      { label: 'Ice halos', value: 76, module: 'sun-dogs' },
+      { label: 'Cloud ribbons', value: 62, module: 'sky-veils' },
+      { label: 'Sea haze', value: 36, module: 'horizon-haze' },
+    ],
+    load: () => import('./solstice.js'),
+  },
+  regatta: {
+    title: 'Trade winds', start: 5.5,
+    dials: [
+      { label: 'Wind turn', value: 49, module: 'animation/wind-frame' },
+      { label: 'Boat pitch', value: 82, module: 'animation/buoyancy' },
+      { label: 'Shallows', value: 73, module: 'coast-depth' },
+      { label: 'Swell', value: 78, module: 'ocean-grid' },
+    ],
+    load: () => import('./regatta.js'),
+  },
+  geode: {
+    title: 'Inside the geode', start: 3.4,
+    dials: [
+      { label: 'Lantern reach', value: 78, module: 'lighting/voxel-field' },
+      { label: 'Point lights', value: 86, module: 'point-lights' },
+      { label: 'Bounced light', value: 94, module: 'light-volume' },
+      { label: 'Occlusion', value: 81, module: 'shadow-filter' },
+    ],
+    load: () => import('./geode.js'),
+  },
+  terraces: {
+    title: 'Living atlas', start: 2.1,
+    dials: [
+      { label: 'Survey radius', value: 58, module: 'voxel/coverage' },
+      { label: 'Level of detail', value: 76, module: 'terrain-blend' },
+      { label: 'Strata', value: 85, module: 'materials/tile-noise' },
+      { label: 'Relief', value: 94, module: 'tangent-normal' },
+    ],
+    load: () => import('./terraces.js'),
+  },
+  porcelain: {
+    title: 'Gilded porcelain', start: 4.8,
+    dials: [
+      { label: 'Gold seams', value: 76, module: 'materials/stroke-mask' },
+      { label: 'Glaze', value: 92, module: 'color-remap' },
+      { label: 'Paint', value: 78, module: 'face-markings' },
+      { label: 'Reflections', value: 74, module: 'probe-gloss' },
+    ],
+    load: () => import('./porcelain.js'),
+  },
+}
+
+export function modulePath(name: string) {
+  return name.includes('/') ? name : 'webgpu/' + name
+}
+
+/** Override only the controls that help isolate an effect in its code preview. */
+export const previewValues: Record<string, Record<number, number>> = {
+  'ocean-waves': { 0: 82 },
+  'volumetric-clouds': { 1: 56 },
+  'sky-optics': { 2: 100 },
+  'sun-shafts': { 1: 34, 3: 92 },
+  'starfield': { 1: 100 },
+  'wind-grass': { 0: 94 },
+  'weather-particles': { 2: 100 },
+  'ground-mist': { 3: 87 },
+  'aerial-perspective': { 1: 65 },
+  'fire-particles': { 3: 100 },
+  'volumetric-light': { 2: 90 },
+  'depth-of-field': { 3: 85 },
+  'surface-detail': { 1: 100 },
+  'motion-blur': { 3: 94 },
+  'solar-eclipse': { 0: 86 },
+  'sun-dogs': { 0: 100, 1: 100, 2: 18 },
+  'sky-veils': { 2: 100 },
+  'horizon-haze': { 3: 86 },
+  'coast-depth': { 2: 100 },
+  'ocean-grid': { 3: 100 },
+  'point-lights': { 1: 100 },
+  'light-volume': { 1: 28 },
+  'shadow-filter': { 2: 22, 3: 100 },
+  'terrain-blend': { 1: 58 },
+  'tangent-normal': { 0: 80, 3: 100 },
+  'color-remap': { 1: 19 },
+  'face-markings': { 0: 15, 2: 100 },
+  'probe-gloss': { 3: 100 },
 }
 
 export function initial(scene: Scene, focus = '') {
-  const values = scene.dials.map(dial => dial.value)
-  if (focus === 'ocean-waves') values[0] = 82
-  if (focus === 'volumetric-clouds') values[1] = 56
-  if (focus === 'sky-optics') values[2] = 100
-  if (focus === 'sun-shafts') {
-    values[1] = 34
-    values[3] = 92
-  }
-  if (focus === 'starfield') values[1] = 100
-  if (focus === 'wind-grass') values[0] = 94
-  if (focus === 'weather-particles') values[2] = 100
-  if (focus === 'ground-mist') values[3] = 87
-  if (focus === 'aerial-perspective') values[1] = 65
-  if (focus === 'fire-particles') values[3] = 100
-  if (focus === 'volumetric-light') values[2] = 90
-  if (focus === 'depth-of-field') values[3] = 85
-  if (focus === 'surface-detail') values[1] = 100
-  if (focus === 'motion-blur') values[3] = 94
-  return values
+  const overrides = previewValues[focus]
+  return scene.dials.map((dial, i) => overrides?.[i] ?? dial.value)
 }

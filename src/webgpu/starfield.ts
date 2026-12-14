@@ -1,12 +1,8 @@
+import { skyCellsWgsl } from './sky-cells.js'
 export { skyNoiseWgsl } from './sky-noise.js'
 
 /** Layer antialiased star cells, shooting stars and a dusty galactic band. Include skyNoiseWgsl first. */
-export const starfieldWgsl = /* wgsl */ `
-  fn skyStars(p: vec2f, threshold: f32) -> f32 {
-    let cell = floor(p);
-    let offset = vec2f(skyHash(cell + vec2f(17.5)), skyHash(cell - vec2f(41.))) * .5 + vec2f(.25);
-    return smoothstep(threshold, 1., skyHash(cell)) * (1. - smoothstep(.012, .19, length(fract(p) - offset)));
-  }
+export const starfieldWgsl = skyCellsWgsl + /* wgsl */ `
   fn meteor(p: vec2f, lane: f32, heading: vec2f, time: f32, variant: f32) -> f32 {
     let tick = time * (.22 + lane * .027) + lane * .37 + variant;
     let age = fract(tick);

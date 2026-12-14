@@ -6,10 +6,14 @@ import { scenes } from '../demo/gpu/effects/scenes.ts'
 
 /** Verify that independently selected fragments share a namespace and both lens modes compile. */
 export async function checkEffects(page) {
-  const modules = ['meadow', 'caldera', 'district', 'atrium', 'velocity']
+  const modules = ['meadow', 'caldera', 'district', 'atrium', 'velocity',
+    'solstice', 'regatta', 'geode', 'terraces', 'porcelain']
     .flatMap(id => scenes[id].dials.map(dial => dial.module))
+    .filter(name => name && !name.includes('/'))
+  assert.equal(modules.length, 34)
   const examples = await Promise.all(modules.map(id => import('../examples/webgpu-' + id + '.ts')))
-  const shader = examples.flatMap(entry => Object.values(entry).flat()).join('\n') + `
+  const fragments = examples.flatMap(entry => Object.values(entry).flat()).filter(code => typeof code === 'string')
+  const shader = [...new Set(fragments)].join('\n') + `
     fn optics(scene: texture_2d<f32>, linearSampler: sampler, z: texture_depth_2d, at: vec2f,
         range: vec2f, reprojection: mat4x4f, shutter: f32, clock: f32) -> vec3f {
       let size = vec2f(textureDimensions(scene));

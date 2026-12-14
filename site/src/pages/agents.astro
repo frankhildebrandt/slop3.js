@@ -32,12 +32,12 @@ const commands = [install, 'npx --no-install slop3 list', 'npx --no-install slop
       <section>
         <span>01</span>
         <h2>Pick a runtime</h2>
-        <p>CPU and raw WebGPU modules work without Three.js. Choose a <code>three/</code> adapter for an existing r183 project. Check <code>requires</code> for device access. The <a href={link.recipe('webgpu/ocean-waves')}>ocean waves</a> recipe also has a CPU sampler for buoyancy.</p>
+        <p>CPU and raw WebGPU modules work without Three.js. Choose a <code>three/</code> adapter for an existing r183 project. Check <code>requires</code> for device access. Try <a href={link.recipe('animation/buoyancy')}>buoyancy</a> on the CPU. Share its wave settings with <a href={link.recipe('webgpu/ocean-grid')}>the WebGPU grid</a> when you need a visible surface.</p>
       </section>
       <section>
         <span>02</span>
         <h2>Read one recipe</h2>
-        <p>Try <a href={link.recipe('geometry/rounded-box')}>roundedBox</a> for the cube or <a href={link.recipe('webgpu/aurora')}>aurora</a> for the night sky. Include <code>skyNoiseWgsl</code> only once when combining sky effects. Use <code>code</code> for imports and <code>contract</code> for texture layouts and ownership. The copy icon in the index copies the CLI command.</p>
+        <p>Try <a href={link.recipe('geometry/rounded-box')}>roundedBox</a> for the cube or <a href={link.recipe('webgpu/aurora')}>aurora</a> for the night sky. Include <code>skyNoiseWgsl</code> once. The starfield already supplies the cell function needed by <a href={link.recipe('webgpu/sky-veils')}>sky veils</a>. Use <code>code</code> for imports and <code>contract</code> for texture layouts and ownership. The copy icon in the index copies the CLI command.</p>
       </section>
       <section>
         <span>03</span>
