@@ -402,6 +402,166 @@
       "example": "examples/webgpu-motion-blur.ts"
     },
     {
+      "import": "slop3.js/webgl/starfield",
+      "exports": ["skyNoiseGlsl", "starfieldGlsl"],
+      "task": "Scatter three scales of stars over a projected night sky.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include skyNoiseGlsl once before dependent functions. Pass projected sky XY, unit ray height and nonnegative brightness to s3Starfield. Detail 2 adds subpixel-filtered stars. Use continuous coordinates and add the returned RGB.",
+      "example": "examples/webgl-starfield.ts"
+    },
+    {
+      "import": "slop3.js/webgl/aurora",
+      "exports": ["skyNoiseGlsl", "auroraGlsl"],
+      "task": "Light the night sky with moving, pleated ribbons of polar light.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include skyNoiseGlsl once before dependent functions. Pass a unit Y-up ray, a unit XZ heading, violet mix, seconds, a stable variant in [0,1] and detail 0 to 2 to s3Aurora. Add its RGB to the sky.",
+      "example": "examples/webgl-aurora.ts"
+    },
+    {
+      "import": "slop3.js/webgl/meteors",
+      "exports": ["skyNoiseGlsl", "meteorsGlsl"],
+      "task": "Launch a seeded shower of shooting stars across the sky.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include skyNoiseGlsl once before dependent functions. Call s3Meteor per lane with projected XY near the origin, a nonnegative integer lane, unit heading, seconds and a stable variant. Tint the returned intensity.",
+      "example": "examples/webgl-meteors.ts"
+    },
+    {
+      "import": "slop3.js/webgl/moon",
+      "exports": ["skyNoiseGlsl", "moonGlsl"],
+      "task": "Draw a cratered moon with a changing phase, copper tint and halo.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include skyNoiseGlsl once before dependent functions. Use unit Y-up view and moon directions. Pass phase in turns (0 new, .5 full), halo, copper and visibility in [0,1], then detail 0 to 2 to s3Moon. Add its RGB to the sky.",
+      "example": "examples/webgl-moon.ts"
+    },
+    {
+      "import": "slop3.js/webgl/sky-noise",
+      "exports": ["skyNoiseGlsl"],
+      "task": "Shape layered clouds and turbulence with smooth value noise without a texture.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use s3Hash for cell values, s3Noise for continuous XY and s3CloudShape for a layered field with detail 0 to 2. Keep coordinates near the origin. The sine hash can vary between devices.",
+      "example": "examples/webgl-sky-noise.ts"
+    },
+    {
+      "import": "slop3.js/webgl/cloud-density",
+      "exports": ["cloudProfileGlsl", "cloudDensityGlsl"],
+      "task": "Shape a cloud bank with a vertical envelope and adjustable coverage.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass broad noise and a broad/fine mix as a vec2 to s3CloudDensity, with relative height and cover in [0,1]. For a volume, s3CloudProfile reads both from a repeating, linearly filtered highp sampler3D with noise in red. Omit cloudProfileGlsl for procedural inputs.",
+      "example": "examples/webgl-cloud-density.ts"
+    },
+    {
+      "import": "slop3.js/webgl/rainbow",
+      "exports": ["rainbowGlsl"],
+      "task": "Draw a pair of spectral bows opposite a low sun.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Supply normalized Y-up view and sun rays, a uniform strength in [0,1] and two increasing pairs of angular radii in degrees. s3Rainbow returns additive RGB. Evaluate before divergent branches.",
+      "example": "examples/webgl-rainbow.ts"
+    },
+    {
+      "import": "slop3.js/webgl/lightning",
+      "exports": ["skyNoiseGlsl", "lightningGlsl", "sheetGlowGlsl"],
+      "task": "Illuminate a storm with a forked bolt and a glow above the horizon.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include skyNoiseGlsl once before dependent functions. s3Bolt accepts a unit Y-up ray, unit XZ heading and detail 0 or 1. Tint its scalar intensity. s3SheetGlow returns RGB from ray, heading, sheet, flash and cloudiness in [0,1]. The sheet needs no noise.",
+      "example": "examples/webgl-lightning.ts"
+    },
+    {
+      "import": "slop3.js/webgl/water-waves",
+      "exports": ["waterWavesGlsl"],
+      "task": "Advect a water surface and compute its filtered wave slope.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use s3WavePoint with XZ position, flow and seconds. Project the warped point along and across a unit wind vector. Pass point, projection, direction, seconds, chop and ocean mix in [0,1] to s3WaveSlope. Rebuild the normal from the two slope components.",
+      "example": "examples/webgl-water-waves.ts"
+    },
+    {
+      "import": "slop3.js/webgl/rain-rings",
+      "exports": ["rainRingsGlsl"],
+      "task": "Layer expanding rain rings over a water surface.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Call s3RainSlope with the original slope, continuous XZ position, uniform rain in [0,1], seconds and uniform detail 0, 1 or 2. It returns the combined slope. Use s3RainRings for one custom grid.",
+      "example": "examples/webgl-rain-rings.ts"
+    },
+    {
+      "import": "slop3.js/webgl/wind-foam",
+      "exports": ["windFoamGlsl"],
+      "task": "Paint filtered whitecaps and shallow breakers on wind-driven waves.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass wind-aligned XY, a signed wave crest, positive water depth, ocean mix, foam amount, storm strength, seconds and detail 0 or 1 to s3WindFoam. Keep foam and detail uniform. Clamp the result before mixing colors.",
+      "example": "examples/webgl-wind-foam.ts"
+    },
+    {
+      "import": "slop3.js/webgl/caustics",
+      "exports": ["causticsGlsl"],
+      "task": "Project moving caustic light onto a submerged surface.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. s3CausticFade accepts tint weight, positive depth and the pixel footprint in projected units. Feed its result to s3CausticLight with the projected point, seconds, normal Y in [-1,1] and strength. Add the returned RGB before tone mapping.",
+      "example": "examples/webgl-caustics.ts"
+    },
+    {
+      "import": "slop3.js/webgl/film-stock",
+      "exports": ["analogFilmGlsl", "tealOrangeGlsl", "bleachBypassGlsl", "nordicFilmGlsl"],
+      "task": "Grade a display image with analog, teal and orange, bleach bypass or Nordic film.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use display RGB in [0,1]. Pick just the function needed for your look or blend the results in display space. Keep white balance and tone mapping in the preceding pass.",
+      "example": "examples/webgl-film-stock.ts"
+    },
+    {
+      "import": "slop3.js/webgl/color-balance",
+      "exports": ["whiteBalanceGlsl", "scotopicGlsl", "displayGradeGlsl"],
+      "task": "Balance white, simulate low light and tune display saturation and contrast.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass linear RGB and a temperature in [-1,1] to s3WhiteBalance. Call s3Scotopic with a low-light weight in [0,1] before tone mapping. Apply s3DisplayGrade to display RGB with 1 for neutral saturation and contrast.",
+      "example": "examples/webgl-color-balance.ts"
+    },
+    {
+      "import": "slop3.js/webgl/sharpen",
+      "exports": ["sharpenGlsl"],
+      "task": "Recover local contrast from five neighboring display pixels.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass center, north, south, east and west RGB in [0,1] and strength in [0,1] to s3Sharpen. Zero is the mildest kernel. Mix with the center to bypass. Clamp the source texture to the edge and write to a separate target.",
+      "example": "examples/webgl-sharpen.ts"
+    },
+    {
+      "import": "slop3.js/webgl/film-grain",
+      "exports": ["filmGrainGlsl"],
+      "task": "Add animated, luminance-sensitive grain to the finished image.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Call s3FilmGrain with display RGB, pixel coordinates, seconds and a nonnegative amplitude. Start around .04. Clamp the output for display after adding grain.",
+      "example": "examples/webgl-film-grain.ts"
+    },
+    {
+      "import": "slop3.js/webgl/lens-drops",
+      "exports": ["lensHashGlsl", "lensDropsGlsl"],
+      "task": "Slide refracting drops and trails down a lens.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include lensHashGlsl once before dependent functions. Call s3Drops with bottom-up UV, width divided by height, positive grid scale, seconds, speed and rain in [0,1]. Scale the XY offset before sampling the source and use Z for coverage. Bypass the layer altogether for dry glass.",
+      "example": "examples/webgl-lens-drops.ts"
+    },
+    {
+      "import": "slop3.js/webgl/lens-frost",
+      "exports": ["lensHashGlsl", "lensFrostGlsl"],
+      "task": "Grow irregular frost crystals along the edge of a lens.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include lensHashGlsl once before dependent functions. Call s3Frost with UV in [0,1], positive width-to-height ratio and frost in [0,1]. Use its coverage to mix in ice and s3LensNoise for refraction. Sample a separate clamped source texture.",
+      "example": "examples/webgl-lens-frost.ts"
+    },
+    {
+      "import": "slop3.js/webgl/radial-lens",
+      "exports": ["lensShiftGlsl", "vignetteGlsl", "lensRippleGlsl"],
+      "task": "Offset red and blue channels, darken the corners and refract the image.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use normalized UV. Add s3LensRipple(uv, seconds, amount) before sampling. Add s3LensShift to red UV and subtract it from blue. Multiply RGB by s3Vignette(uv, aspect, amount). Keep offsets small and use clamp-to-edge.",
+      "example": "examples/webgl-radial-lens.ts"
+    },
+    {
+      "import": "slop3.js/webgl/sun-halo",
+      "exports": ["haloDegrees", "sunHaloGlsl"],
+      "task": "Light a 22-degree ice halo and two sun dogs around a low sun.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Call s3SunHalo with unit Y-up view and sun rays and a halo strength in [0,1]. Add the result to linear sky RGB. Use haloDegrees to match other renderers or place an angular guide.",
+      "example": "examples/webgl-sun-halo.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",

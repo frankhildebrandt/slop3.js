@@ -35,7 +35,7 @@ export function motion<T>(canvas: HTMLCanvasElement, draw: (pose: T) => void, pl
   }
   function tick(now: number) {
     next = 0
-    if (!visible || document.hidden || signal.aborted) return
+    if (!visible || document.hidden || signal.aborted || canvas.hasAttribute('data-context-lost')) return
     const run = playing()
     if (!run && !dirty) {
       last = 0

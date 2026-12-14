@@ -1,12 +1,10 @@
+import { glView } from '../../../demo/gl/render.js'
 import { landscape, type Frame } from '../../../demo/gpu/effects/render.js'
 import { initial, scenes } from '../../../demo/gpu/effects/scenes.js'
 import { motion } from './motion.js'
 
 /** Start compilation just before a chapter enters the viewport. Frames are scheduled only while visible. */
-export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () => boolean) {
-  const gallery = document.getElementById('scenes')!
-  gallery.dataset.journey = ''
-  signal.addEventListener('abort', () => { delete gallery.dataset.journey })
+export function landscapes(device: GPUDevice | undefined, signal: AbortSignal, playing: () => boolean) {
   let revision = 0
   const invalidate = () => { revision++ }
   window.addEventListener('scroll', invalidate, { signal, passive: true })
@@ -21,18 +19,26 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
       if (!isIntersecting) releases.get(target)?.()
       else if (!mounted.has(target)) {
         mounted.add(target)
-        mount(target).catch(() => { delete target.dataset.ready })
+        mount(target).catch(() => {
+          delete target.dataset.ready
+          delete target.closest<HTMLElement>('[data-track]')!.dataset.journey
+        })
       }
     }
   }, { rootMargin: '256px 0px' })
-  for (const canvas of document.querySelectorAll('canvas[data-landscape]')) observer.observe(canvas)
+  const api = device ? 'webgpu' : 'webgl2'
+  for (const track of document.querySelectorAll<HTMLElement>(`[data-track][data-api="${api}"]`)) {
+    track.dataset.journey = ''
+    signal.addEventListener('abort', () => { delete track.dataset.journey })
+    observer.observe(track.querySelector('canvas')!)
+  }
   signal.addEventListener('abort', () => observer.disconnect())
 
   async function mount(canvas: HTMLCanvasElement) {
-    const context = canvas.getContext('webgpu')
-    if (!context) return
     const scene = scenes[canvas.dataset.landscape!]
-    const view = await landscape(device, context, scene, signal)
+    const view = scene.api === 'webgl2'
+      ? await glView(canvas, scene, () => request(), signal)
+      : await landscape(device!, gpuContext(canvas), scene, signal)
     if (signal.aborted) return view.dispose()
     signal.addEventListener('abort', view.dispose)
     releases.set(canvas, () => {
@@ -97,6 +103,12 @@ export function landscapes(device: GPUDevice, signal: AbortSignal, playing: () =
   }
 
   return () => requests.forEach(request => request())
+}
+
+function gpuContext(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext('webgpu')
+  if (!context) throw new Error('Missing WebGPU canvas context.')
+  return context
 }
 
 /** Pinned scenes follow the sticky span. Other views travel once across the viewport. */

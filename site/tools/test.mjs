@@ -1,17 +1,24 @@
 import assert from 'node:assert/strict'
 import { checkEffects } from '../../tools/check-effects.mjs'
+import { checkGlsl } from '../../tools/check-glsl.mjs'
 import { checkOptics } from '../../tools/check-optics.mjs'
 import { checkSwell } from '../../tools/check-swell.mjs'
 import { checkExamples } from './test-examples.mjs'
 import { checkLandscapes } from './test-landscapes.mjs'
 import { withBrowser } from './browser.mjs'
 
-/** Observe actual WebGPU submissions and simulate a lost device without replacing the renderer. */
+/** Count submissions from each backend and keep the real devices available for loss tests. */
 function observeDevice() {
   const device = GPUAdapter.prototype.requestDevice
   const texture = GPUCanvasContext.prototype.getCurrentTexture
   window.drawCounts = {}
   window.gpuErrors = []
+  const draw = WebGL2RenderingContext.prototype.drawArrays
+  WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+    const id = this.canvas.dataset.landscape
+    if (id) window.drawCounts[id] = (window.drawCounts[id] ?? 0) + 1
+    return draw.apply(this, args)
+  }
   GPUAdapter.prototype.requestDevice = async function (...args) {
     const gpu = await device.apply(this, args)
     window.activeDevice = gpu
@@ -36,6 +43,27 @@ async function checkPosters(page) {
       return image.naturalWidth === 1440 && style.opacity === '1' && style.visibility === 'visible'
     }, view)
   }
+}
+
+/** WebGL chapters stay interactive both after device loss and without navigator.gpu. */
+async function checkWebGL(page) {
+  const track = page.locator('[data-track="observatory"]')
+  await track.scrollIntoViewIfNeeded()
+  const canvas = track.locator('canvas')
+  await track.locator('canvas[data-ready]').waitFor()
+  const lost = await canvas.evaluate(element => {
+    const extension = element.getContext('webgl2').getExtension('WEBGL_lose_context')
+    if (!extension) return false
+    window.restoreGL = () => extension.restoreContext()
+    extension.loseContext()
+    return true
+  })
+  assert.ok(lost)
+  await track.locator('canvas[aria-busy="true"]').waitFor({ state: 'attached' })
+  await track.locator('canvas[data-ready]').waitFor({ state: 'detached' })
+  await page.evaluate(() => window.restoreGL())
+  await track.locator('canvas[data-ready]').waitFor()
+  assert.ok(await track.getByRole('slider').isVisible())
 }
 
 async function checkAnimation(page, url) {
@@ -80,9 +108,10 @@ async function checkAnimation(page, url) {
   assert.ok(paused.equals(await frame()))
   await checkLandscapes(page)
   await page.evaluate(() => window.activeDevice.destroy())
-  await page.waitForSelector('[data-ready]', { state: 'detached' })
+  await page.waitForSelector('[data-model][data-ready], [data-api="webgpu"] [data-ready]', { state: 'detached' })
   await checkPosters(page)
-  assert.equal(await page.locator('[data-chapter] .tune:visible').count(), 0)
+  assert.equal(await page.locator('[data-api="webgpu"] .tune:visible').count(), 0)
+  await checkWebGL(page)
   assert.deepEqual(await page.evaluate(() => window.gpuErrors), [])
 }
 
@@ -93,15 +122,23 @@ await withBrowser('preview', async (browser, url) => {
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', response => { if (!response.ok() && response.status() >= 400) errors.push(response.url()) })
   await checkAnimation(page, url)
+  for (const width of [320, 375, 768, 1184, 1260, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    assert.ok(await page.locator('.family').evaluateAll(items => items.length === 6 &&
+      items.every(item => item.scrollWidth <= item.clientWidth)), 'Family title overflow at ' + width)
+  }
   await checkSwell(page)
   await checkOptics(page)
+  await checkGlsl(page)
   await checkEffects(page)
   await page.setViewportSize({ width: 320, height: 760 })
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }))
   await page.reload()
   await checkPosters(page)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
-  assert.equal(await page.locator('[data-chapter] .tune:visible').count(), 0)
+  assert.equal(await page.locator('[data-api="webgpu"] .tune:visible').count(), 0)
+  await checkWebGL(page)
   await checkExamples(browser, url, observeDevice)
   assert.deepEqual(errors, [])
   console.log('Verified the animated views, keyboard, drag, pause, reduced motion, device loss and mobile posters.')

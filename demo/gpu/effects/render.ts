@@ -1,5 +1,5 @@
 import { paint, Stage, type Compose } from './stage.js'
-import type { Program, Scene } from './scenes.js'
+import type { Program, GpuScene } from './scenes.js'
 
 export interface Frame {
   time: number
@@ -33,7 +33,7 @@ function surface(program: Program): Compose {
 }
 
 /** Load only the selected composition and invalidate temporal data on resize, seek and cut. */
-export async function landscape(device: GPUDevice, context: GPUCanvasContext, scene: Scene, signal?: AbortSignal) {
+export async function landscape(device: GPUDevice, context: GPUCanvasContext, scene: GpuScene, signal?: AbortSignal) {
   const { default: program } = await scene.load()
   signal?.throwIfAborted()
   const stage = new Stage(device, scene.title)

@@ -1,16 +1,26 @@
 import type { DemoContext } from '../../context.js'
+import { glView } from '../../gl/render.js'
 import { gpu } from '../device.js'
 import { landscape, type Frame } from './render.js'
-import { initial, scenes } from './scenes.js'
+import { initial, scenes, type Scene } from './scenes.js'
+
+async function open(demo: DemoContext, scene: Scene) {
+  if (scene.api === 'webgl2') {
+    const view = await glView(demo.canvas, scene, demo.request, demo.signal)
+    return { draw: view.draw, dispose: view.destroy, animate: demo.frame }
+  }
+  const { context, device, animate } = await gpu(demo)
+  const view = await landscape(device, context, scene, demo.signal)
+  return { draw: view.draw, dispose: view.dispose, animate }
+}
 
 /** Put the selected module's control first, keeping the same shader and units as the landing page. */
 export function effect(name: string, module: string) {
   const scene = scenes[name]
   const index = scene.dials.findIndex(dial => dial.module === module)
   return { default: async (demo: DemoContext) => {
-    const { context, device, animate } = await gpu(demo)
-    const view = await landscape(device, context, scene, demo.signal)
-    demo.onDispose(view.dispose)
+    const { draw, dispose, animate } = await open(demo, scene)
+    demo.onDispose(dispose)
     const values = initial(scene, module)
     const frame: Frame = { time: scene.start, travel: .5, look: [0, 0], values, focus: index + 1 }
     const order = [index, ...Array.from(values.keys()).filter(i => i !== index)]
@@ -20,7 +30,7 @@ export function effect(name: string, module: string) {
       frame.time += dt
       frame.travel = travel() / 100
       order.forEach((i, pos) => { values[i] = sliders[pos]() })
-      view.draw(frame)
+      draw(frame)
     })
   } }
 }

@@ -45,7 +45,7 @@ async function measure(path, symbols, excludedFunctions = []) {
     assert.deepEqual(chunk.imports, [])
     assert.ok(files.every(file => !file.startsWith('three/')))
   }
-  for (const name of excludedFunctions) assert.ok(!chunk.code.includes('fn ' + name + '('), path + ' included ' + name)
+  for (const name of excludedFunctions) assert.ok(!chunk.code.includes(' ' + name + '('), path + ' included ' + name)
   const bytes = Buffer.byteLength(chunk.code)
   const gzip = gzipSync(chunk.code).length
   console.log(`${path} (${symbols.join(', ')})  ${bytes} B  ${gzip} B gzip`)
@@ -55,6 +55,13 @@ async function measure(path, symbols, excludedFunctions = []) {
 const batches = ['ranges/range-pool.js', 'ranges/visible-ranges.js', 'webgpu/batches.js', 'webgpu/page.js', 'webgpu/pulling.js']
 for (const item of modules) {
   const files = await measure(item.import, item.exports)
+  if (item.import.startsWith('slop3.js/webgl/')) {
+    const expected = [item.import.slice('slop3.js/'.length) + '.js']
+    if (item.exports.includes('skyNoiseGlsl')) expected.push('webgl/sky-noise.js')
+    if (item.exports.includes('lensHashGlsl')) expected.push('webgl/lens-drops.js')
+    assert.deepEqual(files.toSorted(), [...new Set(expected)].sort())
+    continue
+  }
   const effect = item.import.slice('slop3.js/webgpu/'.length)
   if (['caustics', 'flame-smoke', 'parallax', 'sky-optics', 'sun-shafts'].includes(effect)) {
     assert.deepEqual(files, ['webgpu/' + effect + '.js'])
@@ -151,3 +158,8 @@ assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureStore'])).s
 await measure('slop3.js/webgpu/film-stock', ['analogFilmWgsl'], ['tealOrange', 'bleachBypass', 'nordicFilm'])
 await measure('slop3.js/webgpu/refraction-window', ['lensRippleWgsl'], ['waterIndex', 'airWindow', 'waterTransmission'])
 await measure('slop3.js/webgpu/solar-disc', ['skyGradientWgsl'], ['solarDisc'])
+assert.deepEqual(await measure('slop3.js/webgl/film-stock', ['analogFilmGlsl'],
+  ['s3TealOrange', 's3BleachBypass', 's3NordicFilm']), ['webgl/film-stock.js'])
+assert.deepEqual(await measure('slop3.js/webgl/lightning', ['sheetGlowGlsl'],
+  ['s3Hash', 's3Bolt']), ['webgl/lightning.js'])
+assert.deepEqual(await measure('slop3.js/webgl/lens-drops', ['lensHashGlsl'], ['s3Drops']), ['webgl/lens-drops.js'])

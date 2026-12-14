@@ -2,7 +2,7 @@
 
 Small ES modules for building, animating and rendering 3D geometry, baking procedural materials and composing weather, lighting, water and camera effects. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
-[Website](https://frankhildebrandt.github.io/slop3.js/) · [WebGPU scenes](https://frankhildebrandt.github.io/slop3.js/#scenes) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
+[Website](https://frankhildebrandt.github.io/slop3.js/) · [WebGL 2 and WebGPU scenes](https://frankhildebrandt.github.io/slop3.js/#scenes) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
 
 ## Install
 
@@ -23,7 +23,7 @@ npm run dev
 
 Open the local URL printed by Vite. Each module has an interactive demo with live counts, controls and a copyable TypeScript example. Start with **Voxel Surfaces** and turn off **Cull hidden faces** to see how the triangle count changes. Use the sidebar or the left and right arrow keys to switch demos. Append a module path such as `#three/batches` to the URL to open it directly.
 
-Demos marked CPU use Canvas 2D. Demos marked WebGPU require a WebGPU device and a secure context such as localhost or HTTPS.
+Demos marked CPU use Canvas 2D. WebGL 2 examples use GLSL ES 3.00 and work without a WebGPU adapter. Demos marked WebGPU require a WebGPU device and a secure context such as localhost or HTTPS.
 
 - In **Boom** (`#camera/boom`), slide the wall toward the camera, then pull it away to see the arm recover.
 - In **Two Bone** (`#animation/two-bone`), shorten the links until the end can no longer reach the red target.
@@ -58,35 +58,40 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all nineteen scenes. Reduced motion starts paused. Each scene loads on approach, shares the landing page device and stops drawing outside the viewport. Scrolling farther away releases its render targets.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the six family illustrations and all 24 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the five WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects seventy modules in nineteen compositions. The [scene shaders](demo/gpu/effects/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. WebGPU examples put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 90 modules in 24 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Deep sky](https://frankhildebrandt.github.io/slop3.js/#scene-observatory) | Watch the aurora unfold and change the phase of the moon above the observatory. |
 | [First ascent](https://frankhildebrandt.github.io/slop3.js/#scene-highpass) | Bring the cable car into focus as the viewpoint moves past the ridge. |
 | [Totality](https://frankhildebrandt.github.io/slop3.js/#scene-solstice) | Scroll from clear sunlight to totality above the sand dunes. |
 | [Glow meadow](https://frankhildebrandt.github.io/slop3.js/#scene-meadow) | Dim the fireflies to see their glow leave the grass. |
 | [Brass & cobalt](https://frankhildebrandt.github.io/slop3.js/#scene-clockwork) | Change the knee lift and watch the connecting rods turn with each step. |
+| [Storm signal](https://frankhildebrandt.github.io/slop3.js/#scene-breakwater) | Bring out two rainbows over a stormy sea while the lighthouse sweeps the coast. |
 | [Inside the geode](https://frankhildebrandt.github.io/slop3.js/#scene-geode) | Move the lantern boundary through the cavern and its reflected crystals. |
 | [Polar night](https://frankhildebrandt.github.io/slop3.js/#scene-polar) | Change the violet tint in the aurora and its reflection. |
+| [Paper voyage](https://frankhildebrandt.github.io/slop3.js/#scene-paperboat) | Add rain to the pond and watch sunlight refract below a folded paper boat. |
 | [Side B](https://frankhildebrandt.github.io/slop3.js/#scene-vinyl) | Scroll between four film stocks and compare the grooves on the record. |
 | [Trade winds](https://frankhildebrandt.github.io/slop3.js/#scene-regatta) | Change the swell and follow the roll of the boats above the reef. |
 | [Caldera](https://frankhildebrandt.github.io/slop3.js/#scene-caldera) | Scroll to move the sun across a height field lit by lava. |
 | [Heart of fire](https://frankhildebrandt.github.io/slop3.js/#scene-forge) | Lower the flame and inspect the stone relief in the brazier. |
+| [Candy chrome](https://frankhildebrandt.github.io/slop3.js/#scene-sugar) | Scroll through four film stocks on a red enamel gumball machine. |
 | [Above the storm](https://frankhildebrandt.github.io/slop3.js/#scene-jetstream) | Raise the sun over the cloud layer and change the ice on the window. |
 | [Living atlas](https://frankhildebrandt.github.io/slop3.js/#scene-terraces) | Expand the survey circle and watch the topographic map gain trees and relief. |
 | [Beneath the lilies](https://frankhildebrandt.github.io/slop3.js/#scene-tidepool) | Follow the koi as refraction shifts their apparent position. |
 | [After midnight](https://frankhildebrandt.github.io/slop3.js/#scene-district) | Let the pavement dry and watch the neon reflections recede. |
 | [After the storm](https://frankhildebrandt.github.io/slop3.js/#scene-ocean) | Scroll from a halo around the sun to the double rainbow opposite it. |
 | [Sunken city](https://frankhildebrandt.github.io/slop3.js/#scene-ruins) | Dive below a stone arch and change the underwater caustics. |
+| [Balloon valley](https://frankhildebrandt.github.io/slop3.js/#scene-aerostat) | Frost the window while the balloons rise into a 22-degree solar halo. |
 | [Gilded porcelain](https://frankhildebrandt.github.io/slop3.js/#scene-porcelain) | Scroll to reveal the gold seams, then adjust the glaze in the color example. |
 | [The atrium](https://frankhildebrandt.github.io/slop3.js/#scene-atrium) | Replace the tiled mosaic with plain stone and compare the indirect light. |
 | [Light speed](https://frankhildebrandt.github.io/slop3.js/#scene-velocity) | Scroll to roll the camera and lengthen the light trails. |
 
 On scroll-controlled sliders, manual input takes priority. Use the reset arrow to follow the page again. The scene number returns to the index.
 
-The checked-in thumbnails and posters keep the views usable without JavaScript or WebGPU. To regenerate the model, landscape and GPU preview posters and the social card, install the Playwright browser once and run the export on a machine with WebGPU. The normal website build uses the checked-in files.
+The checked-in thumbnails and posters keep the views usable when JavaScript or a graphics backend is unavailable. To regenerate the model, landscape and GPU preview posters and the social card, install the Playwright browser once and run the export on a machine with WebGPU and WebGL 2. The normal website build uses the checked-in files.
 
 ```sh
 npm --prefix site exec -- playwright install chromium
@@ -95,7 +100,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 shader examples together and checks 38 numeric probes for film, lens, sky and water effects. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 WGSL examples together and all 20 GLSL examples independently. It checks 38 WebGPU and 52 WebGL 2 numeric probes, including a 3D noise texture and unquantized floating-point colors. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
 
 ## Find a recipe
 
@@ -198,6 +203,26 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Blend reflection and sunlight across a moving water surface | `slop3.js/webgpu/water-glint` | [waterFresnelWgsl](examples/webgpu-water-glint.ts) |
 | Trace foam along a shore and vertical streaks down falling water | `slop3.js/webgpu/shore-foam` | [shoreFoamWgsl](examples/webgpu-shore-foam.ts) |
 | Reveal the sky through a refracted underwater window and distort submerged views | `slop3.js/webgpu/refraction-window` | [waterIndexWgsl](examples/webgpu-refraction-window.ts) |
+| Scatter three scales of stars over a projected night sky | `slop3.js/webgl/starfield` | [starfieldGlsl](examples/webgl-starfield.ts) |
+| Light the night sky with moving, pleated ribbons of polar light | `slop3.js/webgl/aurora` | [auroraGlsl](examples/webgl-aurora.ts) |
+| Launch a seeded shower of shooting stars across the sky | `slop3.js/webgl/meteors` | [meteorsGlsl](examples/webgl-meteors.ts) |
+| Draw a cratered moon with a changing phase, copper tint and halo | `slop3.js/webgl/moon` | [moonGlsl](examples/webgl-moon.ts) |
+| Shape layered clouds and turbulence with smooth value noise without a texture | `slop3.js/webgl/sky-noise` | [skyNoiseGlsl](examples/webgl-sky-noise.ts) |
+| Shape a cloud bank with a vertical envelope and adjustable coverage | `slop3.js/webgl/cloud-density` | [cloudDensityGlsl](examples/webgl-cloud-density.ts) |
+| Draw a pair of spectral bows opposite a low sun | `slop3.js/webgl/rainbow` | [rainbowGlsl](examples/webgl-rainbow.ts) |
+| Illuminate a storm with a forked bolt and a glow above the horizon | `slop3.js/webgl/lightning` | [lightningGlsl](examples/webgl-lightning.ts) |
+| Advect a water surface and compute its filtered wave slope | `slop3.js/webgl/water-waves` | [waterWavesGlsl](examples/webgl-water-waves.ts) |
+| Layer expanding rain rings over a water surface | `slop3.js/webgl/rain-rings` | [rainRingsGlsl](examples/webgl-rain-rings.ts) |
+| Paint filtered whitecaps and shallow breakers on wind-driven waves | `slop3.js/webgl/wind-foam` | [windFoamGlsl](examples/webgl-wind-foam.ts) |
+| Project moving caustic light onto a submerged surface | `slop3.js/webgl/caustics` | [causticsGlsl](examples/webgl-caustics.ts) |
+| Grade a display image with analog, teal and orange, bleach bypass or Nordic film | `slop3.js/webgl/film-stock` | [analogFilmGlsl](examples/webgl-film-stock.ts) |
+| Balance white, simulate low light and tune display saturation and contrast | `slop3.js/webgl/color-balance` | [whiteBalanceGlsl](examples/webgl-color-balance.ts) |
+| Recover local contrast from five neighboring display pixels | `slop3.js/webgl/sharpen` | [sharpenGlsl](examples/webgl-sharpen.ts) |
+| Add animated, luminance-sensitive grain to the finished image | `slop3.js/webgl/film-grain` | [filmGrainGlsl](examples/webgl-film-grain.ts) |
+| Slide refracting drops and trails down a lens | `slop3.js/webgl/lens-drops` | [lensDropsGlsl](examples/webgl-lens-drops.ts) |
+| Grow irregular frost crystals along the edge of a lens | `slop3.js/webgl/lens-frost` | [lensFrostGlsl](examples/webgl-lens-frost.ts) |
+| Offset red and blue channels, darken the corners and refract the image | `slop3.js/webgl/radial-lens` | [lensShiftGlsl](examples/webgl-radial-lens.ts) |
+| Light a 22-degree ice halo and two sun dogs around a low sun | `slop3.js/webgl/sun-halo` | [sunHaloGlsl](examples/webgl-sun-halo.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -393,6 +418,35 @@ focus.step(dt, aim, camera, [1, 1.9, -3])
 ```
 
 Replace the clearance callback with your world query. The [cable car](demo/gpu/effects/highpass/ride.ts) combines a surveyed target with an offset camera. For a walking rig, sample `strideAt` half a turn apart, scale the foot targets, then solve each knee with `twoBone`. The [clockwork rig](demo/gpu/effects/clockwork/rig.ts) also drives a slider and a blink track on the CPU.
+
+## Use WebGL 2 fragment shaders
+
+The 20 `webgl/` modules export GLSL ES 3.00 source strings. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
+
+```ts
+import { skyNoiseGlsl, auroraGlsl } from 'slop3.js/webgl/aurora'
+import { starfieldGlsl } from 'slop3.js/webgl/starfield'
+
+const fragment = `#version 300 es
+precision highp float;
+uniform vec2 size;
+uniform float seconds;
+out vec4 pixel;
+${skyNoiseGlsl}
+${starfieldGlsl}
+${auroraGlsl}
+void main() {
+  vec2 p = (gl_FragCoord.xy - size * .5) / size.y;
+  vec3 ray = normalize(vec3(p.x, p.y + .26, 1.));
+  vec3 stars = s3Starfield(p, ray.y, 1., 2.);
+  vec3 glow = s3Aurora(ray, vec2(0., 1.), .24, seconds, .63, 2.);
+  pixel = vec4(stars + glow, 1.);
+}`
+```
+
+Pass the drawing buffer size in pixels and time in seconds. Evaluate derivatives before branching on values that differ between adjacent fragments. Supply a uniform rain detail level. Use a separate source texture for sharpening, rain and frost. Apply white balance to linear RGB and film stock and grain to display RGB.
+
+Each [checked example](examples/webgl-aurora.ts) exports an ordered list of source strings. Include `skyNoiseGlsl` once before sky functions and `lensHashGlsl` once before lens drops and frost. The [observatory](demo/gl/observatory.ts) and [balloon valley](demo/gl/aerostat.ts) use [a small join helper](demo/gl/source.ts) to keep the first copy of each string. Pick individual exports for independent effects, such as `sheetGlowGlsl` without bolts or `analogFilmGlsl` without other film stocks.
 
 ## Compose weather and surface effects
 

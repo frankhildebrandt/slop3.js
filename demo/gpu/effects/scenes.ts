@@ -6,13 +6,24 @@ export interface Dial {
   module?: string
 }
 
-export interface Scene {
+interface SceneBase {
   title: string
   start: number
   dials: Dial[]
+}
+
+export interface GlScene extends SceneBase {
+  api: 'webgl2'
+  load(): Promise<{ default: { fragment: string, post?: string } }>
+}
+
+export interface GpuScene extends SceneBase {
+  api?: 'webgpu'
   history?: boolean
   load(): Promise<{ default: Program | Compose }>
 }
+
+export type Scene = GlScene | GpuScene
 
 export interface Program {
   fragment: string
@@ -21,6 +32,56 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  observatory: {
+    api: 'webgl2', title: 'Deep sky', start: 4.2,
+    dials: [
+      { label: 'Starlight', value: 75, module: 'webgl/starfield' },
+      { label: 'Curtains', value: 62, module: 'webgl/aurora' },
+      { label: 'Meteor shower', value: 78, module: 'webgl/meteors' },
+      { label: 'Lunar phase', value: 39, module: 'webgl/moon' },
+    ],
+    load: () => import('../../gl/observatory.js'),
+  },
+  breakwater: {
+    api: 'webgl2', title: 'Storm signal', start: 2.8,
+    dials: [
+      { label: 'Turbulence', value: 55, module: 'webgl/sky-noise' },
+      { label: 'Storm cover', value: 68, module: 'webgl/cloud-density' },
+      { label: 'Double rainbow', value: 78, module: 'webgl/rainbow' },
+      { label: 'Lightning', value: 82, module: 'webgl/lightning' },
+    ],
+    load: () => import('../../gl/breakwater.js'),
+  },
+  paperboat: {
+    api: 'webgl2', title: 'Paper voyage', start: 3.2,
+    dials: [
+      { label: 'Current', value: 61, module: 'webgl/water-waves' },
+      { label: 'Rain', value: 52, module: 'webgl/rain-rings' },
+      { label: 'Foam', value: 53, module: 'webgl/wind-foam' },
+      { label: 'Sunlight', value: 86, module: 'webgl/caustics' },
+    ],
+    load: () => import('../../gl/paperboat.js'),
+  },
+  sugar: {
+    api: 'webgl2', title: 'Candy chrome', start: 6.4,
+    dials: [
+      { label: 'Film stock', value: 32, module: 'webgl/film-stock' },
+      { label: 'Temperature', value: 57, module: 'webgl/color-balance' },
+      { label: 'Sharpness', value: 54, module: 'webgl/sharpen' },
+      { label: 'Grain', value: 12, module: 'webgl/film-grain' },
+    ],
+    load: () => import('../../gl/sugar.js'),
+  },
+  aerostat: {
+    api: 'webgl2', title: 'Balloon valley', start: 2.7,
+    dials: [
+      { label: 'Rain on glass', value: 28, module: 'webgl/lens-drops' },
+      { label: 'Frost', value: 54, module: 'webgl/lens-frost' },
+      { label: 'Lens edges', value: 50, module: 'webgl/radial-lens' },
+      { label: 'Ice halo', value: 85, module: 'webgl/sun-halo' },
+    ],
+    load: () => import('../../gl/aerostat.js'),
+  },
   polar: {
     title: 'Polar night', start: 6.8,
     dials: [
@@ -234,6 +295,16 @@ export const previewValues: Record<string, Record<number, number>> = {
   'motion-blur': { 3: 94 },
   'solar-eclipse': { 0: 86 },
   'sun-dogs': { 0: 100, 1: 100, 2: 18 },
+  'webgl/aurora': { 1: 90 },
+  'webgl/moon': { 3: 24 },
+  'webgl/rain-rings': { 0: 28, 1: 95, 2: 23 },
+  'webgl/wind-foam': { 0: 81, 2: 97 },
+  'webgl/sharpen': { 2: 100, 3: 0 },
+  'webgl/film-grain': { 3: 92 },
+  'webgl/lens-drops': { 0: 96, 1: 18 },
+  'webgl/lens-frost': { 0: 10, 1: 96 },
+  'webgl/radial-lens': { 1: 24, 2: 100 },
+  'webgl/sun-halo': { 1: 12, 3: 100 },
   'sky-veils': { 2: 100 },
   'horizon-haze': { 3: 86 },
   'coast-depth': { 2: 100 },

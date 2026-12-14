@@ -3,7 +3,7 @@ import type { Module } from '../catalog.js'
 interface Props { entry: Module }
 const { entry } = Astro.props
 ---
-<span class:list={['runtime', { gpu: entry.runtime === 'WebGPU' }]}>{entry.runtime}</span>
+<span class:list={['runtime', { gpu: entry.runtime === 'WebGPU', gl: entry.runtime === 'WebGL 2' }]}>{entry.runtime}</span>
 
 <style>
   .runtime {
@@ -15,5 +15,6 @@ const { entry } = Astro.props
     font: 550 11px/1.5 var(--mono);
     padding: 3px 7px;
   }
+  .gl { background: #d7f7f1; color: #10665f }
   .gpu { background: #edeafe; color: #6342bc }
 </style>

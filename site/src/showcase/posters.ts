@@ -8,7 +8,7 @@ import { finishes } from './textures.js'
 import type { Mesh } from './mesh.js'
 import { assemblyMotion } from '../../../examples/animation-spring.js'
 
-/** Render the no-script posters through the same WebGPU pipeline as the interactive models. */
+/** Render the no-script posters through the same pipelines as the interactive views. */
 export async function posters() {
   const adapter = await navigator.gpu?.requestAdapter()
   if (!adapter) throw new Error('The artwork export needs a WebGPU adapter.')

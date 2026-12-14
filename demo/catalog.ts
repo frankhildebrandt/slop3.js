@@ -1,10 +1,11 @@
+import { moduleTitle, runtimeName } from './metadata.js'
 import type { Demo } from './context.js'
 import type { Icon } from './icons.js'
 import catalog from '../agents.json' with { type: 'json' }
 
 export interface Entry {
   id: string
-  group: 'Core' | 'Materials' | 'Voxel' | 'WebGPU' | 'Three.js'
+  group: 'Core' | 'Materials' | 'Voxel' | 'WebGPU' | 'WebGL 2' | 'Three.js'
   title: string
   controlsTitle?: string
   icon: Icon
@@ -12,12 +13,20 @@ export interface Entry {
   load(): Promise<{ default: Demo }>
 }
 
-export function recipe({ id }: Entry) {
+export function recipe({ id }: Pick<Entry, 'id'>) {
   return catalog.modules.find(entry => entry.import === 'slop3.js/' + id)!
 }
 
 export function runtime(entry: Entry) {
-  return recipe(entry).requires.includes('WebGPU device') ? 'WebGPU' : 'CPU'
+  return runtimeName(recipe(entry).requires)
+}
+
+function webgl(slug: string, icon: Icon, scene: string): Entry {
+  const id = 'webgl/' + slug
+  return {
+    id, group: 'WebGL 2', title: moduleTitle(id), icon, description: recipe({ id }).task,
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect(scene, id)),
+  }
 }
 
 export const demos: Entry[] = [
@@ -471,6 +480,26 @@ export const demos: Entry[] = [
     description: 'Reveal the sky through a refracted underwater window and distort submerged views.',
     load: () => import('./gpu/effects/demo.js').then(m => m.effect('tidepool', 'refraction-window')),
   },
+  webgl('starfield', 'stars', 'observatory'),
+  webgl('aurora', 'aurora', 'observatory'),
+  webgl('meteors', 'stars', 'observatory'),
+  webgl('moon', 'moon', 'observatory'),
+  webgl('sky-noise', 'clouds', 'breakwater'),
+  webgl('cloud-density', 'clouds', 'breakwater'),
+  webgl('rainbow', 'optics', 'breakwater'),
+  webgl('lightning', 'flame', 'breakwater'),
+  webgl('water-waves', 'waves', 'paperboat'),
+  webgl('rain-rings', 'wave', 'paperboat'),
+  webgl('wind-foam', 'waves', 'paperboat'),
+  webgl('caustics', 'caustics', 'paperboat'),
+  webgl('film-stock', 'swatches', 'sugar'),
+  webgl('color-balance', 'ramp', 'sugar'),
+  webgl('sharpen', 'relief', 'sugar'),
+  webgl('film-grain', 'texture', 'sugar'),
+  webgl('lens-drops', 'optics', 'aerostat'),
+  webgl('lens-frost', 'warp', 'aerostat'),
+  webgl('radial-lens', 'eye', 'aerostat'),
+  webgl('sun-halo', 'sun', 'aerostat'),
   {
     id: 'three/batches', group: 'Three.js', title: 'Indexed Batches', icon: 'batches',
     description: 'Combine translated meshes that share a Three.js material into batched draws.',

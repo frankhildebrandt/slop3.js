@@ -56,6 +56,21 @@ function processor() {
   return model.pack()
 }
 
+/** Separate the RGB phosphors of a miniature display on hover. */
+function display() {
+  const model = new Model()
+  model.add(roundedBox([2.18, 1.72, .69], .18), 0x22446d)
+  model.add(roundedBox([1.95, 1.43, .18], .087), 0x081934, finish.metal, [0, .045, .33])
+  const stripe = roundedBox([.21, 1.15, .06], .029)
+  for (const [i, tint] of [0x10e2ec, 0xffc034, 0x3e70fc, 0xf05995, 0x5be488, 0xf45247].entries()) {
+    const x = (i - 2.5) * .28
+    model.add(stripe, tint, finish.enamel, [x, .045, .43], [x * .22, 0, .1 + .04 * i])
+  }
+  model.add(roundedBox([.44, .47, .39], .05), 0x265172, finish.metal, [0, -1., 0])
+  model.add(roundedBox([1.4, .14, .75], .068), 0x223858, finish.metal, [0, -1.23, 0])
+  return model.pack()
+}
+
 /** Subdivide the edges of an icosahedron, then connect adjacent vertices with swept rods. */
 function geodesic() {
   const model = new Model()
@@ -93,5 +108,6 @@ export const families = {
   materials: { build: stone, pose: { yaw: .6, pitch: .26, height: 2.29, spacing: 0 } },
   voxel: { build: village, pose: { yaw: .58, pitch: .56, height: 35, spacing: 0 } },
   webgpu: { build: processor, pose: { yaw: .55, pitch: .53, height: 3.6, spacing: .62 } },
+  webgl: { build: display, pose: { yaw: .42, pitch: .22, height: 2.98, spacing: .4 } },
   three: { build: geodesic, pose: { yaw: .65, pitch: .37, height: 2.34, spacing: 0 } },
 }

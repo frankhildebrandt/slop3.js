@@ -29,7 +29,7 @@ export async function checkExamples(browser, url, observeDevice) {
   await page.goto(url)
   const effects = await page.locator('[data-chapter] .modules a').evaluateAll(links =>
     links.map(link => link.pathname.split('/snippets/')[1].slice(0, -1)))
-  assert.equal(new Set(effects).size, 70)
+  assert.equal(new Set(effects).size, 90)
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
     console.log('Testing', id)
@@ -47,6 +47,18 @@ export async function checkExamples(browser, url, observeDevice) {
     assert.deepEqual(await page.evaluate(() => window.gpuErrors), [], id)
     assert.deepEqual(errors, [], id)
   }
+  await page.goto(url + 'snippets/webgl/lens-frost/')
+  await page.waitForSelector('#viewport[data-ready]')
+  await page.evaluate(() => {
+    const gl = document.querySelector('#viewport canvas').getContext('webgl2')
+    const extension = gl.getExtension('WEBGL_lose_context')
+    window.restoreGL = () => extension.restoreContext()
+    extension.loseContext()
+  })
+  await page.waitForSelector('#viewport[data-ready]', { state: 'detached' })
+  await page.evaluate(() => window.restoreGL())
+  await page.waitForSelector('#viewport[data-ready]')
+  await checkControl(page, 'restored WebGL')
   await page.goto(url + 'snippets/webgpu/aurora/')
   await page.waitForSelector('#viewport[data-ready]')
   await page.evaluate(() => window.activeDevice.destroy())
@@ -59,12 +71,23 @@ export async function checkExamples(browser, url, observeDevice) {
   assert.equal(await page.locator('.settings').isVisible(), false)
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
-    if (recipe.requires.length || !effects.includes(id)) continue
+    if (recipe.requires.includes('WebGPU device') || !effects.includes(id)) continue
     console.log('Testing without WebGPU', id)
     await page.goto(url + 'snippets/' + id + '/')
     await page.waitForSelector('#viewport[data-ready]')
     await checkControl(page, id)
   }
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (api, ...args) {
+      return api === 'webgl2' ? null : get.call(this, api, ...args)
+    }
+  })
+  await page.goto(url + 'snippets/webgl/lens-frost/')
+  await page.waitForSelector('#viewport[data-failed]')
+  await page.waitForFunction(() => document.querySelector('.still').naturalWidth > 0)
+  assert.ok(await page.locator('.still').isVisible())
+  assert.equal(await page.locator('.settings').isVisible(), false)
   assert.deepEqual(errors, [])
   await page.close()
   console.log('Verified ' + catalog.modules.length + ' embedded examples, their source, controls and GPU fallback.')

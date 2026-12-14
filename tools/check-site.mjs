@@ -32,7 +32,7 @@ for (const id of Object.keys(scenes)) {
   assert.ok(home.includes(base + 'art/' + id + '.webp'), 'Missing scene poster: ' + id)
 }
 const effects = Object.values(scenes).flatMap(scene => scene.dials.flatMap(d => d.module ? [modulePath(d.module)] : []))
-assert.equal(new Set(effects).size, 70)
+assert.equal(new Set(effects).size, 90)
 for (const id of effects) {
   assert.ok(home.includes('href="' + base + 'snippets/' + id + '/"'), 'Missing scene recipe: ' + id)
 }
@@ -54,7 +54,8 @@ for (const entry of catalog.modules) {
   assert.ok(modules.includes('href="' + demo + '"'), 'Missing catalog demo: ' + id)
   assert.ok(snippet.includes('data-scene="' + id + '"') && snippet.includes('id="viewport"'), 'Missing live example: ' + id)
   assert.ok(!snippet.includes('Open live demo'), 'Live examples must run next to the source: ' + id)
-  if (entry.requires.includes('WebGPU device')) {
+  if (entry.requires.includes('WebGL 2 context')) assert.ok(snippet.includes('WebGL 2'), id)
+  if (entry.requires.includes('WebGPU device') || entry.requires.includes('WebGL 2 context')) {
     assert.ok(snippet.includes('art/demos/' + id.replaceAll('/', '-') + '.webp'), 'Missing fallback: ' + id)
   }
 }

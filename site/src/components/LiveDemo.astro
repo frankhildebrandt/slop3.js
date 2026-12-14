@@ -9,7 +9,7 @@ const { id, title, runtime } = Astro.props.entry
 ---
 <div data-live-demo>
   <div id="stage" data-scene={id} role="region" aria-label={title + ' preview'}>
-    {runtime === 'WebGPU' && (
+    {runtime !== 'CPU' && (
       <img class="still" src={href('art/demos/' + id.replaceAll('/', '-') + '.webp')} alt={title + ' still frame'} />
     )}
     <div id="viewport"></div>

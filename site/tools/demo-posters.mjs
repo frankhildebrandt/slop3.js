@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import catalog from '../../agents.json' with { type: 'json' }
 
-/** Capture in the first draw's microtask, before WebGPU presents and clears the canvas. */
+/** Capture in the first draw's microtask, before the browser presents and clears the canvas. */
 export async function demoPosters(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 1080 }, reducedMotion: 'reduce' })
   await page.addInitScript(() => {
@@ -16,7 +16,7 @@ export async function demoPosters(browser, url) {
   })
   const output = new Map()
   for (const entry of catalog.modules) {
-    if (!entry.requires.includes('WebGPU device')) continue
+    if (!entry.requires.includes('WebGPU device') && !entry.requires.includes('WebGL 2 context')) continue
     const id = entry.import.slice('slop3.js/'.length)
     await page.goto(url + 'snippets/' + id + '/')
     const result = await page.waitForFunction(() => {

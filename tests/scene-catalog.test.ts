@@ -5,13 +5,20 @@ import { initial, modulePath, previewValues, scenes } from '../demo/gpu/effects/
 test('all scene controls point to public examples and every preview override has a matching control', () => {
   const linked = new Set<string>()
   const controls = new Set<string>()
-  for (const scene of Object.values(scenes)) {
+  const all = Object.values(scenes)
+  expect(all.filter(scene => scene.api === 'webgl2')).toHaveLength(5)
+  expect(all.filter(scene => scene.api !== 'webgl2')).toHaveLength(19)
+  for (const scene of all) {
     const defaults = initial(scene)
     for (const { module } of scene.dials) {
       if (!module) continue
       const path = modulePath(module)
       const demo = demos.find(item => item.id === path)
       expect(demo, path).toBeDefined()
+      if (scene.api === 'webgl2') {
+        expect(path).toMatch(/^webgl\//)
+        expect(runtime(demo!)).toBe('WebGL 2')
+      }
       if (!module.includes('/')) expect(runtime(demo!)).toBe('WebGPU')
       expect(linked.has(path), path).toBe(false)
       linked.add(path)
@@ -26,6 +33,6 @@ test('all scene controls point to public examples and every preview override has
     }
     expect(initial(scene)).toEqual(defaults)
   }
-  expect(linked.size).toEqual(70)
+  expect(linked.size).toEqual(90)
   for (const key of Object.keys(previewValues)) expect(controls.has(key), key).toBe(true)
 })

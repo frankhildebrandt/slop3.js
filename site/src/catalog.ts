@@ -1,3 +1,4 @@
+import { moduleTitle, runtimeName } from '../../demo/metadata.js'
 import catalog from '../../agents.json' with { type: 'json' }
 
 const examples = import.meta.glob<string>('../../examples/*.ts', { eager: true, query: '?raw', import: 'default' })
@@ -6,13 +7,9 @@ const families = [
   { slug: 'materials', roots: ['materials'], title: 'Materials', detail: 'Procedural textures & PBR' },
   { slug: 'voxel', roots: ['voxel'], title: 'Voxel', detail: 'Surfaces & sections' },
   { slug: 'webgpu', roots: ['webgpu'], title: 'WebGPU', detail: 'Render passes & effects' },
+  { slug: 'webgl', roots: ['webgl'], title: 'WebGL 2', detail: 'GLSL skies, water & film' },
   { slug: 'three', roots: ['three'], title: 'Three.js', detail: 'Cameras, shadows & GPU passes' },
 ]
-
-function moduleTitle(id: string) {
-  const name = id === 'lighting/slots' ? id.replace('/', '-') : id.split('/').at(-1)!
-  return name.split('-').map(word => word === 'of' ? word : word[0].toUpperCase() + word.slice(1)).join(' ')
-}
 
 /** Use the public catalog and original TypeScript sources without loading demo code. */
 export const modules = catalog.modules.map(recipe => {
@@ -21,7 +18,7 @@ export const modules = catalog.modules.map(recipe => {
   const code = examples['../../' + recipe.example]
   if (!group || !code) throw new Error(`Missing website family or source for ${recipe.import}`)
   const title = moduleTitle(id)
-  const runtime = recipe.requires.includes('WebGPU device') ? 'WebGPU' : 'CPU'
+  const runtime = runtimeName(recipe.requires)
   const search = [title, group.title, recipe.import, recipe.task, runtime, ...recipe.exports].join(' ').toLowerCase()
   return { id, title, group, recipe, runtime, search, code }
 })

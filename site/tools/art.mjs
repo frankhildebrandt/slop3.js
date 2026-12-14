@@ -21,7 +21,7 @@ async function socialCard(page, assembly) {
   ` })
   await page.evaluate(async src => {
     document.querySelector('.intro').prepend(document.querySelector('header .brand'))
-    document.querySelector('.hero p').textContent = 'TypeScript  ·  WebGPU  ·  Three.js'
+    document.querySelector('.hero p').textContent = 'TypeScript  ·  WebGPU  ·  WebGL 2  ·  Three.js'
     const image = document.querySelector('.scene .assembly')
     image.src = src
     await Promise.all([image.decode(), document.fonts.ready])

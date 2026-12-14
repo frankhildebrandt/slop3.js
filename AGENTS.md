@@ -2,7 +2,7 @@
 
 1. Read `agents.json` or run `npx --no-install slop3 list` in the consuming project. In this checkout use `node bin/slop3.mjs list`.
 2. Pick the smallest entry matching the task. Run `npx --no-install slop3 show <module>` to retrieve just that entry and its example. The short name `webgpu/batches` and the full specifier `slop3.js/webgpu/batches` are equivalent.
-3. Copy the named import from the example. Use only public package subpaths. The CPU and raw WebGPU modules need no Three.js. Only select a Three.js adapter for an existing r183 renderer.
+3. Copy the named import from the example. Use only public package subpaths. CPU, WebGL 2 and raw WebGPU modules work without Three.js. Only select a Three.js adapter for an existing r183 renderer.
 4. Follow the ownership rules in the returned contract. Type-check the consumer and test a second draw after visibility changes. Check cleanup after removing a mesh and recreating the view.
 
 ## Changing this package
@@ -17,11 +17,17 @@ Extend the Astro site in `site/` in the same change as **every new public module
 
 Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --prefix site` after the root install. Run `npm run check:site` and verify that the module is discoverable from the landing page and that its snippet, demo and agent JSON work under `/slop3.js/`.
 
-Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU. See the README for setup.
+Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU and WebGL 2. See the README for setup.
 
 ## Animate a camera or character
 
 Use `camera/tracking` for a Y-up aim in radians and `camera/boom` with the caller's clearance test for a chase view. Keep each track and boom per camera. Apply `camera/shake` to the final view and keep the original pose. For repeated motion, `animation/stride` takes turns, `animation/blink` takes seconds and `animation/slider-crank` takes radians. Solve lengths in consistent units with `animation/two-bone`.
+
+## Compose WebGL 2 effects
+
+Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions and bolt, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
+
+Keep derivative calls in uniform fragment control flow. Feed continuous coordinates to the wave and rain functions. Read and write separate images for filtered lens effects and sharpening. Use linear RGB for white balance and dim-light vision, display RGB for film stock and grain. Verify control changes after a resize and a context restore. The site test compiles all GLSL examples and reads GPU results before display quantization.
 
 ## Compose WebGPU effects
 

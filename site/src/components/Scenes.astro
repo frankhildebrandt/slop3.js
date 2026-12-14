@@ -6,22 +6,27 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'observatory', control: 1, color: '#83efd6', alt: 'A brass telescope points across a snowy ridge at a cratered moon, shooting stars and green curtains of light.' },
   { id: 'highpass', control: 0, color: '#ffbb75', alt: 'A vermilion cable car climbs above a pine forest into sunlight on a ridge of snow and blue granite.' },
   { id: 'solstice', control: 0, color: '#ffd28d', alt: 'A dark sun and its brilliant corona hang over a copper desert of shifting dunes and stone needles.' },
   { id: 'meadow', control: 1, color: '#e4ff83', alt: 'Luminous swarms drift through a meadow of windblown grass and pink petals beneath a lavender sky.' },
   { id: 'clockwork', control: 1, color: '#ffcc76', alt: 'A cobalt clockwork walker steps across a workbench, its brass pistons turning beneath two bright eyes.' },
+  { id: 'breakwater', control: 2, color: '#ffbb65', alt: 'A lighthouse on a black sea stack sweeps the surf beneath a double rainbow and branching lightning.' },
   { id: 'geode', control: 0, color: '#cdacff', alt: 'A cluster of luminous amethyst crystals lights a vaulted cavern above a polished floor.' },
   { id: 'polar', control: 0, color: '#63f4d0', alt: 'Turquoise and violet curtains of light reflected in a mountain lake beneath the moon.' },
+  { id: 'paperboat', control: 1, color: '#66efdf', alt: 'A folded scarlet paper boat drifts between wet stones on a turquoise pond, with raindrops and sunlit ripples underneath.' },
   { id: 'vinyl', control: 0, color: '#ff9477', alt: 'Rainbow bands follow the grooves of a spinning black record beside a chrome tonearm and two glowing meters.' },
   { id: 'regatta', control: 2, color: '#86f5fc', alt: 'Bright racing sails rise and fall on the shallow turquoise water between rocky headlands.' },
   { id: 'caldera', control: 0, color: '#ffae75', alt: 'A volcanic summit rises above branching rivers of molten rock and sparks.' },
   { id: 'forge', control: 0, color: '#ff9558', alt: 'A brazier lights a stone hall with a brass ring behind the flame.' },
+  { id: 'sugar', control: 0, color: '#ff9f99', alt: 'A red enamel gumball machine with a glass globe and a chrome handle stands in a pastel studio.' },
   { id: 'jetstream', control: 3, color: '#f7c2ff', alt: 'A silver wing rises over a blanket of clouds at sunrise, seen through raindrops and ice on the glass.' },
   { id: 'terraces', control: 0, color: '#bafa85', alt: 'A floating square of terraced hills, trees and turquoise channels rises from a contour map.' },
   { id: 'tidepool', control: 3, color: '#64efcf', alt: 'Orange and white koi circle under lily pads in a clear pool edged in stone and foaming water.' },
   { id: 'district', control: 0, color: '#6ffaff', alt: 'Blue and vermilion signs cast long reflections onto a narrow street in the rain.' },
   { id: 'ocean', control: 2, color: '#ffbf78', alt: 'A sailboat crosses a copper sunset under a ring of light.' },
   { id: 'ruins', control: 0, color: '#7be5ff', alt: 'A shoal swims through columns of sunlight and the arches of a submerged city.' },
+  { id: 'aerostat', control: 1, color: '#ffd290', alt: 'Striped hot air balloons rise above snowy mesas at sunrise through the icy edges of a window.' },
   { id: 'porcelain', control: 0, color: '#ffcb80', alt: 'A sculpted porcelain cat mask with painted accents and gilded seams floats between silk cords.' },
   { id: 'atrium', control: 0, color: '#ffe5aa', alt: 'Sunlight cuts across a tiled gallery of sandstone arches and a hanging sculpture.' },
   { id: 'velocity', control: 3, color: '#ff9ed4', alt: 'Bands of white, pink and blue light streak down a luminous transit tunnel.' },
@@ -31,27 +36,27 @@ const number = (value: number) => String(value).padStart(2, '0')
 <section id="scenes" aria-labelledby="scenes-title">
   <div class="wrap heading">
     <div>
-      <div class="eyebrow"><Icon name="layers" size={17} /> WebGPU showcase</div>
-      <h2 id="scenes-title">Nineteen scenes. Seventy modules.</h2>
+      <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
+      <h2 id="scenes-title">24 scenes. 90 modules.</h2>
     </div>
-    <p>Ride a cable car above the pines, set a clockwork walker in motion or change the film stock on a spinning record. Pick a module to try its code.</p>
+    <p>Move the aurora, bring rain to a paper boat or spin a clockwork walker into motion. Choose any module to try its code.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
-    const follow = ['highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
-      'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const scene = scenes[id]
+    const follow = scene.api === 'webgl2' || ['highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
+      'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const dial = scene.dials[control]
     const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === modulePath(d.module!))!] : [])
     return (
-      <div class="track" data-track={id} id={'scene-' + id} data-pin={follow || id === 'ruins' ? '' : undefined}>
+      <div class="track" data-track={id} data-api={scene.api ?? 'webgpu'} id={'scene-' + id} data-pin={follow || id === 'ruins' ? '' : undefined}>
         <figure data-chapter={id} style={`--accent:${color}`} aria-labelledby={id + '-title'}>
           <img width="1600" height="900" loading="lazy" src={href('art/' + id + '.webp')} alt={alt} />
           <canvas data-landscape={id} aria-hidden="true"></canvas>
           <figcaption class="wrap">
             <div>
               <a class="number" href="#scenes" aria-label="Back to all scenes" title="Back to all scenes">
-                {number(i + 1)}<span></span>{number(shots.length)}
+                {number(i + 1)}<span></span>{number(shots.length)} · {scene.api === 'webgl2' ? 'WebGL 2' : 'WebGPU'}
               </a>
               <h3 id={id + '-title'}>{scene.title}</h3>
               <div class="modules">
@@ -103,9 +108,9 @@ const number = (value: number) => String(value).padStart(2, '0')
   .track + .track figure::after { box-shadow: inset 0 1px #fff2 }
   figure { width: 100% }
   @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
-    #scenes[data-journey] [data-pin] { height: 175svh }
-    #scenes[data-journey] [data-track="ocean"] { height: 205svh }
-    #scenes[data-journey] [data-pin] figure {
+    #scenes [data-journey][data-pin] { height: 175svh }
+    #scenes [data-journey][data-track="ocean"] { height: 205svh }
+    #scenes [data-journey][data-pin] figure {
       position: sticky; top: 0; height: 100svh;
     }
   }
@@ -186,7 +191,7 @@ const number = (value: number) => String(value).padStart(2, '0')
       background: linear-gradient(0deg, #060d1a 0%, #060d1a9e 11%, #060d1a00 34%);
     }
     @media (prefers-reduced-motion: no-preference) and (min-height: 640px) {
-      #scenes[data-journey] [data-pin] {
+      #scenes [data-journey][data-pin] {
         img, canvas, figure::after { height: calc(100svh - 252px) }
       }
     }
@@ -195,7 +200,7 @@ const number = (value: number) => String(value).padStart(2, '0')
     h3 { font-size: clamp(30px, 8vw, 48px); margin: 8px 0 14px }
     .modules > :global(svg) { display: none }
     .tune { width: 100% }
-    #scenes[data-journey] canvas:not([data-ready]) + figcaption .tune { display: flex; visibility: hidden }
+    #scenes [data-journey] canvas:not([data-ready]) + figcaption .tune { display: flex; visibility: hidden }
     .modules a { font-size: clamp(12px, 3.5vw, 14px) }
     .modules { gap: 10px 12px }
     .modules a :global(svg) { width: 12px }

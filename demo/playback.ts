@@ -11,7 +11,7 @@ export function playback(canvas: HTMLCanvasElement, controls: HTMLElement, signa
   }
   function tick(time: number) {
     next = 0
-    if (!draw || !visible || signal.aborted || document.hidden) return
+    if (!draw || !visible || signal.aborted || document.hidden || canvas.hasAttribute('data-context-lost')) return
     const dt = last && running ? Math.min((time - last) / 1000, .1) : 0
     last = running ? time : 0
     try {
