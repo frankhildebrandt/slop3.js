@@ -10,6 +10,11 @@ export function hasRendererChoice(recipe: { requires: readonly string[], exports
 }
 
 const titles: Record<string, string> = {
+  'terrain/anchors': 'Terrain Anchors', 'terrain/grove': 'Grove Batches',
+  'geometry/canopy': 'Canopy', 'three/trees': 'Tree Instances',
+  'terrain/grass': 'Grass Patches', 'three/blades': 'Blade Geometry',
+  'voxel/edits': 'Voxel Edits', 'voxel/greedy': 'Greedy Faces',
+  'voxel/atlas-mesh': 'Atlas Mesh', 'render/jobs': 'Tile Jobs',
   'terrain/tiles': 'Tile Updates', 'terrain/detail': 'Detail Sphere',
   'three/regions': 'Draw Regions', 'three/coverage': 'Coverage Textures',
 }

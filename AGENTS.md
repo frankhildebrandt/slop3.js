@@ -19,6 +19,14 @@ Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --p
 
 Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU and WebGL 2. See the README for setup.
 
+## Place vegetation and mesh sparse edits
+
+Use `terrain/anchors` to select a site per cell and `terrain/grove` to group it with nearby instances sharing one model. Build that model with `geometry/canopy`. Pass each eight-float stream to `three/trees` with a local hub above the buried root. Keep the shared model and material until all batches are gone.
+
+Append blade rows with `terrain/grass`. For Three.js r183 bind the resulting Float32Array using `three/blades`. Include the wind range in the bounding sphere and keep the array attached while rendering.
+
+Queue the keys returned by `voxel/edits` using `render/jobs`. Remove retired tiles. Use neighbouring cells from the payload only for occlusion. Pass local visible faces to `voxel/greedy` and append quads and details with `voxel/atlas-mesh`. Only accept a result when `finish` returns its key. Recheck the camera before dispatching the next job.
+
 ## Stream a heightfield
 
 Use `terrain/mesh` for an indexed draw or `terrain/surface-map` for aligned color and height samples. Mesh span counts two-step tiles. For `terrain/edges` use world units and keep the vertex lookup from the mesh. Sample in local XZ coordinates. Use `terrain/detail` to select cells, `terrain/ring` to identify neighbours, `terrain/blend` to interpolate and `terrain/skirts` to fill vertical gaps. Invalidate changed edges. Queue two cells around coverage edits in `terrain/tiles` and flush until caught up. See the terrain guide in README.md.

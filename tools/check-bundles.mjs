@@ -8,7 +8,7 @@ const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
   'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets',
-  'three/regions', 'three/coverage', 'three/shadow-focus', 'three/spans', 'three/particle-instances',
+  'three/trees', 'three/blades', 'three/regions', 'three/coverage', 'three/shadow-focus', 'three/spans', 'three/particle-instances',
   'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
@@ -31,7 +31,11 @@ async function measure(path, symbols, excludedFunctions = []) {
   const [chunk] = chunks
   const included = Object.keys(chunk.modules).filter(id => chunk.modules[id].renderedLength > 0)
   const files = included.filter(id => !id.startsWith('\0')).map(id => id.split('/dist/').at(-1))
-  assert.ok(files.length, 'Package must be bundled, not external')
+  const stride = symbols.length === 1 && ['treeStride', 'grassStride'].includes(symbols[0])
+  if (stride) {
+    assert.match(chunk.code, symbols[0] === 'treeStride' ? /probe=\[8\]/ : /probe=\[7\]/)
+    assert.deepEqual(files, [])
+  } else assert.ok(files.length, 'Package must be bundled, not external')
   assert.ok(files.every(file => !file.includes('node_modules') && !file.includes('/src/')), files.join(', '))
   assert.equal(chunk.dynamicImports.length, 0)
   const subpath = path.slice('slop3.js/'.length)
@@ -70,6 +74,9 @@ async function measure(path, symbols, excludedFunctions = []) {
   return files
 }
 
+assert.deepEqual(await measure('slop3.js/terrain/grove', ['treeStride']), [])
+assert.deepEqual(await measure('slop3.js/terrain/grass', ['grassStride']), [])
+
 const storage = ['ranges/range-pool.js', 'ranges/rebase.js']
 const batches = [...storage, 'ranges/visible-ranges.js', 'webgpu/batches.js', 'webgpu/page.js', 'webgpu/pulling.js']
 for (const item of modules) {
@@ -107,10 +114,11 @@ for (const item of modules) {
   const path = item.import.slice('slop3.js/'.length)
   if (path.startsWith('terrain/')) {
     const expected = [path + '.js']
-    if (!['terrain/ring', 'terrain/detail', 'terrain/tiles'].includes(path)) expected.push('terrain/grid.js')
+    if (['terrain/mesh', 'terrain/edges', 'terrain/surface-map', 'terrain/blend', 'terrain/skirts'].includes(path)) expected.push('terrain/grid.js')
     assert.deepEqual(files.toSorted(), expected.sort())
   }
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
+    'geometry/canopy', 'render/jobs', 'voxel/edits', 'voxel/greedy', 'voxel/atlas-mesh',
     'voxel/ray', 'voxel/reach', 'voxel/scatter', 'lighting/visibility', 'lighting/palette', 'lighting/columns',
     'geometry/chamfer', 'geometry/billboards', 'animation/particles', 'animation/travel',
     'geometry/clip', 'geometry/subdivide', 'geometry/silhouette', 'animation/quadruped', 'animation/rowing',

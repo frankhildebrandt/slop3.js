@@ -42,6 +42,14 @@
       "example": "examples/render-backend.ts"
     },
     {
+      "import": "slop3.js/render/jobs",
+      "exports": ["TileJobs"],
+      "task": "Dispatch the nearest dirty tile and reject stale worker replies.",
+      "requires": [],
+      "contract": "Create one queue per worker with a positive tile size and nonnegative interval. Mark stable keys and immutable integer XYZ tile coordinates. Pass time in the interval’s units and a world-space eye to next. Echo the revision with every reply. Publish only when finish returns a key. Call remove on unload and clear on worker replacement or scene changes.",
+      "example": "examples/render-jobs.ts"
+    },
+    {
       "import": "slop3.js/animation/spring",
       "exports": ["Spring"],
       "task": "Animate a scalar such as a camera angle or an exploded view with continuous velocity when the target changes.",
@@ -168,6 +176,14 @@
       "requires": [],
       "contract": "Supply at least two stations, at least three sides, nonnegative half sizes and a facing direction transverse to the local path tangent. The first and last stations color the caps. For a loop, call sweep(stations, sides, true) with at least three stations and omit the repeated endpoint. The last station colors the closing band. Output points are XYZ triples. Split each [a, b, c, swatch] record before using it as GPU indices.",
       "example": "examples/geometry-sweep.ts"
+    },
+    {
+      "import": "slop3.js/geometry/canopy",
+      "exports": ["canopy"],
+      "task": "Build flat-shaded crowns, open trunks and optional drooping fronds.",
+      "requires": [],
+      "contract": "List at least two [height, radius] bands per volume, bottom to top. Equal heights create shelves. Choose four or eight sides. The crown has two caps. Optional fronds use three height and radius pairs and a positive half width. Return linear RGB for each height and foliage flag. Positions and colors are unindexed Float32 triangles.",
+      "example": "examples/geometry-canopy.ts"
     },
     {
       "import": "slop3.js/materials",
@@ -1290,6 +1306,22 @@
       "example": "examples/three-regions.ts"
     },
     {
+      "import": "slop3.js/three/trees",
+      "exports": ["treeInstances"],
+      "task": "Place a shared Three.js tree model with rooted lean and per-instance brightness.",
+      "requires": ["three r183"],
+      "contract": "Pass a unit-height Y-up geometry, a shared material and eight floats per instance in terrain/grove order. Root depth uses world units. The local hub in (0, 1] must lie above the root. The mesh owns its instance matrices and colors. Remove it and call dispose() when done. The caller owns the geometry and material.",
+      "example": "examples/three-trees.ts"
+    },
+    {
+      "import": "slop3.js/three/blades",
+      "exports": ["bladeGeometry"],
+      "task": "Bind packed grass rows to a segmented Three.js blade strip without copying the instance stream.",
+      "requires": ["three r183"],
+      "contract": "Pass seven floats per instance in terrain/grass order, a positive integer segment count and a local sphere covering the wind envelope. The geometry copies the sphere and shares the rows. Read grassRoot, grassShape and grassType in your vertex shader. Dispose the geometry separately from the material.",
+      "example": "examples/three-blades.ts"
+    },
+    {
       "import": "slop3.js/three/coverage",
       "exports": ["CoverageTextures"],
       "task": "Upload exact, filtered and optional subset masks for Three.js.",
@@ -1538,6 +1570,30 @@
       "example": "examples/terrain-detail.ts"
     },
     {
+      "import": "slop3.js/terrain/anchors",
+      "exports": ["selectAnchors"],
+      "task": "Choose one ranked site per XZ cell from real terrain samples.",
+      "requires": [],
+      "contract": "Supply an integer origin, positive integer width, depth and spacing, and a synchronous visitor for inclusive world bounds. Emit stable sites with x and z. Higher rank wins, with the first site breaking ties. Without probes the visitor runs once. Optional square probes use a deterministic random value in [0, 1) per cell, attempt and axis. Stop after the first nonempty window. Results keep row order.",
+      "example": "examples/terrain-anchors.ts"
+    },
+    {
+      "import": "slop3.js/terrain/grove",
+      "exports": ["groveBatches", "treeStride"],
+      "task": "Group trees by spatial region and model for culling and worker transfers.",
+      "requires": [],
+      "contract": "Return a stable model key and eight finite values per site. Rows contain base XYZ, positive height and width, brightness, then crown displacement in X and Z. The first site identifies the batch. Use treeStride to walk its Float32 instances or transfer the underlying buffer once. Region coordinates are relative to minX and minZ.",
+      "example": "examples/terrain-grove.ts"
+    },
+    {
+      "import": "slop3.js/terrain/grass",
+      "exports": ["grassPatch", "grassStride"],
+      "task": "Scatter paired grass blades into a seven-float instance stream.",
+      "requires": [],
+      "contract": "Append to a reusable number array. The patch starts at the lower XZ corner of a unit cell with Y at soil level. Supply a nonnegative integer count, vigor in [0, 1], positive height scale and numeric style. The random function maps offset and lane to [0, 1). Use distinct seeds per world cell. Pack to Float32 once after the last patch. Each row is root XYZ, height, angle in radians, half width and style.",
+      "example": "examples/terrain-grass.ts"
+    },
+    {
       "import": "slop3.js/voxel/ray",
       "exports": ["firstVoxel"],
       "task": "Find the first solid cell on a finite ray.",
@@ -1560,6 +1616,30 @@
       "requires": [],
       "contract": "Use a square Float32 RGBA map with an integer origin and at least two texels per site. R is elevation, G is suitability in [0, 1]. Supply offset candidates, positive spacing, jitter and chance in [0, 1], and stable random samples by cell and lane. BA pairs receive X/Y then Z/weight. Inactive sites have zero weight.",
       "example": "examples/voxel-scatter.ts"
+    },
+    {
+      "import": "slop3.js/voxel/edits",
+      "exports": ["VoxelEdits"],
+      "task": "Overlay sparse edits on generated tiles and collect a one-cell border for worker meshing.",
+      "requires": [],
+      "contract": "Decode safe integer addresses into integer XYZ coordinates. Use zero for air. The optional immutable base supplies tiles, random access and an entries iterator that can restrict itself to one world plane. set returns dirty keys, including affected neighbours and removed tiles. Skip missing keys. Transfer the Float64 payload as address and material pairs.",
+      "example": "examples/voxel-edits.ts"
+    },
+    {
+      "import": "slop3.js/voxel/greedy",
+      "exports": ["GreedyFaces"],
+      "task": "Merge exposed voxel faces into rectangles with consistent winding.",
+      "requires": [],
+      "contract": "Supply the integer tile size. Add each exposed face at local integer XYZ, with axis 0, 1 or 2, sign -1 or 1 and a tile ID from 0 to 65535. A later write replaces the same oriented face. flush consumes faces in plane insertion order, then row order. Use each quad’s local indices for outward winding.",
+      "example": "examples/voxel-greedy.ts"
+    },
+    {
+      "import": "slop3.js/voxel/atlas-mesh",
+      "exports": ["AtlasMeshBuilder"],
+      "task": "Pack merged faces and fine shapes into one indexed mesh with atlas IDs and shaded RGB.",
+      "requires": [],
+      "contract": "Supply a row-major RGB byte palette and a square tile count per side from 1 to 256. Append a quad with brightness in [0, 1] or a local indexed surface with normalized UVs, signed byte normals and red-channel shading. The first tile is at the top left. pack returns six independently transferable buffers including Uint32 indices.",
+      "example": "examples/voxel-atlas-mesh.ts"
     },
     {
       "import": "slop3.js/webgpu/terrain-blend",

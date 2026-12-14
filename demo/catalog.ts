@@ -36,6 +36,11 @@ export const demos: Entry[] = [
     load: () => import('./core/backend.js'),
   },
   {
+    id: 'render/jobs', group: 'Core', title: moduleTitle('render/jobs'), icon: 'pipelines',
+    description: 'Move a camera over queued tiles, change the work interval and inspect the order of completed jobs.',
+    load: () => import('./core/jobs.js'),
+  },
+  {
     id: 'animation/travel', group: 'Core', title: 'Travel', icon: 'ramp',
     description: 'Slide a courier along a track and compare the distance curve with its speed profile.',
     load: () => import('./core/travel.js'),
@@ -146,6 +151,11 @@ export const demos: Entry[] = [
     load: () => import('./core/sweep.js'),
   },
   {
+    id: 'geometry/canopy', group: 'Core', title: moduleTitle('geometry/canopy'), icon: 'loft',
+    description: 'Shape a conifer from stacked bands and switch between square and octagonal branches.',
+    load: () => import('./core/canopy.js'),
+  },
+  {
     id: 'lighting/slots', group: 'Core', title: 'Light Slots', icon: 'slots',
     description: 'Watch nearby lights fade in and out as a moving point changes which lights are closest.',
     load: () => import('./core/slots.js'),
@@ -244,6 +254,21 @@ export const demos: Entry[] = [
     id: 'terrain/detail', group: 'Terrain', title: moduleTitle('terrain/detail'), icon: 'optics',
     description: 'Move the eye and change its radius. Dark cells stay distant and amber cells touch the sphere.',
     load: () => import('./terrain/detail.js'),
+  },
+  {
+    id: 'terrain/anchors', group: 'Terrain', title: moduleTitle('terrain/anchors'), icon: 'cells',
+    description: 'Change grid spacing and slope preference to see which real trees survive thinning.',
+    load: () => import('./terrain/anchors.js'),
+  },
+  {
+    id: 'terrain/grove', group: 'Terrain', title: moduleTitle('terrain/grove'), icon: 'batches',
+    description: 'Divide the forest into draw regions and compare the number of batches for each tree species.',
+    load: () => import('./terrain/grove.js'),
+  },
+  {
+    id: 'terrain/grass', group: 'Terrain', title: moduleTitle('terrain/grass'), icon: 'wave',
+    description: 'Grow paired blades from shared roots and vary the height and density of a meadow.',
+    load: () => import('./terrain/grass.js'),
   },
   {
     id: 'voxel/surfaces', group: 'Voxel', title: 'Voxel Surfaces', icon: 'surfaces',
@@ -531,6 +556,21 @@ export const demos: Entry[] = [
     load: () => import('./voxel/scatter.js'),
   },
   {
+    id: 'voxel/edits', group: 'Voxel', title: moduleTitle('voxel/edits'), icon: 'cells',
+    description: 'Cut a path through a tiled floor and inspect the neighboring cells sent to a worker.',
+    load: () => import('./voxel/edits.js'),
+  },
+  {
+    id: 'voxel/greedy', group: 'Voxel', title: moduleTitle('voxel/greedy'), icon: 'surfaces',
+    description: 'Compare individual tiles with merged rectangles as gaps and material bands change.',
+    load: () => import('./voxel/greedy.js'),
+  },
+  {
+    id: 'voxel/atlas-mesh', group: 'Voxel', title: moduleTitle('voxel/atlas-mesh'), icon: 'swatches',
+    description: 'Inspect how repeated tiles, fine shapes and directional brightness share a single mesh.',
+    load: () => import('./voxel/atlas-mesh.js'),
+  },
+  {
     id: 'webgpu/terrain-blend', group: 'WebGPU', title: 'Terrain Blend', icon: 'relief',
     description: 'Dither detailed terrain into a distant color survey at streaming boundaries.',
     load: () => import('./gpu/effects/demo.js').then(m => m.effect('terraces', 'terrain-blend')),
@@ -765,6 +805,16 @@ export const demos: Entry[] = [
     id: 'three/regions', group: 'Three.js', title: moduleTitle('three/regions'), icon: 'sections',
     description: 'Split the terrain into separate draw ranges and expand each box to allow for vertical displacement.',
     load: () => import('./three/regions.js'),
+  },
+  {
+    id: 'three/trees', group: 'Three.js', title: moduleTitle('three/trees'), icon: 'matrix',
+    description: 'Tilt a palm crown and move its buried pivot. The marked root stays on the ground.',
+    load: () => import('./three/trees.js'),
+  },
+  {
+    id: 'three/blades', group: 'Three.js', title: moduleTitle('three/blades'), icon: 'vertices',
+    description: 'Bend an instanced grass strip and inspect how the triangles follow its curve.',
+    load: () => import('./three/blades.js'),
   },
   {
     id: 'three/coverage', group: 'Three.js', title: moduleTitle('three/coverage'), icon: 'layers',

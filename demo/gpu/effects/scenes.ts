@@ -39,6 +39,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  atoll: {
+    title: 'Amber Atoll', start: 3.2,
+    dials: [
+      { label: 'Lean', value: 58, module: 'three/trees' },
+      { label: 'Channel', value: 53, module: 'terrain/anchors' },
+      { label: 'Grove', value: 87, module: 'terrain/grove' },
+      { label: 'Fronds', value: 67, module: 'geometry/canopy' },
+    ],
+    load: () => import('./atoll.js'),
+  },
+  monarch: {
+    title: 'Monarch Meadow', start: 2.1,
+    dials: [
+      { label: 'Breeze', value: 58, module: 'three/blades' },
+      { label: 'Growth', value: 67, module: 'terrain/grass' },
+      { label: 'Flight', value: 54 },
+      { label: 'Season', value: 45 },
+    ],
+    load: () => import('./monarch.js'),
+  },
+  citadel: {
+    title: 'Skybound Citadel', start: 1.8,
+    dials: [
+      { label: 'Assembly', value: 89, module: 'render/jobs' },
+      { label: 'Orbit', value: 56, module: 'voxel/greedy' },
+      { label: 'Lanterns', value: 77, module: 'voxel/edits' },
+      { label: 'Twilight', value: 56, module: 'voxel/atlas-mesh' },
+    ],
+    load: () => import('./citadel.js'),
+  },
   sakura: {
     title: 'Petals on the Peak', start: 3.6,
     dials: [

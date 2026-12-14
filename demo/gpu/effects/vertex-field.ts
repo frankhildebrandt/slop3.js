@@ -19,3 +19,11 @@ export const vertexFetch = /* wgsl */ `
     return textureLoad(corners, vec2i(vec2u(i % side, i / side)), 0);
   }
 `
+
+/** Pack a shared template followed by pairs of float4 instance records for both graphics APIs. */
+export function instanceField<R>(stage: Inputs<R>, model: number[], instances: number[]) {
+  const vertices = model.length / 4
+  const { view } = vertexField(stage, model.concat(instances))
+  const source = vertexFetch + `fn instance(i: u32) -> vec4f { return corner(${vertices}u + i); }\n`
+  return { view, mesh: { vertices, instances: instances.length / 8 }, source }
+}
