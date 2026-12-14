@@ -34,6 +34,7 @@ const commands = [install, 'npx --no-install slop3 list', 'npx --no-install slop
         <h2>Pick a runtime</h2>
         <p>CPU, WebGPU and WebGL 2 modules work without Three.js. Choose a <code>three/</code> adapter for an existing r183 project. Check <code>requires</code> for device access. Try <a href={link.recipe('animation/buoyancy')}>buoyancy</a> on the CPU. Share its wave settings with <a href={link.recipe('webgpu/ocean-grid')}>the WebGPU grid</a> when you need a visible surface.</p>
         <p>Choose <code>webgl/</code> for GLSL ES 3.00 or <code>webgpu/</code> for WGSL. Each <a href={link.recipe('webgl/aurora')}>GLSL example</a> lists shader sources in dependency order. Deduplicate the shared sky noise or lens hash before joining the strings.</p>
+        <p>For a multi-pass effect, use one source list per pass. Try <a href={link.recipe('webgl/light-shafts')}>light shafts</a> by rendering the sky mask into a texture and sampling it toward the sun. For <a href={link.recipe('webgl/lens-ghosts')}>lens ghosts</a> and a <a href={link.recipe('webgl/anamorphic-streak')}>light streak</a>, reuse one highlight texture for both effects.</p>
       </section>
       <section>
         <span>02</span>

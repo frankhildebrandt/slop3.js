@@ -6,6 +6,9 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'orbit', control: 1, color: '#ffa561', alt: 'A turquoise ringed planet turns against a copper eclipse and a field of distant stars.' },
+  { id: 'windmill', control: 1, color: '#ffd578', alt: 'A timber windmill catches the low sun above bending tulips, rows of flowers and hazy blue hills.' },
+  { id: 'lanterns', control: 3, color: '#ff9871', alt: 'Glowing paper lanterns and sparks rise above a river, with warm reflections below a moonlit bridge.' },
   { id: 'observatory', control: 1, color: '#83efd6', alt: 'A brass telescope points across a snowy ridge at a cratered moon, shooting stars and green curtains of light.' },
   { id: 'highpass', control: 0, color: '#ffbb75', alt: 'A vermilion cable car climbs above a pine forest into sunlight on a ridge of snow and blue granite.' },
   { id: 'solstice', control: 0, color: '#ffd28d', alt: 'A dark sun and its brilliant corona hang over a copper desert of shifting dunes and stone needles.' },
@@ -31,15 +34,16 @@ const shots = [
   { id: 'atrium', control: 0, color: '#ffe5aa', alt: 'Sunlight cuts across a tiled gallery of sandstone arches and a hanging sculpture.' },
   { id: 'velocity', control: 3, color: '#ff9ed4', alt: 'Bands of white, pink and blue light streak down a luminous transit tunnel.' },
 ]
+const featured = new Set(shots.flatMap(({ id }) => scenes[id].dials.flatMap(dial => dial.module ? [dial.module] : [])))
 const number = (value: number) => String(value).padStart(2, '0')
 ---
 <section id="scenes" aria-labelledby="scenes-title">
   <div class="wrap heading">
     <div>
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
-      <h2 id="scenes-title">24 scenes. 90 modules.</h2>
+      <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Move the aurora, bring rain to a paper boat or spin a clockwork walker into motion. Choose any module to try its code.</p>
+    <p>Move a moon across the sun, send a gust through the tulips or lift lanterns above a river. Choose any module to try its code.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {

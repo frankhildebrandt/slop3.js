@@ -6,7 +6,7 @@ test('all scene controls point to public examples and every preview override has
   const linked = new Set<string>()
   const controls = new Set<string>()
   const all = Object.values(scenes)
-  expect(all.filter(scene => scene.api === 'webgl2')).toHaveLength(5)
+  expect(all.filter(scene => scene.api === 'webgl2')).toHaveLength(8)
   expect(all.filter(scene => scene.api !== 'webgl2')).toHaveLength(19)
   for (const scene of all) {
     const defaults = initial(scene)
@@ -33,6 +33,8 @@ test('all scene controls point to public examples and every preview override has
     }
     expect(initial(scene)).toEqual(defaults)
   }
-  expect(linked.size).toEqual(90)
+  const webgl = demos.filter(demo => runtime(demo) === 'WebGL 2').map(demo => demo.id)
+  expect(webgl.filter(id => !linked.has(id))).toEqual([])
+  expect(linked.size).toEqual(100)
   for (const key of Object.keys(previewValues)) expect(controls.has(key), key).toBe(true)
 })

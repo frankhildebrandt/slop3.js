@@ -27,6 +27,8 @@ Use `camera/tracking` for a Y-up aim in radians and `camera/boom` with the calle
 
 Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions and bolt, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
 
+Some examples export separate arrays for different passes. For `webgl/light-shafts`, render `occlusion` into a separate mask and sample it with `rays`. For `webgl/lens-ghosts`, feed `highlights` to `reflections` or the streak pass. For `webgl/fire-particles`, use `fireParticleGlsl` for motion and `fireColorGlsl` for a point sprite. The library creates no render targets.
+
 Keep derivative calls in uniform fragment control flow. Feed continuous coordinates to the wave and rain functions. Read and write separate images for filtered lens effects and sharpening. Use linear RGB for white balance and dim-light vision, display RGB for film stock and grain. Verify control changes after a resize and a context restore. The site test compiles all GLSL examples and reads GPU results before display quantization.
 
 ## Compose WebGPU effects

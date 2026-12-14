@@ -10,9 +10,11 @@ export async function checkGlsl(page) {
   for (const recipe of modules.filter(m => m.import.startsWith('slop3.js/webgl/'))) {
     const source = await import(recipe.import)
     const example = await import('../' + recipe.example)
-    const code = Object.values(example).flat().filter(part => typeof part === 'string')
-    assert.ok(code.length, recipe.example)
-    examples.push({ name: recipe.example, source: code.join('\n') })
+    assert.ok(Object.keys(example).length, recipe.example)
+    for (const [pass, parts] of Object.entries(example)) {
+      assert.ok(Array.isArray(parts) && parts.length && parts.every(part => typeof part === 'string'), recipe.example)
+      examples.push({ name: recipe.example + '#' + pass, source: parts.join('\n') })
+    }
     for (const symbol of recipe.exports) if (typeof source[symbol] === 'string') libraries.push(source[symbol])
   }
   await checkSamples(page, libraries, examples)
@@ -31,7 +33,7 @@ async function checkSamples(page, libraries, examples) {
         expression + ' expected ' + expected + ', got ' + values[i])
     }
   }
-  console.log('Compiled', examples.length, 'standalone GLSL examples and verified', probes.length, 'WebGL 2 probes.')
+  console.log('Compiled', examples.length, 'standalone GLSL source lists and verified', probes.length, 'WebGL 2 probes.')
 }
 
 function measure({ sources, expressions, examples }) {
@@ -51,6 +53,8 @@ function measure({ sources, expressions, examples }) {
     gl.attachShader(program, shader)
     gl.deleteShader(shader)
   }
+  const strip = gl.createTexture()
+  const emission = gl.createTexture()
   const field = gl.createTexture()
   const frame = gl.createFramebuffer()
   const target = gl.createRenderbuffer()
@@ -72,6 +76,8 @@ function measure({ sources, expressions, examples }) {
       precision highp int;
       uniform int probe;
       uniform highp sampler3D field;
+      uniform highp sampler2D strip;
+      uniform highp sampler2D emission;
       out uvec4 result;
       ${sources}
       vec3 sampleAt() {
@@ -85,6 +91,22 @@ function measure({ sources, expressions, examples }) {
     gl.bindTexture(gl.TEXTURE_3D, field)
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 1, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([128]))
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, strip)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 3, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+      new Uint8Array([255, 0, 0, 255, 255, 255, 255, 255, 0, 0, 255, 255]))
+    gl.uniform1i(gl.getUniformLocation(program, 'strip'), 1)
+    gl.activeTexture(gl.TEXTURE2)
+    gl.bindTexture(gl.TEXTURE_2D, emission)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 2, 0, gl.RGBA, gl.FLOAT,
+      new Float32Array([4, 1, 0, 1, 0, 0, 0, 1]))
+    gl.uniform1i(gl.getUniformLocation(program, 'emission'), 2)
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
     gl.bindRenderbuffer(gl.RENDERBUFFER, target)
     gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA32UI, 2, 2)
@@ -102,6 +124,8 @@ function measure({ sources, expressions, examples }) {
       return [r, g, b]
     })
   } finally {
+    gl.deleteTexture(emission)
+    gl.deleteTexture(strip)
     gl.deleteTexture(field)
     gl.deleteRenderbuffer(target)
     gl.deleteFramebuffer(frame)

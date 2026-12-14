@@ -12,7 +12,7 @@ export async function checkLandscapes(page) {
   }, { id, fraction })
   assert.equal(await count('forge'), 0, 'Offscreen scenes must start lazily')
   const names = await page.locator('[data-track]').evaluateAll(items => items.map(item => item.dataset.track))
-  assert.equal(names.length, 24)
+  assert.equal(names.length, 27)
   const style = await page.addStyleTag({ content: '[data-chapter] figcaption { opacity: 0 }' })
   for (const name of names) {
     await move(name, .5)
@@ -36,7 +36,7 @@ export async function checkLandscapes(page) {
   await chapter(names[0]).locator('canvas[data-ready]').waitFor()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1120, height: 760 })
-  for (const name of ['observatory', 'breakwater', 'paperboat', 'sugar', 'aerostat', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool', 'velocity', 'caldera', 'solstice', 'porcelain', 'ocean']) {
+  for (const name of ['orbit', 'windmill', 'lanterns', 'observatory', 'breakwater', 'paperboat', 'sugar', 'aerostat', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool', 'velocity', 'caldera', 'solstice', 'porcelain', 'ocean']) {
     const scene = chapter(name)
     const slider = scene.getByRole('slider')
     const resume = scene.getByRole('button', { name: 'Follow scrolling again' })
@@ -77,5 +77,5 @@ export async function checkLandscapes(page) {
   await move('ruins', .85)
   await frames()
   assert.equal(await count('ruins'), paused)
-  console.log('Verified five WebGL 2 and nineteen WebGPU scenes, reduced motion, scroll, manual control and offscreen suspension.')
+  console.log('Verified eight WebGL 2 and nineteen WebGPU scenes, reduced motion, scroll, manual control and offscreen suspension.')
 }

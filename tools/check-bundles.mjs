@@ -163,3 +163,15 @@ assert.deepEqual(await measure('slop3.js/webgl/film-stock', ['analogFilmGlsl'],
 assert.deepEqual(await measure('slop3.js/webgl/lightning', ['sheetGlowGlsl'],
   ['s3Hash', 's3Bolt']), ['webgl/lightning.js'])
 assert.deepEqual(await measure('slop3.js/webgl/lens-drops', ['lensHashGlsl'], ['s3Drops']), ['webgl/lens-drops.js'])
+
+for (const [effect, first, second, firstFn, secondFn] of [
+  ['lens-ghosts', 'flareBrightGlsl', 'lensGhostsGlsl', 's3FlareBright', 's3LensGhosts'],
+  ['light-shafts', 'shaftMaskGlsl', 'lightShaftsGlsl', 's3ShaftMask', 's3LightShafts'],
+  ['torch-flame', 'torchGlowGlsl', 'torchFlameGlsl', 's3TorchGlow', 's3TorchFlame'],
+  ['fire-particles', 'fireColorGlsl', 'fireParticleGlsl', 's3FireColor', 's3FireParticle'],
+  ['heat-haze', 'heatHazeGlsl', 'heatColumnGlsl', 's3HeatOffset', 's3HeatColumn'],
+]) {
+  const path = 'webgl/' + effect
+  assert.deepEqual(await measure('slop3.js/' + path, [first], [secondFn]), [path + '.js'])
+  assert.deepEqual(await measure('slop3.js/' + path, [second], [firstFn]), [path + '.js'])
+}

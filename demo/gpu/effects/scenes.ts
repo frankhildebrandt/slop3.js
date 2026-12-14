@@ -32,6 +32,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  orbit: {
+    api: 'webgl2', title: 'Ring shadow', start: 3.6,
+    dials: [
+      { label: 'Sunlight', value: 88, module: 'webgl/solar-disc' },
+      { label: 'Totality', value: 34, module: 'webgl/solar-eclipse' },
+      { label: 'Lens ghosts', value: 61, module: 'webgl/lens-ghosts' },
+      { label: 'Light streak', value: 68, module: 'webgl/anamorphic-streak' },
+    ],
+    load: () => import('../../gl/orbit.js'),
+  },
+  windmill: {
+    api: 'webgl2', title: 'Tulip valley', start: 2.4,
+    dials: [
+      { label: 'Valley mist', value: 60, module: 'webgl/aerial-perspective' },
+      { label: 'Gusts', value: 65, module: 'webgl/wind-grass' },
+      { label: 'Sunbeams', value: 76, module: 'webgl/light-shafts' },
+      { label: 'Sails', value: 43 },
+    ],
+    load: () => import('../../gl/windmill.js'),
+  },
+  lanterns: {
+    api: 'webgl2', title: 'River lights', start: 4.8,
+    dials: [
+      { label: 'Firelight', value: 84, module: 'webgl/torch-flame' },
+      { label: 'Sparks', value: 72, module: 'webgl/fire-particles' },
+      { label: 'Heat haze', value: 64, module: 'webgl/heat-haze' },
+      { label: 'Lift', value: 48 },
+    ],
+    load: () => import('../../gl/lanterns.js'),
+  },
   observatory: {
     api: 'webgl2', title: 'Deep sky', start: 4.2,
     dials: [
@@ -304,6 +334,15 @@ export const previewValues: Record<string, Record<number, number>> = {
   'webgl/lens-drops': { 0: 96, 1: 18 },
   'webgl/lens-frost': { 0: 10, 1: 96 },
   'webgl/radial-lens': { 1: 24, 2: 100 },
+  'webgl/solar-disc': { 0: 100, 1: 0 },
+  'webgl/solar-eclipse': { 1: 90 },
+  'webgl/lens-ghosts': { 1: 0, 2: 100, 3: 25 },
+  'webgl/anamorphic-streak': { 1: 0, 2: 20, 3: 100 },
+  'webgl/aerial-perspective': { 0: 90, 2: 28 },
+  'webgl/wind-grass': { 1: 96 },
+  'webgl/light-shafts': { 0: 24, 2: 100 },
+  'webgl/fire-particles': { 1: 100 },
+  'webgl/heat-haze': { 2: 100 },
   'webgl/sun-halo': { 1: 12, 3: 100 },
   'sky-veils': { 2: 100 },
   'horizon-haze': { 3: 86 },

@@ -562,6 +562,86 @@
       "example": "examples/webgl-sun-halo.ts"
     },
     {
+      "import": "slop3.js/webgl/solar-disc",
+      "exports": ["solarDiscGlsl"],
+      "task": "Draw a filtered solar disc with a warm horizon tint.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass the distance between unit directions, disc radius and positive edge half-width in the same chord units. Set warmth, amber tint and transmission in [0,1]. Compute the pixel width before divergent branches. Add the returned linear HDR radiance to the sky.",
+      "example": "examples/webgl-solar-disc.ts"
+    },
+    {
+      "import": "slop3.js/webgl/solar-eclipse",
+      "exports": ["solarEclipseGlsl"],
+      "task": "Shade a dark lunar silhouette and the bright corona around its rim.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Call s3SolarEclipse with linear sky RGB, the dot product of unit view and eclipse directions, coverage and open-sky visibility in [0,1]. The silhouette has a chord radius of .026. Reduce the direct sun separately as coverage increases.",
+      "example": "examples/webgl-solar-eclipse.ts"
+    },
+    {
+      "import": "slop3.js/webgl/lens-ghosts",
+      "exports": ["flareBrightGlsl", "lensGhostsGlsl"],
+      "task": "Extract bright highlights and mirror six spectral lens ghosts around a halo.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Write s3FlareBright(linearRgb, threshold) to a separate texture. Use a nonnegative threshold such as 3 for HDR scenes. Sample this texture with linear filtering and clamp-to-edge in s3LensGhosts(bright, uv). Add a fraction to the original linear color. The two snippets work independently.",
+      "example": "examples/webgl-lens-ghosts.ts"
+    },
+    {
+      "import": "slop3.js/webgl/anamorphic-streak",
+      "exports": ["anamorphicStreakGlsl"],
+      "task": "Stretch highlights along a lens axis with a symmetric 25-tap filter.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Sample a separate highlight texture with s3Streak(bright, uv, stride). Pass the displacement per tap in normalized UV units. For a horizontal streak use vec2(1.5 / width, 0.). Clamp at the edges. For longer streaks repeat into a second target with a larger stride.",
+      "example": "examples/webgl-anamorphic-streak.ts"
+    },
+    {
+      "import": "slop3.js/webgl/aerial-perspective",
+      "exports": ["aerialPerspectiveGlsl"],
+      "task": "Fade distant surfaces through low mist and moving curtains of rain.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 vertex or fragment shader with highp float. Use Y-up meters for the eye, offset from eye to surface and waterline. Pass the base distance opacity, rain and mist in [0,1], horizontal drift in noise coordinates and detail 0, 1 or 2. Skip this atmospheric layer under water. Mix scene color toward fog color by the returned total opacity.",
+      "example": "examples/webgl-aerial-perspective.ts"
+    },
+    {
+      "import": "slop3.js/webgl/wind-grass",
+      "exports": ["windGrassGlsl"],
+      "task": "Bend rooted blades and flower stems with gusts, ripples and frost.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 vertex or fragment shader with highp float. s3GrassBlade returns a local offset in Y-up coordinates. Use signed width and normalized height for the vertex, world XZ for the root and vec3(height, heading in radians, half-width) for shape. Taper width toward the tip. Supply wind in XZ, time in seconds and frost in [0,1]. Add the offset to the root after applying any distance fade.",
+      "example": "examples/webgl-wind-grass.ts"
+    },
+    {
+      "import": "slop3.js/webgl/light-shafts",
+      "exports": ["shaftMaskGlsl", "lightShaftsGlsl"],
+      "task": "Trace sunbeams through gaps in a screen-space occlusion mask.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Render s3ShaftMask with linear sky RGB, pixel UV, sun UV and width/height. Write black on occluders. Sample that separate, clamped texture in s3LightShafts, with reach and jitter in [0,1]. The 40 taps move toward the light. Add the result to the original image. Each pass can be imported independently.",
+      "example": "examples/webgl-light-shafts.ts"
+    },
+    {
+      "import": "slop3.js/webgl/torch-flame",
+      "exports": ["torchFlameGlsl", "torchGlowGlsl"],
+      "task": "Animate a torch flame and a soft flickering glow on billboards.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use unit UVs with y=0 at the base. Supply seconds and a per-flame phase. s3TorchFlame and s3TorchGlow each return straight-alpha linear RGBA. Multiply by alpha once for additive composition. Use a larger quad for the glow, enable depth testing and disable depth writes.",
+      "example": "examples/webgl-torch-flame.ts"
+    },
+    {
+      "import": "slop3.js/webgl/fire-particles",
+      "exports": ["fireParticleGlsl", "fireColorGlsl"],
+      "task": "Move, size and shade rising smoke, embers, flames and drifting sparks.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 vertex and fragment shader with highp float. s3FireParticle takes seed in [0,1), heading in radians, variant, base radius and seconds. Read offset (Y up), size and normalized life. Variants 0 to 5 are flame, smoke, ember, drift, mist and trail. Call s3FireColor with unit sprite coordinates, life, variant, seed and linear tint for variants 3 to 5. It returns straight-alpha linear RGBA without discarding fragments. Include only the snippet needed by each stage.",
+      "example": "examples/webgl-fire-particles.ts"
+    },
+    {
+      "import": "slop3.js/webgl/heat-haze",
+      "exports": ["heatColumnGlsl", "heatHazeGlsl"],
+      "task": "Refract the air above hot orange surfaces with rising turbulence.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. s3HeatColumn samples ten positions below a bottom-up UV in linear HDR color and standard depth with sky at 1. Use separate clamp-to-edge inputs. Pass the resulting heat in [0,1], aspect and elapsed seconds to s3HeatOffset. For a procedural heat field import only heatHazeGlsl. Add the returned offset to the original UV before sampling.",
+      "example": "examples/webgl-heat-haze.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",
