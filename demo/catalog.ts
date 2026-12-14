@@ -151,6 +151,31 @@ export const demos: Entry[] = [
     load: () => import('./core/slots.js'),
   },
   {
+    id: 'lighting/visibility', group: 'Core', title: 'Light Visibility', icon: 'optics',
+    description: 'Probe the open cells beside a hidden lamp. Adjust its reach and the shared test budget.',
+    load: () => import('./core/visibility.js'),
+  },
+  {
+    id: 'lighting/budget', group: 'Core', title: 'Light Budget', icon: 'slots',
+    description: 'Share a fixed number of lights across city blocks. Compare the result with strict nearest-first selection.',
+    load: () => import('./core/budget.js'),
+  },
+  {
+    id: 'lighting/clusters', group: 'Core', title: 'Light Clusters', icon: 'layers',
+    description: 'Combine a dense hillside of lamps. Each ring marks a representative and grows with its cluster.',
+    load: () => import('./core/clusters.js'),
+  },
+  {
+    id: 'lighting/palette', group: 'Core', title: 'Light Palette', icon: 'flame',
+    description: 'Tune the falloff of a row of glowing glass panels and inspect the levels stored in the light field.',
+    load: () => import('./core/palette.js'),
+  },
+  {
+    id: 'lighting/columns', group: 'Core', title: 'Light Columns', icon: 'sections',
+    description: 'Shift the light source across chunk boundaries. Watch the update region grow as its range increases.',
+    load: () => import('./core/columns.js'),
+  },
+  {
     id: 'ranges', group: 'Core', title: 'Range Pool', icon: 'ranges',
     description: 'Release spans of memory and see where the next allocation fits.',
     load: () => import('./core/ranges.js'),
@@ -451,6 +476,21 @@ export const demos: Entry[] = [
     load: () => import('./voxel/coverage.js'),
   },
   {
+    id: 'voxel/ray', group: 'Voxel', title: 'Voxel Ray', icon: 'frustum',
+    description: 'Sweep a beam through a maze. The first wall stops it at the exact face.',
+    load: () => import('./voxel/ray.js'),
+  },
+  {
+    id: 'voxel/reach', group: 'Voxel', title: 'Cell Reach', icon: 'cells',
+    description: 'Move a lamp across the floor plan. Change its range to spill light around corners.',
+    load: () => import('./voxel/reach.js'),
+  },
+  {
+    id: 'voxel/scatter', group: 'Voxel', title: 'Patch Scatter', icon: 'stars',
+    description: 'Scatter lights over a landscape. Vary density and jitter to see which pockets of high ground they occupy.',
+    load: () => import('./voxel/scatter.js'),
+  },
+  {
     id: 'webgpu/terrain-blend', group: 'WebGPU', title: 'Terrain Blend', icon: 'relief',
     description: 'Dither detailed terrain into a distant color survey at streaming boundaries.',
     load: () => import('./gpu/effects/demo.js').then(m => m.effect('terraces', 'terrain-blend')),
@@ -680,6 +720,16 @@ export const demos: Entry[] = [
     id: 'three/particle-instances', group: 'Three.js', title: 'Particle Instances', icon: 'layers',
     description: 'Freeze a rotating burst of colored chips to inspect their transforms, spin and shrinking silhouettes.',
     load: () => import('./three/particle-instances.js'),
+  },
+  {
+    id: 'three/shadow-focus', group: 'Three.js', title: 'Shadow Focus', icon: 'shadow',
+    description: 'Compare free motion with the staircase of snapped shadow samples. Change the texel size or light direction.',
+    load: () => import('./three/shadow-focus.js'),
+  },
+  {
+    id: 'three/capture', group: 'Three.js', title: 'Capture Schedule', icon: 'waves',
+    description: 'Scrub a camera pass. Compare motion, render cost and the frames selected for a new reflection.',
+    load: () => import('./three/capture.js'),
   },
   {
     id: 'three/reshape', group: 'Three.js', title: 'Reshape', icon: 'geometry',

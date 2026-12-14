@@ -218,6 +218,46 @@
       "example": "examples/lighting-slots.ts"
     },
     {
+      "import": "slop3.js/lighting/visibility",
+      "exports": ["LightProbes"],
+      "task": "Find visible light spill near an occluded emitter.",
+      "requires": [],
+      "contract": "Use one instance per view and grid revision. Test the emitter separately first. near searches open neighbours up to the integer reach. cellsPerLight limits expanded cells per call and probes caps distinct center tests across lights. A false result can mean the budget ran out.",
+      "example": "examples/lighting-visibility.ts"
+    },
+    {
+      "import": "slop3.js/lighting/budget",
+      "exports": ["selectLights"],
+      "task": "Select ranked lights with optional spatial separation.",
+      "requires": [],
+      "contract": "Pass sources with a cell tuple in priority order and a nonnegative integer slot count. Positive spacing gives each world-aligned cube a first pick. Remaining slots keep priority order. eligible runs lazily and zero slots skip it entirely.",
+      "example": "examples/lighting-budget.ts"
+    },
+    {
+      "import": "slop3.js/lighting/clusters",
+      "exports": ["clusterLights"],
+      "task": "Merge distant lights into a bounded set of representatives.",
+      "requires": [],
+      "contract": "Pass finite cell positions and a nonnegative integer limit. Cubes double from size two until the result fits. Each group keeps its highest source, preferring earlier inputs on ties. If even the occupied octants exceed the budget, one group remains. Zero slots return no groups.",
+      "example": "examples/lighting-clusters.ts"
+    },
+    {
+      "import": "slop3.js/lighting/palette",
+      "exports": ["lightPalette"],
+      "task": "Encode a linear light falloff as RGBA8 words.",
+      "requires": [],
+      "contract": "Use 1–255 levels, linear RGB and alpha in [0, 1], a positive power and range at least as large as levels. Entry zero is transparent black. Higher entries use (level / range) ** power and constant alpha. Read the Uint32Array as native RGBA8 bytes or pass it to the voxel light field.",
+      "example": "examples/lighting-palette.ts"
+    },
+    {
+      "import": "slop3.js/lighting/columns",
+      "exports": ["lightColumns"],
+      "task": "Find chunk columns touched by six-neighbour lighting.",
+      "requires": [],
+      "contract": "Supply integer cells, a field origin, positive integer width, optional depth and chunk size in cells. Return the source reach as a nonnegative integer. Results are unique chunk coordinates [x, z] ordered by z then x. Coverage uses horizontal Manhattan distance strictly below reach across each overlapping chunk.",
+      "example": "examples/lighting-columns.ts"
+    },
+    {
       "import": "slop3.js/ranges",
       "exports": ["RangePool", "VisibleRanges", "IndexLayout", "bucketSize"],
       "task": "Allocate stable spans, cache index copies or map visible spans to static indices on the CPU.",
@@ -1242,6 +1282,22 @@
       "example": "examples/three-particle-instances.ts"
     },
     {
+      "import": "slop3.js/three/shadow-focus",
+      "exports": ["ShadowFocus"],
+      "task": "Snap an orthographic shadow target and schedule redraws.",
+      "requires": ["three r183"],
+      "contract": "Keep one tracker per shadow map. In a Y-up scene, snap mutates the target with a unit direction toward the light and a world-space texel size. Call refresh with seconds, drift in world units and turn in radians. invalidate waits for daylight and the minimum interval. reset allows an immediate update even at night.",
+      "example": "examples/three-shadow-focus.ts"
+    },
+    {
+      "import": "slop3.js/three/capture",
+      "exports": ["CaptureSchedule", "captureSize"],
+      "task": "Fit an offscreen target and schedule camera captures.",
+      "requires": ["three r183"],
+      "contract": "Give captureSize a positive viewport, two pixel limits and a scale. Only the schedule needs a Three.js camera. Keep one per camera. Use seconds for times and intervals. due also considers frame availability, position and rotation. Call record only after a successful capture with its cost in milliseconds. reset forces the next one.",
+      "example": "examples/three-capture.ts"
+    },
+    {
       "import": "slop3.js/three/reshape",
       "exports": ["reshapeGeometry"],
       "task": "Cut or retessellate static Three.js geometry with material groups and linear attributes.",
@@ -1400,6 +1456,30 @@
       "requires": [],
       "contract": "Use CoverageMask(width, rows, band) with zero-based indices. Call set(x,z,covered) and update() after a batch. Upload the stable mask bytes with nearest filtering and the edge bytes with linear filtering. Only read the arrays. For one-off masks call coverageBand with separate input and output Uint8Arrays. Distances use four neighbors and saturate at the band width.",
       "example": "examples/voxel-coverage.ts"
+    },
+    {
+      "import": "slop3.js/voxel/ray",
+      "exports": ["firstVoxel"],
+      "task": "Find the first solid cell on a finite ray.",
+      "requires": [],
+      "contract": "Use unit cells and a nonzero direction of any length. Supply a nonnegative reach in world units and an occupancy test. A miss or zero direction returns undefined. The hit reports distance, cell and entry axis (X, Y, Z as 0, 1, 2, or -1 inside). Exact ties cross all tied faces with X first.",
+      "example": "examples/voxel-ray.ts"
+    },
+    {
+      "import": "slop3.js/voxel/reach",
+      "exports": ["CellReach"],
+      "task": "Test which voxel faces a flood can reach.",
+      "requires": [],
+      "contract": "Build once per integer origin and layout with a radius of 0–254 cells. Reuse reaches for shorter paths. Only open cells propagate, the final step may land on a solid face. A blocked origin reaches nothing. Storage grows with the cube of the diameter.",
+      "example": "examples/voxel-reach.ts"
+    },
+    {
+      "import": "slop3.js/voxel/scatter",
+      "exports": ["scatterPatches"],
+      "task": "Place seeded swarms on a weighted height map.",
+      "requires": [],
+      "contract": "Use a square Float32 RGBA map with an integer origin and at least two texels per site. R is elevation, G is suitability in [0, 1]. Supply offset candidates, positive spacing, jitter and chance in [0, 1], and stable random samples by cell and lane. BA pairs receive X/Y then Z/weight. Inactive sites have zero weight.",
+      "example": "examples/voxel-scatter.ts"
     },
     {
       "import": "slop3.js/webgpu/terrain-blend",

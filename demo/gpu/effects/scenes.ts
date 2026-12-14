@@ -39,6 +39,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  orrery: {
+    title: 'The Astral Vault', start: 2.7,
+    dials: [
+      { label: 'Sweep', value: 63, module: 'voxel/ray' },
+      { label: 'Reach', value: 74, module: 'voxel/reach' },
+      { label: 'Spill', value: 77, module: 'lighting/visibility' },
+      { label: 'Orbit', value: 52 },
+    ],
+    load: () => import('./orrery.js'),
+  },
+  mooncap: {
+    title: 'Mooncap Grove', start: 3.27,
+    dials: [
+      { label: 'Fireflies', value: 81, module: 'voxel/scatter' },
+      { label: 'Pools', value: 64, module: 'lighting/budget' },
+      { label: 'Breeze', value: 63 },
+      { label: 'Gills', value: 68 },
+    ],
+    load: () => import('./mooncap.js'),
+  },
+  neonport: {
+    title: 'Electric Harbor', start: 2.3,
+    dials: [
+      { label: 'Transit', value: 61, module: 'lighting/columns' },
+      { label: 'Falloff', value: 46, module: 'lighting/palette' },
+      { label: 'Beacons', value: 82, module: 'lighting/clusters' },
+      { label: 'Waves', value: 62 },
+    ],
+    load: () => import('./neonport.js'),
+  },
   viaduct: {
     title: 'Glacier Express', start: 1.85,
     dials: [

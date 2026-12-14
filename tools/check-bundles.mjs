@@ -8,7 +8,8 @@ const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
   'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets',
-  'three/spans', 'three/particle-instances', 'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
+  'three/shadow-focus', 'three/spans', 'three/particle-instances',
+  'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
 async function measure(path, symbols, excludedFunctions = []) {
@@ -56,6 +57,12 @@ async function measure(path, symbols, excludedFunctions = []) {
     assert.deepEqual(chunk.imports, [])
     assert.ok(files.every(file => !file.startsWith('three/')))
   }
+  if (subpath === 'three/capture') {
+    assert.deepEqual(chunk.imports, [])
+    assert.deepEqual(files, [subpath + '.js'])
+    assert.equal(chunk.code.includes('distanceToSquared'), symbols.includes('CaptureSchedule'))
+    assert.equal(chunk.code.includes('Math.floor'), symbols.includes('captureSize'))
+  }
   for (const name of excludedFunctions) assert.ok(!chunk.code.includes(' ' + name + '('), path + ' included ' + name)
   const bytes = Buffer.byteLength(chunk.code)
   const gzip = gzipSync(chunk.code).length
@@ -99,10 +106,14 @@ for (const item of modules) {
   if (effect === 'point-lights') assert.deepEqual(files.sort(), ['webgpu/identifier.js', 'webgpu/point-lights.js'])
   const path = item.import.slice('slop3.js/'.length)
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
+    'voxel/ray', 'voxel/reach', 'voxel/scatter', 'lighting/visibility', 'lighting/palette', 'lighting/columns',
     'geometry/chamfer', 'geometry/billboards', 'animation/particles', 'animation/travel',
     'geometry/clip', 'geometry/subdivide', 'geometry/silhouette', 'animation/quadruped', 'animation/rowing',
     'geometry/cavity', 'geometry/sculpt', 'animation/drape', 'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
     assert.deepEqual(files, [path + '.js'])
+  }
+  if (path === 'lighting/budget' || path === 'lighting/clusters') {
+    assert.deepEqual(files.toSorted(), [path + '.js', 'lighting/region.js'])
   }
   if (path === 'materials/tile-noise') assert.deepEqual(files.sort(), ['materials/hash.js', 'materials/tile-noise.js'])
   if (path === 'animation/buoyancy') assert.deepEqual(files.sort(), ['animation/buoyancy.js', 'webgpu/swell.js'])
@@ -193,6 +204,8 @@ assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureCache'])).s
 assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureStore'])).sort(),
   ['materials/cache-bytes.js', 'materials/texture-store.js'])
 
+await measure('slop3.js/three/capture', ['CaptureSchedule'])
+await measure('slop3.js/three/capture', ['captureSize'])
 await measure('slop3.js/webgpu/film-stock', ['analogFilmWgsl'], ['tealOrange', 'bleachBypass', 'nordicFilm'])
 await measure('slop3.js/webgpu/refraction-window', ['lensRippleWgsl'], ['waterIndex', 'airWindow', 'waterTransmission'])
 await measure('slop3.js/webgpu/solar-disc', ['skyGradientWgsl'], ['solarDisc'])

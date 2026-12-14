@@ -60,12 +60,15 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 48 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All 45 scenes share one WebGPU device with the hero and models in Performance mode. All 45 run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 51 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 158 modules in 48 compositions. The [26 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 166 modules in 51 compositions. The [29 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [The Astral Vault](https://frankhildebrandt.github.io/slop3.js/#scene-orrery) | Sweep a golden beam through a suspended maze. Walls stop the beam. A separate flood follows open passages and powers the lamps. |
+| [Mooncap Grove](https://frankhildebrandt.github.io/slop3.js/#scene-mooncap) | Wake the fireflies. Each swarm starts on the moss, while a fixed set of lights illuminates the ground. |
+| [Electric Harbor](https://frankhildebrandt.github.io/slop3.js/#scene-neonport) | Move the train past the towers. Only blocks within reach pick up its warm reflection. The skyline groups distant rooftop beacons. |
 | [Glacier Express](https://frankhildebrandt.github.io/slop3.js/#scene-viaduct) | Scrub the trip across the viaduct. Each car samples a different point and tangent along the same track. |
 | [The Cloud Clipper](https://frankhildebrandt.github.io/slop3.js/#scene-aether) | Turn the airship to inspect the paired rails around the chamfered cabin and the spinning propellers. |
 | [Phoenix Rising](https://frankhildebrandt.github.io/slop3.js/#scene-firebird) | Unfold the wings against an eclipse. Each ember uses a staggered quad and a reusable particle slot. |
@@ -174,6 +177,11 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Select one of 20 tileable PBR samplers | `slop3.js/materials/presets` | [Green marble](examples/materials-presets.ts) |
 | Cache finished images in memory or IndexedDB | `slop3.js/materials/cache` | [Cached floor](examples/materials-cache.ts) |
 | Crossfade a limited set of lights | `slop3.js/lighting/slots` | [LightSlots](examples/lighting-slots.ts) |
+| Find visible light spill near an occluded emitter | `slop3.js/lighting/visibility` | [LightProbes](examples/lighting-visibility.ts) |
+| Select ranked lights with optional spatial separation | `slop3.js/lighting/budget` | [selectLights](examples/lighting-budget.ts) |
+| Merge distant lights into a bounded set of representatives | `slop3.js/lighting/clusters` | [clusterLights](examples/lighting-clusters.ts) |
+| Encode a linear light falloff as RGBA8 words | `slop3.js/lighting/palette` | [lightPalette](examples/lighting-palette.ts) |
+| Find chunk columns touched by six-neighbour lighting | `slop3.js/lighting/columns` | [lightColumns](examples/lighting-columns.ts) |
 | Reuse contiguous ranges and plan visibility | `slop3.js/ranges` | [RangePool](examples/ranges.ts) |
 | Build indexed cuboids with atlas UVs | `slop3.js/voxel/surfaces` | [SurfaceBuffer](examples/voxel-surfaces.ts) |
 | Pack voxel attributes and generate matching WGSL | `slop3.js/voxel/vertices` | [VoxelVertices](examples/voxel-vertices.ts) |
@@ -225,6 +233,9 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Blend a filtered 3D light volume into direct illumination at open and sheltered surfaces | `slop3.js/webgpu/light-volume` | [lightVolumeWgsl](examples/webgpu-light-volume.ts) |
 | Soften projected shadows with four comparison taps and an explicit bias | `slop3.js/webgpu/shadow-filter` | [shadowFilterWgsl](examples/webgpu-shadow-filter.ts) |
 | Track resident grid cells and rebuild a narrow signed distance band around changed coverage | `slop3.js/voxel/coverage` | [coverageBand](examples/voxel-coverage.ts) |
+| Find the first solid cell on a finite ray | `slop3.js/voxel/ray` | [firstVoxel](examples/voxel-ray.ts) |
+| Test which voxel faces a flood can reach | `slop3.js/voxel/reach` | [CellReach](examples/voxel-reach.ts) |
+| Place seeded swarms on a weighted height map | `slop3.js/voxel/scatter` | [scatterPatches](examples/voxel-scatter.ts) |
 | Dither detailed terrain into a distant color survey at streaming boundaries | `slop3.js/webgpu/terrain-blend` | [terrainBlendWgsl](examples/webgpu-terrain-blend.ts) |
 | Bake seamless grayscale noise from seeded periodic grids | `slop3.js/materials/tile-noise` | [tileNoise](examples/materials-tile-noise.ts) |
 | Reconstruct world-space normals from a slope map without storing mesh tangents | `slop3.js/webgpu/tangent-normal` | [tangentNormalWgsl](examples/webgpu-tangent-normal.ts) |
@@ -323,6 +334,8 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Build a rod or a rectangular beam between two 3D endpoints | `slop3.js/three/spans` | [rodBetween](examples/three-spans.ts) |
 | Merge temporary geometries into a single mesh per material reference | `slop3.js/three/assembly` | [Assembly](examples/three-assembly.ts) |
 | Write moving colored particles into one Three.js instanced mesh | `slop3.js/three/particle-instances` | [ParticleInstances](examples/three-particle-instances.ts) |
+| Snap an orthographic shadow target and schedule redraws | `slop3.js/three/shadow-focus` | [ShadowFocus](examples/three-shadow-focus.ts) |
+| Fit an offscreen target and schedule camera captures | `slop3.js/three/capture` | [CaptureSchedule, captureSize](examples/three-capture.ts) |
 | Cut or retessellate static Three.js geometry with material groups and linear attributes | `slop3.js/three/reshape` | [reshapeGeometry](examples/three-reshape.ts) |
 | Measure a morphed skin in bind space by height and dominant joints | `slop3.js/three/bind-bounds` | [BindBounds](examples/three-bind-bounds.ts) |
 | Convert indexed surface arrays into a Three.js skin with smooth UV seams | `slop3.js/three/skin-geometry` | [skinGeometry](examples/three-skin-geometry.ts) |
@@ -357,6 +370,28 @@ if (span) {
 ```
 
 This works in Node and browsers. The package has no default aggregate import. A bundler can remove the other exports of the selected module.
+
+## Light a voxel scene
+
+A direct ray, a flood and a visibility probe answer different questions. Use [firstVoxel](examples/voxel-ray.ts) to find the first wall along a finite ray. Use [CellReach](examples/voxel-reach.ts) for several targets near one origin. Use [LightProbes](examples/lighting-visibility.ts) to check if light from a hidden source can spill into an open cell you see. Rebuild these caches when the view or layout changes.
+
+```ts
+import { selectLights } from 'slop3.js/lighting/budget'
+
+const ranked = [
+  { id: 'door', cell: [1, 1, 2] },
+  { id: 'sign', cell: [2, 2, 3] },
+  { id: 'pier', cell: [14, 0, 5] },
+] as const
+const lights = selectLights(ranked, 2, { spacing: 8 })
+console.log(lights.map(light => light.id)) // ['door', 'pier']
+```
+
+Pass a costly visibility check as `eligible`. Selection stops once the budget is full. For distant lights, [clusterLights](examples/lighting-clusters.ts) keeps one high source per cube and reports the group size. For large swarms, [scatterPatches](examples/voxel-scatter.ts) stores sites in spare texture channels. [Mooncap Grove](demo/gpu/effects/mooncap/garden.ts) gives only selected sites a larger pool of light.
+
+Use [lightColumns](examples/lighting-columns.ts) to find the chunks a source can affect. Include the old and new position when a light moves. [lightPalette](examples/lighting-palette.ts) packs linear intensities as RGBA8. Supply one palette for every source tone used by [VoxelLightField](src/lighting/voxel-field.ts).
+
+For Three.js, [ShadowFocus](examples/three-shadow-focus.ts) stabilizes a directional shadow map. A successful `refresh` commits the new pose. [CaptureSchedule](examples/three-capture.ts) handles reflections and other offscreen passes. Call `record` after drawing and use `reset` if the target was replaced. Import `captureSize` alone to fit a target without loading the camera code or Three.js. Times use seconds, measured render cost uses milliseconds.
 
 ## Follow a route
 
@@ -631,7 +666,7 @@ Read stdin with `-`. Entry points default to `vertex` and `fragment`. The comman
 
 Keep bindings in group 0 and check that the buffer layout matches std140. For generated intermediate textures use `--offscreen` to preserve WGSL row order. Canvas passes use the full drawing-buffer height. Supply known mip counts with `--levels sky=7`. The converter handles raw 2D depth loads with integer coordinates separately from comparison sampling. Keep these in separate shaders. Specialize override constants before conversion. Storage buffers, compute passes and render bundles require a renderer-specific implementation.
 
-The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 26 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
+The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 29 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
 
 [Light speed](demo/gpu/effects/velocity.ts) needs light above 1.6 for its heat distortion. On devices without float attachments it stores linear radiance divided by 8 and exposure divided by 2 in RGB10_A2 targets. Pass 8 as the final argument to `adaptScaled` and `heatHazeScaled` to recover the original scene units. Decode the old exposure before metering and encode the new value again. For floating-point textures use 1 for both scales. The original `adapt` and `heatHaze` functions still expect linear HDR input.
 
