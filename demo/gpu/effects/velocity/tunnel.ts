@@ -73,6 +73,6 @@ export const tunnel = /* wgsl */ `
     let haze = vec3f(.12,.084,.27)*pow(t*.011,1.45);
     let core = vec3f(3.8,.9,.34) * center;
     let power = .89 + .38*cos(eye.z*.13);
-    return Surface(vec4f((c+halo+haze+core)*power,1.),depthOf(t));
+    return Surface(vec4f((c+halo+haze+core)*power/u.radianceScale,1.),depthOf(t));
   }
 `

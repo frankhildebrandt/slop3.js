@@ -7,7 +7,7 @@ export type Target = ReturnType<typeof storage> & { width: number, height: numbe
 export class Targets {
   private readonly surfaces = new Set<Target>()
   private readonly buffers = new Map<Target, WebGLFramebuffer>()
-  private readonly hdr: boolean
+  readonly hdr: boolean
 
   constructor(private readonly gl: WebGL2RenderingContext) {
     this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))
@@ -17,7 +17,8 @@ export class Targets {
     const gl = this.gl
     const target = { ...storage(gl, gl.TEXTURE_2D), width, height }
     this.surfaces.add(target)
-    const internal = format === 'depth32float' ? gl.DEPTH_COMPONENT32F : this.hdr ? gl.RGBA16F : gl.RGBA8
+    const internal = format === 'depth32float' ? gl.DEPTH_COMPONENT32F
+      : format === 'rgb10a2unorm' ? gl.RGB10_A2 : this.hdr ? gl.RGBA16F : gl.RGBA8
     gl.texStorage2D(target.target, 1, internal, width, height)
     return target
   }

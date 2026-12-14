@@ -50,7 +50,7 @@ async function checkLimitedWebGL(page, url) {
     }
   })
   for (const id of ['three/batches', 'three/sky-probe', 'three/fullscreen-passes', 'three/directional-shadows',
-    'voxel/sections', 'webgpu/screen-light']) {
+    'voxel/sections', 'webgpu/screen-light', 'webgpu/auto-exposure', 'webgpu/heat-haze']) {
     await page.goto(url + 'snippets/' + id + '/')
     const canvas = page.locator('#viewport[data-ready] canvas[data-backend="webgl2"]')
     await canvas.waitFor()

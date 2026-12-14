@@ -422,7 +422,7 @@
       "exports": ["adaptWgsl"],
       "task": "Meter HDR luminance on the GPU and adapt exposure over time.",
       "requires": ["WebGPU device"],
-      "contract": "Render one invocation into a 1×1 float target. Supply linear HDR color, previous exposure, elapsed seconds and a valid flag. Reset on camera cuts and when history is missing. Swap two small textures so the current source is never the target. Multiply linear color by the result before tone mapping.",
+      "contract": "Render one invocation into a 1×1 float target. Supply linear HDR color, previous exposure, elapsed seconds and a valid flag. Reset on camera cuts and when history is missing. Swap two small textures so the current source is never the target. Multiply linear color by the result before tone mapping. For a scene stored as radiance / scale, use adaptScaled with scale as the last argument. Decode the previous exposure separately. See the example for a normalized target with exposureScale 2.",
       "example": "examples/webgpu-auto-exposure.ts"
     },
     {
@@ -430,7 +430,7 @@
       "exports": ["heatHazeWgsl"],
       "task": "Refract the air above bright, hot surfaces in an HDR image.",
       "requires": ["WebGPU device"],
-      "contract": "Use a linear HDR texture with warm highlights above 1.6, a linear clamp sampler and matching non-reversed WebGPU depth. Supply top-left UV and time in seconds. The return value is a UV for the color lookup. Use original UV for depth and camera motion. In 'inline' mode update var p using scene, linearSampler, z, at, size and clock in the calling function.",
+      "contract": "Use a linear HDR texture with warm highlights above 1.6, a linear clamp sampler and matching non-reversed WebGPU depth. Supply top-left UV and time in seconds. The return value is a UV for the color lookup. Use original UV for depth and camera motion. For a scene stored as radiance / scale, call heatHazeScaled with scale as the last argument. In 'inline' mode update var p using scene, linearSampler, z, at, size and clock in the calling function.",
       "example": "examples/webgpu-heat-haze.ts"
     },
     {

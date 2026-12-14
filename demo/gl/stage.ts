@@ -42,6 +42,8 @@ export class GlStage implements Stage<GlBinding, Target, Layer> {
     return field
   }
 
+  get normalizedColor() { return !this.targets.hdr }
+
   target(width: number, height: number, format: TargetFormat = 'rgba16float') {
     return this.targets.create(width, height, format)
   }

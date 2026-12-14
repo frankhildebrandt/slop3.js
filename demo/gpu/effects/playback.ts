@@ -45,6 +45,7 @@ interface Playback<T, L> {
 /** Keep simulation, camera cuts and history invalidation identical on both backends. */
 export function playback<T, L>(canvas: { width: number, height: number }, scene: GpuScene, stage: Playback<T, L>, resize: Resize<T, L>) {
   const values = new Float32Array(16)
+  values[7] = 1
   let render: Draw<T, L> | undefined
 
   function submit(frame: Frame, time: number, start: boolean) {

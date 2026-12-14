@@ -14,9 +14,9 @@ test('post effects can be combined without resource declarations or duplicate en
     depthOfFieldWgsl(), surfaceLightWgsl(), combineLightWgsl]
   const wgsl = sources.join('\n')
   const names = Array.from(wgsl.matchAll(/fn (\w+)\(/g), match => match[1])
-  expect(new Set(names)).toEqual(new Set(['sunMist', 'mirrorRay', 'temporal', 'adapt', 'heatHaze', 'motionBlur',
+  expect(new Set(names)).toEqual(new Set(['sunMist', 'mirrorRay', 'temporal', 'adapt', 'adaptScaled', 'heatHaze', 'heatHazeScaled', 'motionBlur',
     'depthOfField', 'surfaceLight', 'combineLight']))
-  expect(names).toHaveLength(9)
+  expect(names).toHaveLength(11)
   expect(wgsl).not.toMatch(/@binding|@group|@fragment|@vertex/)
 })
 
@@ -41,6 +41,12 @@ test('depth of field changes the sampling disk without requiring a motion pass',
   expect(depthOfFieldWgsl()).not.toContain('reprojection')
   expect(motionBlurWgsl()).not.toContain('texture_depth')
   expect(heatHazeWgsl()).not.toContain('reprojection')
+})
+
+test('normalized color buffers can restore the luminance used for metering and heat', () => {
+  expect(adaptWgsl).toContain('return adaptScaled(scene, previous, elapsed, valid, 1.0)')
+  expect(heatHazeWgsl()).toContain('return heatHazeScaled(scene, linearSampler, z, at, clock, 1.0)')
+  expect(heatHazeWgsl('inline')).not.toContain('radianceScale')
 })
 
 test('temporal effects support history reset and never own their input textures', () => {
