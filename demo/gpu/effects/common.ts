@@ -1,6 +1,13 @@
 import type { ImageSource } from './stage.js'
 
-/** A shared full-screen triangle. Coordinates at the fragment stage start at the top left. */
+/** Share the same full-screen triangle with the translated fragment passes. */
+export const fullscreenVertex = /* wgsl */ `
+  @vertex fn vertex(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u));
+    return vec4f(p * 2. - 1., 0., 1.);
+  }
+`
+
 export const common = /* wgsl */ `
   diagnostic(off, derivative_uniformity);
   struct Controls {
@@ -9,10 +16,7 @@ export const common = /* wgsl */ `
   }
   @group(0) @binding(0) var<uniform> u: Controls;
 
-  @vertex fn vertex(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
-    let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u));
-    return vec4f(p * 2. - 1., 0., 1.);
-  }
+  ${fullscreenVertex}
 
   fn screen(pixel: vec2f) -> vec2f {
     return (pixel - u.size * .5) / u.size.y * vec2f(1., -1.);

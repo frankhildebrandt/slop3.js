@@ -59,7 +59,8 @@ for (const entry of catalog.modules) {
   assert.ok(modules.includes('href="' + demo + '"'), 'Missing catalog demo: ' + id)
   assert.ok(snippet.includes('data-scene="' + id + '"') && snippet.includes('id="viewport"'), 'Missing live example: ' + id)
   assert.ok(!snippet.includes('Open live demo'), 'Live examples must run next to the source: ' + id)
-  assert.equal(snippet.includes('data-renderer'), entry.requires.includes('WebGPU device'), 'Rendering modes: ' + id)
+  const dual = entry.requires.includes('WebGPU device') || effects.includes(id) && entry.requires.includes('WebGL 2 context')
+  assert.equal(snippet.includes('data-renderer'), dual, 'Rendering modes: ' + id)
   if (entry.requires.includes('WebGL 2 context')) assert.ok(snippet.includes('WebGL 2'), id)
   if (entry.requires.includes('WebGPU device') || entry.requires.includes('WebGL 2 context')) {
     assert.ok(snippet.includes('art/demos/' + id.replaceAll('/', '-') + '.webp'), 'Missing fallback: ' + id)

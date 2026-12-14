@@ -53,8 +53,7 @@ const windows = /* glsl */ `
 const post = source('#define S3_DEPTH_ALPHA', optics, perspective, tracery, windows, normals, contact, bounce, shafts, /* glsl */ `
   void main() {
     vec2 uv = gl_FragCoord.xy / size;
-    mat4 lens = cameraLens(2. * focal * stageScale(), planes);
-    lens[2].xy = -2. * origin() * vec2(size.y / size.x,1.);
+    mat4 lens = cameraLens(2. * focal * stageScale(), planes, origin());
     vec3 p = s3ViewPosition(uv, s3DepthAt(source,uv), inverse(lens));
     vec3 normal = stoneNormal(source,uv,p,inverse(lens));
     vec3 lamp = normalize(vec3(.79,.46,.39));

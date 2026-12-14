@@ -1,12 +1,11 @@
 import { awaitingRestore, recover } from '../../../demo/gl/recover.js'
-import { glView } from '../../../demo/gl/render.js'
 import { landscape, type Frame } from '../../../demo/gpu/effects/render.js'
 import { initial, scenes } from '../../../demo/gpu/effects/scenes.js'
 import { fresh } from './models.js'
 import { motion } from './motion.js'
 
 /** Start compilation just before a chapter enters the viewport. Frames are scheduled only while visible. */
-export function landscapes(api: 'webgpu' | 'webgl2', device: GPUDevice | undefined, signal: AbortSignal,
+export function landscapes(device: GPUDevice | undefined, signal: AbortSignal, frames: Map<string, Frame>,
   playing: () => boolean, fail?: (error: unknown) => void) {
   let revision = 0
   const invalidate = () => { revision++ }
@@ -44,9 +43,8 @@ export function landscapes(api: 'webgpu' | 'webgl2', device: GPUDevice | undefin
       }
     }
   }, { rootMargin: '256px 0px' })
-  for (const track of document.querySelectorAll<HTMLElement>(`[data-track][data-api="${api}"]`)) {
+  for (const track of document.querySelectorAll<HTMLElement>('[data-track]')) {
     track.dataset.journey = ''
-    track.querySelector<HTMLElement>('[data-scene-api]')!.textContent = device ? 'WebGPU' : 'WebGL 2'
     signal.addEventListener('abort', () => { delete track.dataset.journey })
     observer.observe(track)
   }
@@ -59,16 +57,20 @@ export function landscapes(api: 'webgpu' | 'webgl2', device: GPUDevice | undefin
   async function mount(canvas: HTMLCanvasElement, signal: AbortSignal, failed: (error: unknown) => void) {
     const id = canvas.dataset.landscape!
     const scene = scenes[id]
-    const view = scene.api === 'webgl2'
-      ? await glView(canvas, scene, signal)
-      : device ? await landscape(device, gpuContext(canvas), scene, signal)
-        : await (await import('../../../demo/gl/landscape.js')).glLandscape(canvas, id, scene, signal)
+    const view = device ? await landscape(device, gpuContext(canvas), id, signal)
+      : await (await import('../../../demo/gl/landscape.js')).glLandscape(canvas, id, signal)
     const dispose = view.destroy
     if (signal.aborted) return dispose()
     signal.addEventListener('abort', dispose)
-    const frame: Frame = { time: scene.start, travel: .5, look: [0, 0], values: initial(scene) }
+    const saved = frames.get(id)
+    const frame: Frame = saved ?? { time: scene.start, travel: .5, look: [0, 0], values: initial(scene) }
+    const start = frame.time
+    frames.set(id, frame)
     const target = [0, 0]
     const chapter = canvas.closest<HTMLElement>('[data-chapter]')!
+    const badge = chapter.querySelector<HTMLElement>('[data-scene-api]')!
+    badge.textContent = device ? 'WebGPU' : 'WebGL 2'
+    signal.addEventListener('abort', () => { badge.textContent = 'Still' })
     const track = chapter.parentElement!
     if (device) releases.set(track, () => {
       view.release()
@@ -101,7 +103,7 @@ export function landscapes(api: 'webgpu' | 'webgl2', device: GPUDevice | undefin
         }
         for (let i = 0; i < 2; i++) frame.look[i] += (target[i] - frame.look[i]) * gain
       }
-      frame.time = time + scene.start
+      frame.time = start + time
       return frame
     }, signal, failed)
     requests.add(request)
@@ -118,7 +120,7 @@ export function landscapes(api: 'webgpu' | 'webgl2', device: GPUDevice | undefin
       dial.focus({ preventScroll: true })
       request()
     }, { signal })
-    tune(dial.valueAsNumber)
+    if (!saved) tune(dial.valueAsNumber)
 
     canvas.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse' || !playing()) return

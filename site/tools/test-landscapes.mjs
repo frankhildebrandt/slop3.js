@@ -1,6 +1,60 @@
 import assert from 'node:assert/strict'
 
-export async function checkLandscapes(page, api = 'webgpu') {
+/** Read each reduced-motion frame before the browser clears its drawing buffer. */
+function sampleFrames() {
+  const images = window.firstFrames = {}
+  const total = document.querySelectorAll('[data-track]').length
+  const sample = document.createElement('canvas')
+  sample.width = 128
+  sample.height = 72
+  const ctx = sample.getContext('2d', { willReadFrequently: true })
+  const observer = new MutationObserver(changes => {
+    for (const { target } of changes) {
+      const name = target.dataset.landscape
+      if (!name || images[name] || !target.hasAttribute('data-ready')) continue
+      ctx.drawImage(target, 0, 0, sample.width, sample.height)
+      const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data
+      images[name] = Array.from(pixels.filter((_, i) => i % 4 !== 3))
+      if (Object.keys(images).length === total) observer.disconnect()
+    }
+  })
+  observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['data-ready'] })
+}
+
+/** Capture a moving camera away from its start pose, then compare it after a device loss and retry. */
+export async function pauseRace(page) {
+  const race = page.locator('[data-chapter="rush"]')
+  const canvas = race.locator('canvas[data-ready][data-backend="webgpu"]')
+  await race.scrollIntoViewIfNeeded()
+  await canvas.waitFor()
+  const start = await page.evaluate(() => {
+    window.captureScene = 'rush'
+    return window.drawCounts.rush
+  })
+  await race.getByRole('button', { name: 'Play all scenes' }).click()
+  await page.waitForFunction(n => window.drawCounts.rush > n + 3, start)
+  await race.getByRole('button', { name: 'Pause all scenes' }).click()
+  await page.evaluate(() => {
+    window.pausedRace = window.frame
+    delete window.frame
+  })
+  return async () => {
+    await page.getByRole('button', { name: 'Performance', exact: true }).click()
+    await page.waitForSelector('[data-renderer="webgpu"]')
+    await race.scrollIntoViewIfNeeded()
+    await canvas.waitFor()
+    assert.ok(await page.evaluate(() => {
+      const same = window.frame?.length > 1000 && window.pausedRace === window.frame
+      delete window.captureScene
+      delete window.pausedRace
+      delete window.frame
+      return same
+    }), 'Restore the paused race after device loss')
+  }
+}
+
+export async function checkLandscapes(page, api = 'webgpu', reference) {
+  await page.evaluate(sampleFrames)
   const count = name => page.evaluate(id => window.drawCounts[id] ?? 0, name)
   const chapter = id => page.locator('[data-chapter="' + id + '"]')
   const frames = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -21,9 +75,9 @@ export async function checkLandscapes(page, api = 'webgpu') {
     await frames()
     const number = await count(name)
     const canvas = area.locator('canvas')
-    const expected = api === 'webgl2' || await area.locator('..').getAttribute('data-api') === 'webgl2' ? 'webgl2' : 'webgpu'
-    assert.equal(await canvas.getAttribute('data-backend'), expected, name)
-    assert.equal(await area.locator('[data-scene-api]').textContent(), expected === 'webgl2' ? 'WebGL 2' : 'WebGPU')
+    assert.ok(await canvas.evaluate((el, api) => !!el.getContext(api), api), name + ' must use ' + api)
+    assert.equal(await canvas.getAttribute('data-backend'), api, name)
+    assert.equal(await area.locator('[data-scene-api]').textContent(), api === 'webgl2' ? 'WebGL 2' : 'WebGPU')
     const first = await canvas.screenshot()
     await frames()
     assert.equal(await count(name), number, 'Unexpected motion for ' + name)
@@ -32,6 +86,15 @@ export async function checkLandscapes(page, api = 'webgpu') {
     await frames()
     assert.ok(!first.equals(await canvas.screenshot()), 'No response to input in ' + name)
     assert.deepEqual(await page.evaluate(() => window.gpuErrors), [])
+  }
+  const images = await page.evaluate(() => window.firstFrames)
+  for (const name of names) {
+    const pixels = images[name]
+    assert.ok(pixels?.length && pixels.some(channel => channel > 16), 'Empty frame for ' + name)
+    if (!reference) continue
+    const expected = reference[name]
+    const error = pixels.reduce((sum, channel, i) => sum + Math.abs(channel - expected[i]), 0) / pixels.length
+    assert.ok(error < 1, name + ' mean RGB error between rendering modes: ' + error)
   }
   await style.evaluate(element => element.remove())
   assert.equal(await chapter(names[0]).locator('canvas[data-ready]').count(), 0, 'Offscreen target should be released')
@@ -81,4 +144,5 @@ export async function checkLandscapes(page, api = 'webgpu') {
   await frames()
   assert.equal(await count('ruins'), paused)
   console.log('Verified 33 scenes with', api, 'including reduced motion, scroll, controls and offscreen suspension.')
+  return images
 }

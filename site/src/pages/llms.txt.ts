@@ -11,6 +11,7 @@ export function GET({ site }: APIContext) {
     '',
     `Install with \`${install}\`. Use \`npx --no-install slop3 list\` and \`npx --no-install slop3 show <module>\` offline.`,
     'Use render/backend for full-quality WebGPU with automatic WebGL 2 recovery or forced WebGL 2. Each backend owns a fresh canvas. Compile complete group-zero WGSL passes at build time with slop3 glsl and optional naga-wasm@31.1.0. Use webgl/program for the output, webgl/multisample for a color-only resolve, webgl/batches or voxel/webgl-sections for geometry.',
+    'All 33 scenes support WebGPU and WebGL 2. GLSL effect previews offer Download WGSL passes on WebGPU. WGSL effect previews offer Download GLSL passes on WebGL 2. The recipe describes the original source.',
     'Choose the smallest matching import. Read its requirements and contract before copying the example. Use public subpaths only.',
     '',
     '## Reference',

@@ -10,26 +10,26 @@ interface SceneBase {
   title: string
   start: number
   dials: Dial[]
+  history?: boolean
 }
 
-export interface GlProgram {
+export interface ScreenProgram {
   fragment: string
   post?: string
   historySeconds?: number
 }
 
-export interface GlScene extends SceneBase {
-  api: 'webgl2'
-  load(): Promise<{ default: GlProgram }>
+export interface GlslScene extends SceneBase {
+  language: 'glsl'
+  load(): Promise<{ default: ScreenProgram }>
 }
 
-export interface GpuScene extends SceneBase {
-  api?: 'webgpu'
-  history?: boolean
+interface WgslScene extends SceneBase {
+  language?: 'wgsl'
   load(): Promise<{ default: Program | Compose }>
 }
 
-export type Scene = GlScene | GpuScene
+export type Scene = GlslScene | WgslScene
 
 export interface Program {
   fragment: string
@@ -39,7 +39,7 @@ export interface Program {
 
 export const scenes: Record<string, Scene> = {
   morpho: {
-    api: 'webgl2', title: 'Blue morpho', start: 2.4,
+    language: 'glsl', title: 'Blue morpho', start: 2.4,
     dials: [
       { label: 'Focus point', value: 52, module: 'webgl/autofocus' },
       { label: 'Aperture', value: 74, module: 'webgl/depth-of-field' },
@@ -49,7 +49,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/morpho.js'),
   },
   rush: {
-    api: 'webgl2', title: 'Photon run', start: 3.1,
+    language: 'glsl', title: 'Photon run', start: 3.1,
     dials: [
       { label: 'Camera depth', value: 54, module: 'webgl/view-depth' },
       { label: 'Shutter', value: 63, module: 'webgl/motion-blur' },
@@ -59,7 +59,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/rush.js'),
   },
   vault: {
-    api: 'webgl2', title: 'Sun vault', start: 4.2,
+    language: 'glsl', title: 'Sun vault', start: 4.2,
     dials: [
       { label: 'Stone relief', value: 67, module: 'webgl/depth-normals' },
       { label: 'Contact shadows', value: 90, module: 'webgl/contact-shadows' },
@@ -69,7 +69,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/vault.js'),
   },
   mantas: {
-    api: 'webgl2', title: 'Manta passage', start: 3.7,
+    language: 'glsl', title: 'Manta passage', start: 3.7,
     dials: [
       { label: 'Dive depth', value: 57, module: 'webgl/refraction-window' },
       { label: 'Swell', value: 62, module: 'webgl/ocean-waves' },
@@ -79,7 +79,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/mantas.js'),
   },
   metro: {
-    api: 'webgl2', title: 'Midnight tram', start: 5.3,
+    language: 'glsl', title: 'Midnight tram', start: 5.3,
     dials: [
       { label: 'Wet pavement', value: 86, module: 'webgl/wet-ground' },
       { label: 'Raindrops', value: 69, module: 'webgl/rain-impacts' },
@@ -89,7 +89,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/metro.js'),
   },
   tides: {
-    api: 'webgl2', title: 'Jade atoll', start: 2.9,
+    language: 'glsl', title: 'Jade atoll', start: 2.9,
     dials: [
       { label: 'Tide', value: 56, module: 'webgl/coast-depth' },
       { label: 'Surf', value: 79, module: 'webgl/shore-foam' },
@@ -99,7 +99,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/tides.js'),
   },
   orbit: {
-    api: 'webgl2', title: 'Ring shadow', start: 3.6,
+    language: 'glsl', title: 'Ring shadow', start: 3.6,
     dials: [
       { label: 'Sunlight', value: 88, module: 'webgl/solar-disc' },
       { label: 'Totality', value: 34, module: 'webgl/solar-eclipse' },
@@ -109,7 +109,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/orbit.js'),
   },
   windmill: {
-    api: 'webgl2', title: 'Tulip valley', start: 2.4,
+    language: 'glsl', title: 'Tulip valley', start: 2.4,
     dials: [
       { label: 'Valley mist', value: 60, module: 'webgl/aerial-perspective' },
       { label: 'Gusts', value: 65, module: 'webgl/wind-grass' },
@@ -119,7 +119,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/windmill.js'),
   },
   lanterns: {
-    api: 'webgl2', title: 'River lights', start: 4.8,
+    language: 'glsl', title: 'River lights', start: 4.8,
     dials: [
       { label: 'Firelight', value: 84, module: 'webgl/torch-flame' },
       { label: 'Sparks', value: 72, module: 'webgl/fire-particles' },
@@ -129,7 +129,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/lanterns.js'),
   },
   observatory: {
-    api: 'webgl2', title: 'Deep sky', start: 4.2,
+    language: 'glsl', title: 'Deep sky', start: 4.2,
     dials: [
       { label: 'Starlight', value: 75, module: 'webgl/starfield' },
       { label: 'Curtains', value: 62, module: 'webgl/aurora' },
@@ -139,7 +139,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/observatory.js'),
   },
   breakwater: {
-    api: 'webgl2', title: 'Storm signal', start: 2.8,
+    language: 'glsl', title: 'Storm signal', start: 2.8,
     dials: [
       { label: 'Turbulence', value: 55, module: 'webgl/sky-noise' },
       { label: 'Storm cover', value: 68, module: 'webgl/cloud-density' },
@@ -149,7 +149,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/breakwater.js'),
   },
   paperboat: {
-    api: 'webgl2', title: 'Paper voyage', start: 3.2,
+    language: 'glsl', title: 'Paper voyage', start: 3.2,
     dials: [
       { label: 'Current', value: 61, module: 'webgl/water-waves' },
       { label: 'Rain', value: 52, module: 'webgl/rain-rings' },
@@ -159,7 +159,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/paperboat.js'),
   },
   sugar: {
-    api: 'webgl2', title: 'Candy chrome', start: 6.4,
+    language: 'glsl', title: 'Candy chrome', start: 6.4,
     dials: [
       { label: 'Film stock', value: 32, module: 'webgl/film-stock' },
       { label: 'Temperature', value: 57, module: 'webgl/color-balance' },
@@ -169,7 +169,7 @@ export const scenes: Record<string, Scene> = {
     load: () => import('../../gl/sugar.js'),
   },
   aerostat: {
-    api: 'webgl2', title: 'Balloon valley', start: 2.7,
+    language: 'glsl', title: 'Balloon valley', start: 2.7,
     dials: [
       { label: 'Rain on glass', value: 28, module: 'webgl/lens-drops' },
       { label: 'Frost', value: 54, module: 'webgl/lens-frost' },

@@ -19,11 +19,19 @@ const camera = /* glsl */ `
 `
 
 const fragment = source(camera, shapes, skyNoiseGlsl, depthEncoding, skyline, circuit, racer, /* glsl */ `
+  /** Center the pixel before adding subpixel jitter to preserve the narrow hull stripes. */
+  vec2 samplePoint(vec2 jitter) {
+    #ifdef GL_ES
+      return (gl_FragCoord.xy + jitter - .5 * size) / size.y;
+    #else
+      return (fma(vec2(-.5), size, gl_FragCoord.xy) + jitter) / size.y;
+    #endif
+  }
   void main() {
     float meters = time * pace + 29. * travel + 6. * dial.w + 3.25;
     float bank = .089 * sin(.72 * time + travel * 3.1) + look.x * .103;
     vec2 jitter = vec2(sin(167. * time), cos(131. * time)) * .39;
-    vec2 p = (gl_FragCoord.xy + jitter - .5 * size) / size.y;
+    vec2 p = samplePoint(jitter);
     vec2 view = turn(bank) * (p - origin());
     vec4 scene = highway(view, focal(), 1.57 + .35 * dial.x, meters);
     vec2 offset = vec2(.055 * sin(.86 * time) + .06 * look.x, -.117 - .036 * dial.w);
@@ -37,13 +45,11 @@ const fragment = source(camera, shapes, skyNoiseGlsl, depthEncoding, skyline, ci
 `)
 
 const post = source('#define S3_DEPTH_ALPHA', camera, perspective, flightPath, shutter, resolve, /* glsl */ `
-  uniform highp sampler2D previous;
   void main() {
     vec2 uv = gl_FragCoord.xy / size;
-    mat4 lens = cameraLens(focal() * 2., planes);
-    lens[2].xy = -2. * origin() * vec2(size.y / size.x, 1.);
+    mat4 lens = cameraLens(focal() * 2., planes, origin());
     mat4 stepBack = mat4(1.);
-    stepBack[3].z = -pace * ${historySeconds};
+    stepBack[3][2] = -pace * ${historySeconds};
     float depth = s3DepthAt(source, uv);
     vec2 last = flightOrigin(uv, depth, inverse(lens), lens * stepBack);
     vec3 current = texture(source, uv).rgb;

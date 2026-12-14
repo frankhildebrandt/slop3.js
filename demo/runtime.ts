@@ -28,6 +28,7 @@ function showStats(values: Record<string, string | number>) {
 /** Each demo owns a fresh canvas, a clock and the resources registered during setup. */
 export function mount(entry: Entry, setExample: DemoContext['setExample']) {
   const fields = new Map<string, HTMLInputElement>()
+  let elapsed = 0
   function slider(...args: Parameters<typeof rangeField>) {
     const [label] = args
     const saved = fields.get(label)
@@ -87,7 +88,13 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
     }
 
     const context: DemoContext = {
-      backend, fail, canvas, controls, setExample, signal, slider, toggle, frame, request, stats: showStats,
+      backend, fail, canvas, controls, setExample, signal, slider, toggle, request, stats: showStats,
+      frame(draw) {
+        frame(dt => {
+          elapsed += dt
+          draw(dt, elapsed)
+        })
+      },
       onDispose(release) {
         if (signal.aborted) release()
         else cleanup.push(release)

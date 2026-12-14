@@ -23,7 +23,7 @@ npm run dev
 
 Open the local URL printed by Vite. Each module has an interactive demo with live counts, controls and a copyable TypeScript example. Start with **Voxel Surfaces** and turn off **Cull hidden faces** to see how the triangle count changes. Use the sidebar or the left and right arrow keys to switch demos. Append a module path such as `#three/batches` to the URL to open it directly.
 
-The badge names the API used by the recipe. The status beside the mode selector names the renderer running the preview. CPU examples use Canvas 2D. Native WebGL 2 examples stay on WebGL 2. WebGPU needs a secure context such as localhost or HTTPS.
+The badge names the API used by the recipe. The status beside the mode selector names the renderer running the preview. CPU examples use Canvas 2D. All 50 GLSL effects have a WebGPU preview. The four examples for WebGL programs, multisampling, batches and voxel sections use WebGL 2 directly. WebGPU needs a secure context such as localhost or HTTPS.
 
 **Performance** starts with WebGPU at full quality and switches to WebGL 2 if the adapter, device or drawing surface fails. **Fallback** uses WebGL 2 directly. The website remembers the choice locally when possible. **WebGL 2 · Auto** means Performance is still selected. Press Performance again to retry. If neither API starts, the website keeps its still images and example code available.
 
@@ -60,9 +60,9 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 33 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. In Performance mode the 19 WGSL compositions share the landing page device. All 33 scenes run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 33 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All 33 scenes share one WebGPU device with the hero and models in Performance mode. All 33 run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 120 modules in 33 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 120 modules in 33 compositions. The [19 WGSL compositions](demo/gpu/effects/) and [14 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
@@ -491,9 +491,19 @@ Read stdin with `-`. Entry points default to `vertex` and `fragment`. The comman
 
 Keep bindings in group 0 and check that the buffer layout matches std140. For generated intermediate textures use `--offscreen` to preserve WGSL row order. Canvas passes use the full drawing-buffer height. Supply known mip counts with `--levels sky=7`. The converter handles raw 2D depth loads with integer coordinates separately from comparison sampling. Keep these in separate shaders. Specialize override constants before conversion. Storage buffers, compute passes and render bundles require a renderer-specific implementation.
 
-The [build script](tools/build-glsl.mjs) compiles the hero, model, texture and tile shaders and the 19 WGSL scenes. The compiler stays out of browser bundles. In a shader preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
+The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 19 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
 
 [Light speed](demo/gpu/effects/velocity.ts) needs light above 1.6 for its heat distortion. On devices without float attachments it stores linear radiance divided by 8 and exposure divided by 2 in RGB10_A2 targets. Pass 8 as the final argument to `adaptScaled` and `heatHazeScaled` to recover the original scene units. Decode the old exposure before metering and encode the new value again. For floating-point textures use 1 for both scales. The original `adapt` and `heatHaze` functions still expect linear HDR input.
+
+### Use a GLSL scene on WebGPU
+
+Open [Photon run](https://frankhildebrandt.github.io/slop3.js/snippets/webgl/temporal-resolve/) and select **Performance**. When the status reads WebGPU, choose **Download WGSL passes**. The JSON contains the complete `fragment` program and optional `post` program, each with entry points `vertex` and `main`. Draw one triangle with three vertices per pass.
+
+- Bind a 64-byte uniform at group 0, binding 0. The [frame writer](demo/gpu/effects/playback.ts) packs the drawing-buffer size, seconds and camera travel into the first four floats. The next four hold the two look offsets, focus and padding. Floats 8–11 hold the four controls scaled to 0–1. Reserve the last four for frame history.
+- With a post pass, draw the first pass into a full-size `rgba8unorm` texture. Bind that texture at 1 and a linear clamp sampler at 2. Preserve alpha when it carries depth. The final pass already converts screen coordinates.
+- If `historySeconds` is present, draw the first pass again at `time - historySeconds` with a separate uniform buffer. Bind that texture at 3. This gives the same shutter interval after pausing or seeking.
+
+The [gallery compiler](tools/compile-wgsl.mjs) handles the fullscreen GLSL sources in this repository. Run `npm run shaders` after editing a scene. The [WebGPU player](demo/gpu/effects/translated.ts) imports only the requested scene's compiled passes. The public `webgl/*` imports still provide GLSL ES 3.00.
 
 ### Match geometry and renderer features
 

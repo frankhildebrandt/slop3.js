@@ -13,8 +13,8 @@ export interface DemoContext {
   onDispose(callback: () => void): void
   /** Wake a paused preview after asynchronous work. */
   request(): void
-  /** Draw until the view is disposed. The frame delta is in seconds. */
-  frame(callback: (dt: number) => void): void
+  /** Delta and elapsed time are in seconds. Elapsed time survives a change of renderer. */
+  frame(callback: (dt: number, elapsed: number) => void): void
 }
 
 export type Demo = (context: DemoContext) => void | Promise<void>

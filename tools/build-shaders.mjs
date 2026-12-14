@@ -3,9 +3,12 @@ import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { compile } from '../bin/glsl.mjs'
+import { compileWgsl } from './compile-wgsl.mjs'
 
 const out = resolve('demo/.glsl')
+const wgsl = resolve('demo/.wgsl')
 await mkdir(out, { recursive: true })
+await mkdir(wgsl, { recursive: true })
 
 /** Load the actual TypeScript recipes and raw WGSL through Vite, outside the browser bundle. */
 async function recipes() {
@@ -21,7 +24,7 @@ async function recipes() {
         'export { studioSource } from "/site/src/showcase/studio.ts"',
         'export { waveSource } from "/site/src/showcase/backdrop.ts"',
         'export { composition } from "/demo/gpu/effects/playback.ts"',
-        'export { common } from "/demo/gpu/effects/common.ts"',
+        'export { common, fullscreenVertex } from "/demo/gpu/effects/common.ts"',
         'export { scenes } from "/demo/gpu/effects/scenes.ts"',
       ].join('\n') : undefined,
     }],
@@ -38,7 +41,7 @@ async function save(id, pairs) {
   await writeFile(resolve(out, id + '.json'), JSON.stringify(pairs))
 }
 
-const { imageShader, tileShader, studioSource, waveSource, common, scenes, composition } = await recipes()
+const { imageShader, tileShader, studioSource, waveSource, common, fullscreenVertex, scenes, composition } = await recipes()
 const inputs = '@group(0) @binding(1) var atlas: texture_2d<f32>; @group(0) @binding(2) var brush: sampler;'
 await save('studio', [compile(studioSource(inputs), { fragment: 'pixel' })])
 await save('backdrop', [compile(waveSource, { fragment: 'pixel' })])
@@ -49,10 +52,19 @@ await save('texture-bindings', [compile(imageShader(imageInputs), entries)])
 await save('tiles', [0, 1].map(value => compile(tileShader().replace('override warm: f32;', 'const warm: f32 = ' + value + '.;'), entries)))
 
 /** Visit the same render graph as the runtime, without allocating a device or drawing. */
-let count = 5
+let count = 5, passes = 0
 for (const [id, scene] of Object.entries(scenes)) {
-  if (scene.api === 'webgl2') continue
   const { default: program } = await scene.load()
+  if (scene.language === 'glsl') {
+    try {
+      const translated = compileWgsl(fullscreenVertex, program)
+      await writeFile(resolve(wgsl, id + '.json'), JSON.stringify(translated))
+      passes += program.post ? 2 : 1
+    } catch (error) {
+      throw new Error(id + ': ' + error.message)
+    }
+    continue
+  }
   const pairs = []
   await composition(program)({
     sampler() {},
@@ -74,4 +86,5 @@ for (const [id, scene] of Object.entries(scenes)) {
   await save(id, pairs)
   count += pairs.length
 }
+console.log('Compiled', passes, 'WebGPU programs from the WebGL 2 compositions.')
 console.log('Compiled', count, 'WebGL 2 shader pairs from the WebGPU compositions.')

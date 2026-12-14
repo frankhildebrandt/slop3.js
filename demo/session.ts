@@ -1,11 +1,12 @@
 import { RendererSwitch, type RenderApi } from 'slop3.js/render/backend'
 import { recipe, runtime, type Entry } from './catalog.js'
+import { hasRendererChoice } from './metadata.js'
 import { modeControl } from './mode.js'
 
 type Start = (signal: AbortSignal, backend: RenderApi | undefined, fail: (reason: unknown) => void,
   restore?: () => void) => Promise<void>
 
-/** WebGL views can restart after context loss. Only WebGPU examples show the mode selector. */
+/** Share the renderer preference across dual previews. WebGL views can restart after context loss. */
 export function session(entry: Entry, start: Start, error: (reason: unknown) => void) {
   const lifetime = new AbortController()
   const { signal } = lifetime
@@ -32,8 +33,9 @@ export function session(entry: Entry, start: Start, error: (reason: unknown) => 
       if (!signal.aborted) control?.report('webgl2')
     },
   })
-  const equivalent = !recipe(entry).exports.some(name => name.endsWith('Wgsl'))
-  const control = kind === 'WebGPU'
+  const module = recipe(entry)
+  const equivalent = kind === 'WebGPU' && !module.exports.some(name => name.endsWith('Wgsl'))
+  const control = hasRendererChoice(module)
     ? modeControl(signal, mode => renderer.select(mode).catch(failed), equivalent)
     : undefined
   function failed(reason: unknown) {

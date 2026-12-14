@@ -1,14 +1,15 @@
 ---
 import type { Module } from '../catalog.js'
 import { href } from '../links.js'
+import { hasRendererChoice } from '../../../demo/metadata.js'
 import { icon } from '../../../demo/icons.js'
 import Icon from './Icon.astro'
 
 interface Props { entry: Module }
-const { id, title, runtime } = Astro.props.entry
+const { id, title, runtime, recipe } = Astro.props.entry
 ---
 <div data-live-demo>
-  {runtime === 'WebGPU' && <div data-renderer></div>}
+  {hasRendererChoice(recipe) && <div data-renderer></div>}
   <div id="stage" data-scene={id} role="region" aria-label={title + ' preview'}>
     {runtime !== 'CPU' && (
       <img class="still" src={href('art/demos/' + id.replaceAll('/', '-') + '.webp')} alt={title + ' still frame'} />

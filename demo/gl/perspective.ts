@@ -6,11 +6,11 @@ export const depthEncoding = /* glsl */ `
 `
 
 export const perspective = /* glsl */ `
-  mat4 cameraLens(float focal, vec2 planes) {
+  mat4 cameraLens(float focal, vec2 planes, vec2 center) {
     float span = planes.x - planes.y;
     return mat4(focal * size.y / size.x, 0., 0., 0.,
                 0., focal, 0., 0.,
-                0., 0., (planes.y + planes.x) / span, -1.,
+                -2. * center * vec2(size.y / size.x, 1.), (planes.y + planes.x) / span, -1.,
                 0., 0., 2. * planes.x * planes.y / span, 0.);
   }
 `

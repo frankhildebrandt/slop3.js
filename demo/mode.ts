@@ -31,7 +31,7 @@ export function modeControl(signal: AbortSignal, change: (mode: RenderMode) => v
       header.textContent = status.textContent
       header.classList.toggle('available', api === 'webgpu' || api === 'webgl2')
     }
-    note.hidden = !note.hasChildNodes() || api !== 'webgl2'
+    note.hidden = !note.hasChildNodes() || api !== (note.dataset.backend ?? 'webgl2')
     for (const button of group.querySelectorAll('button')) button.ariaPressed = String(mode === button.value)
   }
   function button(value: RenderMode, label: string, title: string) {

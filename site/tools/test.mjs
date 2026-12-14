@@ -5,7 +5,7 @@ import { checkOptics } from '../../tools/check-optics.mjs'
 import { checkSwell } from '../../tools/check-swell.mjs'
 import { checkFallback, checkMode, checkRetry } from './test-fallback.mjs'
 import { checkExamples } from './test-examples.mjs'
-import { checkLandscapes } from './test-landscapes.mjs'
+import { checkLandscapes, pauseRace } from './test-landscapes.mjs'
 import { withBrowser } from './browser.mjs'
 
 /** Count submissions from each backend and keep the real devices available for loss tests. */
@@ -13,6 +13,12 @@ function observeDevice() {
   window.drawCounts = {}
   window.devices = 0
   window.gpuErrors = []
+  window.glScenes = []
+  const get = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (api, ...args) {
+    if (api === 'webgl2' && this.dataset.landscape) window.glScenes.push(this.dataset.landscape)
+    return get.call(this, api, ...args)
+  }
   for (const method of ['drawArrays', 'drawArraysInstanced', 'drawElements']) {
     const draw = WebGL2RenderingContext.prototype[method]
     WebGL2RenderingContext.prototype[method] = function (...args) {
@@ -36,6 +42,7 @@ function observeDevice() {
   GPUCanvasContext.prototype.getCurrentTexture = function () {
     const id = this.canvas.dataset.model ?? this.canvas.dataset.landscape ?? this.canvas.dataset.backdrop
     if (id) window.drawCounts[id] = (window.drawCounts[id] ?? 0) + 1
+    if (id && id === window.captureScene) queueMicrotask(() => { window.frame = this.canvas.toDataURL() })
     return texture.call(this)
   }
 }
@@ -59,7 +66,7 @@ async function checkPosters(page) {
   }
 }
 
-/** WebGL chapters stay interactive both after device loss and without navigator.gpu. */
+/** Chapters stay interactive after device loss and a WebGL context restore. */
 async function checkWebGL(page, name = 'observatory') {
   const track = page.locator('[data-track="' + name + '"]')
   await track.scrollIntoViewIfNeeded()
@@ -132,8 +139,11 @@ async function checkAnimation(page, url) {
   assert.ok(!paused.equals(blueprint))
   assert.ok(paused.equals(await frame()))
   assert.equal(await waves(), stopped, 'Pause stops the background')
-  await checkLandscapes(page)
+  const images = await checkLandscapes(page)
+  assert.equal(await page.evaluate(() => window.devices), 1, 'Share one device across all chapters')
+  assert.deepEqual(await page.evaluate(() => window.glScenes), [], 'No WebGL canvases on the WebGPU path')
   assert.equal(await waves(), stopped, 'The offscreen hero stays idle')
+  const verifyRace = await pauseRace(page)
   await page.evaluate(() => window.activeDevice.destroy())
   await page.waitForSelector('[data-renderer="webgl2"]')
   assert.equal(await page.locator('[data-renderer] [role=status]').innerText(), 'WebGL 2 · Auto')
@@ -144,7 +154,9 @@ async function checkAnimation(page, url) {
   assert.equal(await page.locator('input[value="blueprint"]').isChecked(), true)
   assert.equal(await page.locator('.scene [data-motion]').getAttribute('data-motion'), 'paused')
   await checkWebGL(page)
+  await verifyRace()
   assert.deepEqual(await page.evaluate(() => window.gpuErrors), [])
+  return images
 }
 
 await withBrowser('preview', async (browser, url) => {
@@ -153,7 +165,7 @@ await withBrowser('preview', async (browser, url) => {
   page.setDefaultTimeout(10000)
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', response => { if (!response.ok() && response.status() >= 400) errors.push(response.url()) })
-  await checkAnimation(page, url)
+  const images = await checkAnimation(page, url)
   for (const width of [320, 375, 768, 1184, 1260, 1440]) {
     await page.setViewportSize({ width, height: 800 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
@@ -165,7 +177,7 @@ await withBrowser('preview', async (browser, url) => {
   await checkGlsl(page)
   await checkEffects(page)
   await page.setViewportSize({ width: 320, height: 760 })
-  await checkFallback(browser, url, observeDevice, checkLandscapes)
+  await checkFallback(browser, url, observeDevice, images)
   await checkMode(browser, url)
   await checkRetry(browser, url)
   await page.addInitScript(() => {
@@ -179,7 +191,8 @@ await withBrowser('preview', async (browser, url) => {
   await page.locator('[data-renderer=static]').waitFor()
   await checkPosters(page)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
-  assert.equal(await page.locator('[data-api="webgpu"] .tune:visible').count(), 0)
+  assert.equal(await page.locator('[data-track] .tune:visible').count(), 0)
+  assert.deepEqual(new Set(await page.locator('[data-scene-api]').allTextContents()), new Set(['Still']))
   await checkExamples(browser, url, observeDevice)
   assert.deepEqual(errors, [])
   console.log('Verified the animated views, keyboard, drag, pause, reduced motion, device loss and mobile posters.')

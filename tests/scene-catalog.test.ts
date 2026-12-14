@@ -1,13 +1,14 @@
 import { expect, test } from 'vitest'
-import { demos, runtime } from '../demo/catalog.js'
+import { hasRendererChoice } from '../demo/metadata.js'
+import { demos, recipe, runtime } from '../demo/catalog.js'
 import { initial, modulePath, previewValues, scenes } from '../demo/gpu/effects/scenes.js'
 
 test('all scene controls point to public examples and every preview override has a matching control', () => {
   const linked = new Set<string>()
   const controls = new Set<string>()
   const all = Object.values(scenes)
-  expect(all.filter(scene => scene.api === 'webgl2')).toHaveLength(14)
-  expect(all.filter(scene => scene.api !== 'webgl2')).toHaveLength(19)
+  expect(all.filter(scene => scene.language === 'glsl')).toHaveLength(14)
+  expect(all.filter(scene => scene.language !== 'glsl')).toHaveLength(19)
   for (const scene of all) {
     const defaults = initial(scene)
     for (const { module } of scene.dials) {
@@ -15,7 +16,8 @@ test('all scene controls point to public examples and every preview override has
       const path = modulePath(module)
       const demo = demos.find(item => item.id === path)
       expect(demo, path).toBeDefined()
-      if (scene.api === 'webgl2') {
+      expect(hasRendererChoice(recipe(demo!)), path).toBe(runtime(demo!) !== 'CPU')
+      if (scene.language === 'glsl') {
         expect(path).toMatch(/^webgl\//)
         expect(runtime(demo!)).toBe('WebGL 2')
       }

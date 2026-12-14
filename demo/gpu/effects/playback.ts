@@ -1,5 +1,5 @@
 import { input, type Compose, type Draw, type Resize } from './stage.js'
-import type { Program, GpuScene } from './scenes.js'
+import type { Program, Scene } from './scenes.js'
 
 export interface Frame {
   time: number
@@ -34,7 +34,7 @@ export function composition(program: Program | Compose): Compose {
 }
 
 interface Playback<T, L> {
-  prepare?: (values: Float32Array) => void
+  prepare?: (values: Float32Array, seconds: number) => void
   submit(values: Float32Array<ArrayBuffer>, render: Draw<T, L>): void
   begin(): void
   release(): void
@@ -43,7 +43,7 @@ interface Playback<T, L> {
 }
 
 /** Keep simulation, camera cuts and history invalidation identical on both backends. */
-export function playback<T, L>(canvas: { width: number, height: number }, scene: GpuScene, stage: Playback<T, L>, resize: Resize<T, L>) {
+export function playback<T, L>(canvas: { width: number, height: number }, scene: Scene, stage: Playback<T, L>, resize: Resize<T, L>) {
   const values = new Float32Array(16)
   values[7] = 1
   let render: Draw<T, L> | undefined
@@ -58,7 +58,7 @@ export function playback<T, L>(canvas: { width: number, height: number }, scene:
     values.set(frame.look, 4)
     values[6] = frame.focus ?? 0
     for (let i = 0; i < frame.values.length; i++) values[8 + i] = frame.values[i] * .01
-    stage.prepare?.(values)
+    stage.prepare?.(values, time)
     stage.submit(values, render!)
   }
 

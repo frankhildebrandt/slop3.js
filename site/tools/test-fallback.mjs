@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { checkLandscapes } from './test-landscapes.mjs'
 
 /** A WebGL-only browser should still draw the hero using the same controls. */
-export async function checkFallback(browser, url, observeDevice, checkLandscapes) {
-  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1360, height: 920 } })
+export async function checkFallback(browser, url, observeDevice, reference) {
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1360, height: 1200 } })
   page.setDefaultTimeout(7000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
@@ -15,7 +16,7 @@ export async function checkFallback(browser, url, observeDevice, checkLandscapes
     assert.ok(await canvas.evaluate(el => !!el.getContext('webgl2')), target)
   }
   assert.equal(await page.locator('[data-renderer] [role=status]').innerText(), 'WebGL 2 · Auto')
-  await checkLandscapes(page, 'webgl2')
+  await checkLandscapes(page, 'webgl2', reference)
   const ocean = page.locator('[data-track="ocean"]')
   await ocean.scrollIntoViewIfNeeded()
   const canvas = ocean.locator('canvas[data-ready]')
@@ -96,6 +97,32 @@ export async function checkMode(browser, url) {
   assert.equal(await page.getByRole('slider').first().inputValue(), '100')
   assert.ok(await page.getByRole('button', { name: 'Play preview' }).isVisible())
   assert.equal(await source.count(), 0)
+
+  await page.goto(url + 'snippets/webgl/temporal-resolve/')
+  await demo.waitFor()
+  assert.equal(await demo.getAttribute('data-backend'), 'webgpu')
+  const wgsl = page.getByRole('link', { name: 'Download WGSL passes' })
+  const program = await wgsl.evaluate(async link => (await fetch(link.href)).json())
+  assert.ok([program.fragment, program.post].every(pass => pass.includes('@vertex') && pass.includes('@fragment')))
+  assert.equal(program.historySeconds, 1 / 60)
+  const history = page.getByRole('slider').first()
+  await history.press('Home')
+  const first = await demo.screenshot()
+  await page.getByRole('button', { name: 'Play preview' }).click()
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+  await page.getByRole('button', { name: 'Pause preview' }).click()
+  await page.mouse.move(0, 0)
+  const paused = await demo.screenshot()
+  assert.ok(!paused.equals(first), 'The race should advance before switching APIs')
+  await choose('Fallback')
+  await page.locator('#viewport[data-ready] canvas[data-backend="webgl2"]').waitFor()
+  assert.equal(await wgsl.count(), 0)
+  assert.equal(await history.inputValue(), '0')
+  await choose('Performance')
+  await wgsl.waitFor()
+  assert.equal(await history.inputValue(), '0')
+  assert.ok(paused.equals(await demo.screenshot()), 'Keep the paused race position across renderer changes')
+  assert.ok(await page.getByRole('button', { name: 'Play preview' }).isVisible())
   await page.goto(url)
   await ready('webgpu')
   await page.goto(url + 'demos/#webgpu/aurora')

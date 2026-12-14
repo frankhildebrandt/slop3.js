@@ -173,7 +173,7 @@
     "./agents.json": "./agents.json"
   },
   "scripts": {
-    "shaders": "node tools/build-glsl.mjs",
+    "shaders": "node tools/build-shaders.mjs",
     "dev": "npm run shaders && vite demo",
     "build:demo": "npm run shaders && vite build demo",
     "dev:site": "npm run site:demos && npm --prefix site run dev --",

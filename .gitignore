@@ -6,3 +6,4 @@ coverage/
 site/.astro/
 site/public/demos/
 demo/.glsl/
+demo/.wgsl/

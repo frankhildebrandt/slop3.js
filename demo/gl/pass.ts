@@ -14,10 +14,11 @@ uniform vec2 size, look;
 uniform float time, travel;
 uniform vec4 dial;
 uniform sampler2D source;
+uniform highp sampler2D previous;
 out vec4 pixel;
 `
 
-/** Compile a fullscreen pass once. The optional source texture uses unit zero. */
+/** Compile once. Bind the current image to texture unit zero and the previous sample to one. */
 export function pass(gl: WebGL2RenderingContext, fragment: string) {
   const { program, dispose } = glProgram(gl, { vertex, fragment: header + fragment })
   const at = (name: string) => gl.getUniformLocation(program, name)

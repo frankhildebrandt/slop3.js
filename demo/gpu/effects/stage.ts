@@ -1,4 +1,4 @@
-export type TargetFormat = 'rgba16float' | 'r16float' | 'depth32float' | 'rgb10a2unorm'
+export type TargetFormat = 'rgba8unorm' | 'rgba16float' | 'r16float' | 'depth32float' | 'rgb10a2unorm'
 export type Pixels = Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | Float32Array<ArrayBuffer>
 export interface ImageSpec {
   size: number
@@ -18,7 +18,7 @@ export interface Pipeline {
 /** The same simulation and material data drive both backends. R is a native binding resource. */
 export interface Inputs<R> {
   readonly linear: R
-  prepare?: (values: Float32Array) => void
+  prepare?: (values: Float32Array, seconds: number) => void
   buffer(size: number): { view: R, write(data: Float32Array<ArrayBuffer>): void }
   sampler(options: GPUSamplerDescriptor): R
   texture(spec: ImageSpec, levels?: number): { view: R, update(pixels: Pixels, level?: number): R }

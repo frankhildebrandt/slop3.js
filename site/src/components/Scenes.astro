@@ -49,24 +49,24 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Scroll to shift focus across a butterfly’s wings, accelerate through a city or flood a vaulted hall with sunlight. Pick a module to see its code in action.</p>
+    <p>Scroll to shift focus across a butterfly’s wings or race through the city. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
     const scene = scenes[id]
-    const follow = scene.api === 'webgl2' || ['highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
+    const follow = scene.language === 'glsl' || ['highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
       'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const dial = scene.dials[control]
     const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === modulePath(d.module!))!] : [])
     return (
-      <div class="track" data-track={id} data-api={scene.api ?? 'webgpu'} id={'scene-' + id} data-pin={follow || id === 'ruins' ? '' : undefined}>
+      <div class="track" data-track={id} data-language={scene.language ?? 'wgsl'} id={'scene-' + id} data-pin={follow || id === 'ruins' ? '' : undefined}>
         <figure data-chapter={id} style={`--accent:${color}`} aria-labelledby={id + '-title'}>
           <img width="1600" height="900" loading="lazy" src={href('art/' + id + '.webp')} alt={alt} />
           <canvas data-landscape={id} aria-hidden="true"></canvas>
           <figcaption class="wrap">
             <div>
               <a class="number" href="#scenes" aria-label="Back to all scenes" title="Back to all scenes">
-                {number(i + 1)}<span></span>{number(shots.length)} · <b data-scene-api>{scene.api === 'webgl2' ? 'WebGL 2' : 'WebGPU'}</b>
+                {number(i + 1)}<span></span>{number(shots.length)} · <b data-scene-api>Still</b>
               </a>
               <h3 id={id + '-title'}>{scene.title}</h3>
               <div class="modules">

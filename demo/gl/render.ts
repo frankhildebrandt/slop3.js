@@ -1,8 +1,8 @@
 import type { Frame } from '../gpu/effects/render.js'
-import type { GlProgram, GlScene } from '../gpu/effects/scenes.js'
+import type { ScreenProgram, GlslScene } from '../gpu/effects/scenes.js'
 import { pass, target } from './pass.js'
 
-function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds }: GlProgram) {
+function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds }: ScreenProgram) {
   const base = pass(gl, fragment)
   let finish: ReturnType<typeof pass> | undefined
   let color: ReturnType<typeof target> | undefined
@@ -62,7 +62,7 @@ function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds }:
 }
 
 /** Own the programs for a single canvas session. The host remounts it on context restore. */
-export async function glView(canvas: HTMLCanvasElement, scene: GlScene, signal?: AbortSignal) {
+export async function glView(canvas: HTMLCanvasElement, scene: GlslScene, signal?: AbortSignal) {
   const { default: program } = await scene.load()
   signal?.throwIfAborted()
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })

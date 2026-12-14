@@ -85,7 +85,10 @@ export async function checkExamples(browser, url, observeDevice) {
     assert.equal(await page.locator('#stage').getAttribute('data-scene'), id)
     assert.ok((await page.locator('[data-source] code').textContent()).includes("from '" + recipe.import + "'"))
     assert.equal(await page.getByText('Open live demo', { exact: true }).count(), 0)
-    if (recipe.requires.includes('WebGPU device')) assert.equal(await canvas.getAttribute('data-backend'), 'webgpu', id)
+    if (recipe.requires.includes('WebGPU device') || effects.includes(id) && recipe.requires.includes('WebGL 2 context')) {
+      assert.equal(await canvas.getAttribute('data-backend'), 'webgpu', id)
+      assert.ok(await canvas.evaluate(el => !!el.getContext('webgpu')), id)
+    }
     if (effects.includes(id) || id === 'voxel/surfaces') await checkControl(page, id)
     await page.setViewportSize({ width: 320, height: 740 })
     await page.waitForFunction(() => document.getElementById('viewport').clientWidth < 320)
@@ -93,25 +96,25 @@ export async function checkExamples(browser, url, observeDevice) {
     assert.deepEqual(await page.evaluate(() => window.gpuErrors), [], id)
     assert.deepEqual(errors, [], id)
   }
-  for (const id of ['webgl/lens-frost', 'webgl/temporal-resolve', 'webgl/program', 'webgl/multisample',
-    'webgl/batches', 'voxel/webgl-sections']) {
+  for (const id of ['webgl/program', 'webgl/multisample', 'webgl/batches', 'voxel/webgl-sections']) {
     await page.goto(url + 'snippets/' + id + '/')
     await page.waitForSelector('#viewport[data-ready]')
     await restore(page)
     await page.locator('#reset').click()
     await page.waitForSelector('#viewport[data-ready]')
-    if (effects.includes(id)) await checkControl(page, 'restored ' + id)
   }
-  await page.goto(url + 'snippets/webgpu/aurora/')
-  await page.waitForSelector('#viewport[data-ready]')
-  const dial = page.getByRole('slider').first()
-  await dial.press('End')
-  await page.evaluate(() => window.activeDevice.destroy())
-  await page.waitForSelector('#viewport[data-ready] canvas[data-backend="webgl2"]')
-  assert.equal(await dial.inputValue(), '100')
-  assert.equal(await page.locator('[data-renderer] [role=status]').innerText(), 'WebGL 2 · Auto')
-  await restore(page)
-  assert.equal(await dial.inputValue(), '100')
+  for (const id of ['webgpu/aurora', 'webgl/temporal-resolve']) {
+    await page.goto(url + 'snippets/' + id + '/')
+    await page.waitForSelector('#viewport[data-ready]')
+    const dial = page.getByRole('slider').first()
+    await dial.press('End')
+    await page.evaluate(() => window.activeDevice.destroy())
+    await page.waitForSelector('#viewport[data-ready] canvas[data-backend="webgl2"]')
+    assert.equal(await dial.inputValue(), '100')
+    assert.equal(await page.locator('[data-renderer] [role=status]').innerText(), 'WebGL 2 · Auto')
+    await restore(page)
+    assert.equal(await dial.inputValue(), '100')
+  }
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }))
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
@@ -123,7 +126,11 @@ export async function checkExamples(browser, url, observeDevice) {
     if (recipe.requires.includes('WebGPU device') || recipe.requires.includes('WebGL 2 context')) {
       assert.ok(await page.locator('#viewport canvas').evaluate(canvas => !!canvas.getContext('webgl2')), id)
     }
-    if (id === 'three/native-pass') await restore(page)
+    if (['three/native-pass', 'webgl/lens-frost', 'webgl/temporal-resolve'].includes(id)) {
+      await restore(page)
+      await page.locator('#reset').click()
+      await page.waitForSelector('#viewport[data-ready]')
+    }
     if (effects.includes(id)) await checkControl(page, id)
   }
   await checkLimitedWebGL(page, url)

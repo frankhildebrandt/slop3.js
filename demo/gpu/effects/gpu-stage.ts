@@ -9,7 +9,7 @@ export class GpuStage implements Stage<GPUBindingResource, Surface, Layer> {
   readonly uniform: GPUBuffer
   readonly linear: GPUSampler
   readonly format = navigator.gpu.getPreferredCanvasFormat()
-  prepare?: (values: Float32Array) => void
+  prepare?: (values: Float32Array, seconds: number) => void
   private readonly buffers: GPUBuffer[] = []
   private readonly inputs: GPUTexture[] = []
   private readonly targets: GPUTexture[] = []
@@ -60,14 +60,19 @@ export class GpuStage implements Stage<GPUBindingResource, Surface, Layer> {
     return texture.createView()
   }
 
-  /** Compile once, bind once per set of inputs, then issue only the draw on each frame. */
   async layer(shader: string, options: Pipeline = {}) {
+    const bind = await this.pipeline(common + shader, options, 'fragment')
+    return (...inputs: GPUBindingResource[]) => bind({ buffer: this.uniform }, ...inputs)
+  }
+
+  /** Compile a complete module once. Bind the frame block and inputs only when the resources change. */
+  async pipeline(code: string, options: Pipeline = {}, entryPoint = 'main') {
     const { color = this.format, depth, blend, mesh } = options
     const label = this.title
-    const module = this.device.createShaderModule({ label, code: common + shader })
+    const module = this.device.createShaderModule({ label, code })
     const pipeline = await this.device.createRenderPipelineAsync({
       label, layout: 'auto', vertex: { module, entryPoint: mesh ? 'mesh' : 'vertex' },
-      fragment: { module, entryPoint: 'fragment', targets: color === null ? [] : [{
+      fragment: { module, entryPoint, targets: color === null ? [] : [{
         format: color, blend: blend && {
           color: { srcFactor: 'src-alpha', dstFactor: blend === 'add' ? 'one' : 'one-minus-src-alpha' },
           alpha: { srcFactor: 'zero', dstFactor: 'one' },
@@ -78,8 +83,7 @@ export class GpuStage implements Stage<GPUBindingResource, Surface, Layer> {
     return (...inputs: GPUBindingResource[]): Layer => {
       const group = this.device.createBindGroup({
         layout: pipeline.getBindGroupLayout(0),
-        entries: [{ resource: { buffer: this.uniform }, binding: 0 },
-          ...inputs.map((resource, i) => ({ resource, binding: i + 1 }))],
+        entries: inputs.map((resource, binding) => ({ resource, binding })),
       })
       return pass => {
         pass.setPipeline(pipeline)
