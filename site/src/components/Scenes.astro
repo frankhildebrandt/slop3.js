@@ -6,6 +6,9 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'emberfox', control: 0, color: '#ffb074', alt: 'A red fox with luminous cheek paint and amber eyes peers through red maple leaves in the blue dusk.' },
+  { id: 'peacock', control: 2, color: '#68effc', alt: 'A crowned blue peacock spreads a fan of emerald, turquoise and gold feathers against a dark garden.' },
+  { id: 'standard', control: 0, color: '#fed180', alt: 'A golden sun medallion gleams on a crimson banner between windswept towers high above the clouds.' },
   { id: 'windfish', control: 0, color: '#ff9577', alt: 'Red, indigo and gold carp streamers ripple in the wind above a bank of sunlit clouds.' },
   { id: 'icebreaker', control: 0, color: '#8ee5ff', alt: 'An orange icebreaker shines a searchlight into falling snow between blue ice cliffs.' },
   { id: 'pagoda', control: 1, color: '#ffad65', alt: 'Lit windows and lanterns climb a stone stair to a many-tiered shrine below a golden moon.' },
@@ -55,12 +58,12 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Scroll to lift carp streamers through clouds, steer a ship into the snow or light a path up to a shrine. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
+    <p>Scroll to change a fox’s coat color, unfold a peacock’s fan or send a gust through a silk banner. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
     const scene = scenes[id]
-    const follow = scene.language === 'glsl' || ['highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
+    const follow = scene.language === 'glsl' || ['standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
       'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const dial = scene.dials[control]
     const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === modulePath(d.module!))!] : [])

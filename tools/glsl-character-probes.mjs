@@ -1,0 +1,16 @@
+export const character = [
+  ['s3Recolor(vec3(.25, .5, .75), vec3(1.), vec3(0.))', [.25, .5, .75]],
+  ['s3Recolor(vec3(.5), vec3(2.), vec3(.1))', [2/3, 2/3, 2/3]],
+  ['s3Recolor(vec3(1.), vec3(8.), vec3(0.))', [.1, .1, .1]],
+  ['vec3(s3FaceMarking(vec2(.49,-.32),2),s3FaceMarking(vec2(-.49,-.32),2),s3FaceMarking(vec2(.49,-.32),3))', [1,0,1]],
+  ['vec3(s3FaceMarking(vec2(0.,.42),4),s3FaceMarking(vec2(-.49,-.32),5),s3FaceMarking(vec2(-.77,.23),6))', [1,1,1]],
+  ['vec3(s3FaceMarking(vec2(.37,.02),7),s3FaceMarking(vec2(0.),0),s3FaceMarking(vec2(.49,-.32)+vec2(.5/14.),1))', [1,0,1]],
+  ['s3CavityPaint(.6, 2., vec3(.25,.5,.75), 0.)', [.22, .44, .66]],
+  ['s3CavityPaint(-.5, 2., vec3(.25,.5,.75), 1.)', [1.2688,1.2688,1.2688]],
+  ['s3CavityPaint(0., 0., vec3(0.), -1.)', [.72, .72, .72]],
+  ['s3StrandSheen(vec3(0.,0.,1.), vec3(0.,1.,0.), vec3(0.,0.,1.), vec3(0.,0.,1.), .9, vec3(.4), vec3(1.))', [.28,.2758,.2674]],
+  ['s3StrandSheen(vec3(0.,0.,1.), vec3(0.,1.,0.), vec3(0.,0.,1.), vec3(.6,0.,-.8), .9, vec3(.5), vec3(1.))', [0,0,0]],
+  ['s3StrandSheen(vec3(0.,1.,0.), vec3(0.,1.,0.), vec3(0.,0.,1.), vec3(0.,1.,0.), .9, vec3(1.), vec3(0.))', [0,0,0]],
+  ['vec3(s3FoldedMarking(vec2(.49,-.32), -1., 2),s3FoldedMarking(vec2(.49,-.32), 1., 2),s3FoldedMarking(vec2(.49,-.32), -1., 3))', [0,1,1]],
+  ['s3StrandSheen(vec3(0.,0.,1.), vec3(0.,1.,0.), vec3(0.,0.,-1.), vec3(0.,0.,1.), .9, vec3(.4), vec3(1.))', [0,0,0]],
+]

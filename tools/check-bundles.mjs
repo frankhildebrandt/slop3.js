@@ -7,7 +7,7 @@ const { modules } = JSON.parse(readFileSync('agents.json', 'utf8'))
 const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
-  'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature'])
+  'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
 async function measure(path, symbols, excludedFunctions = []) {
@@ -94,7 +94,7 @@ for (const item of modules) {
   if (effect === 'point-lights') assert.deepEqual(files.sort(), ['webgpu/identifier.js', 'webgpu/point-lights.js'])
   const path = item.import.slice('slop3.js/'.length)
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
-    'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
+    'geometry/cavity', 'geometry/sculpt', 'animation/drape', 'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
     assert.deepEqual(files, [path + '.js'])
   }
   if (path === 'materials/tile-noise') assert.deepEqual(files.sort(), ['materials/hash.js', 'materials/tile-noise.js'])
@@ -169,6 +169,8 @@ assert.deepEqual((await measure('slop3.js/materials/patterns', ['addGrain'])).so
 assert.deepEqual((await measure('slop3.js/materials/modifiers', ['materialChain'])).sort(),
   ['detail-fields', 'hash', 'height-filters', 'layers', 'modifier-blend', 'modifier-colors', 'modifier-fields',
     'modifier-grid', 'modifier-uv', 'modifiers', 'patterns'].map(file => 'materials/' + file + '.js'))
+assert.deepEqual((await measure('slop3.js/materials/finishes', ['clothFinish'])).sort(),
+  ['materials/bake-finish.js', 'materials/bake.js', 'materials/finishes.js', 'materials/hash.js', 'materials/patterns.js', 'materials/surface.js'])
 assert.deepEqual((await measure('slop3.js/materials/presets', ['marble'])).sort(),
   ['materials/hash.js', 'materials/patterns.js', 'materials/presets/preset.js', 'materials/presets/stone.js'])
 assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureCache'])).sort(),

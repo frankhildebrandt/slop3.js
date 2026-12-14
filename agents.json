@@ -74,6 +74,22 @@
       "example": "examples/geometry-loft.ts"
     },
     {
+      "import": "slop3.js/geometry/cavity",
+      "exports": ["surfaceCavity"],
+      "task": "Bake soft crease and ridge weights from indexed vertices and their normals.",
+      "requires": [],
+      "contract": "Pass packed XYZ positions, unit normals and triangle indices. Use stride 4 for loft or sweep records with a fourth palette index. The result has one float per vertex. Positive values mark hollows, negative values mark ridges. Set passes to 0 for the raw neighborhood or leave it at 2 for softer edges.",
+      "example": "examples/geometry-cavity.ts"
+    },
+    {
+      "import": "slop3.js/geometry/sculpt",
+      "exports": ["sculpt"],
+      "task": "Expand a palette mesh with mirrored transforms, smooth normals and baked vertex tints.",
+      "requires": [],
+      "contract": "Use XYZ points and [a,b,c,swatch] records with linear RGB swatches. Pass surfaceCavity for signed creases and smooth normals. An optional fourth argument appends to an existing surface.",
+      "example": "examples/geometry-sculpt.ts"
+    },
+    {
       "import": "slop3.js/geometry/rounded-box",
       "exports": ["roundedBox"],
       "task": "Create a centered box with rounded edges, smooth vertex normals and a UV square on each face.",
@@ -978,6 +994,38 @@
       "example": "examples/webgl-volumetric-clouds.ts"
     },
     {
+      "import": "slop3.js/webgl/color-remap",
+      "exports": ["recolorGlsl"],
+      "task": "Recolor painted highlights and shadows while preserving lightness variation.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Pass a linear RGB swatch, a per-channel gain and a selected color to s3Recolor. A gain of one is neutral. Keep the result in linear light until display conversion.",
+      "example": "examples/webgl-color-remap.ts"
+    },
+    {
+      "import": "slop3.js/webgl/face-markings",
+      "exports": ["markingsGlsl"],
+      "task": "Project seven paint masks in signed face coordinates centered at eye height.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Call s3FaceMarking with signed XY coordinates and an integer from 1 to 7. Other values return zero. Use s3FoldedMarking with an already mirrored coordinate and the original signed X to preserve the one-sided stripe. Apply front visibility and pigment separately.",
+      "example": "examples/webgl-face-markings.ts"
+    },
+    {
+      "import": "slop3.js/webgl/cavity-paint",
+      "exports": ["cavityPaintGlsl"],
+      "task": "Tint hollows, lighten ridges and apply soft top lighting to a linear albedo.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Multiply linear albedo by s3CavityPaint. Feed a signed cavity value, nonnegative strength, linear crease tint and the normal's dot product with up. Positive values darken hollows.",
+      "example": "examples/webgl-cavity-paint.ts"
+    },
+    {
+      "import": "slop3.js/webgl/strand-sheen",
+      "exports": ["strandSheenGlsl"],
+      "task": "Add a pair of anisotropic highlights for hair, fur or brushed fibers.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Supply unit normal, fiber axis, view and light directions in the same space. Sample detail around 0.9 to shift the highlight. Add the linear RGB result to direct specular lighting.",
+      "example": "examples/webgl-strand-sheen.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",
@@ -1096,6 +1144,22 @@
       "requires": ["three r183", "WebGL 2 context"],
       "contract": "Use a WebGLRenderer with half-float color attachments. Provide float measureTarget() and positive rise and fall rates per second. Call update(renderer, seconds) before sampling .texture.r, rebinding the returned texture each frame. Leaves the one-pixel target bound. reset() snaps on the next draw, as do clock jumps above half a second. dispose() releases only owned resources.",
       "example": "examples/three-temporal-value.ts"
+    },
+    {
+      "import": "slop3.js/three/detail-textures",
+      "exports": ["detailTextures"],
+      "task": "Wrap two linear RGBA8 views in repeating Three.js detail and tangent normal textures.",
+      "requires": ["three r183"],
+      "contract": "Provide matching RGBA8 views and positive repeats per UV unit. Both DataTextures share the original storage. Keep the bytes alive, reuse the pair across materials and dispose both when released.",
+      "example": "examples/three-detail-textures.ts"
+    },
+    {
+      "import": "slop3.js/three/morph-targets",
+      "exports": ["setRelativeMorphs", "setMorphWeights"],
+      "task": "Build sparse named relative position targets and drive mesh-local influences.",
+      "requires": ["three r183"],
+      "contract": "Call setRelativeMorphs before uploading or constructing meshes. Return XYZ deltas or undefined per vertex. The first nontrivial sample allocates the channel. Use epsilon 0 for fixed order. Refresh existing meshes with updateMorphTargets. Unknown weights are ignored.",
+      "example": "examples/three-morph-targets.ts"
     },
     {
       "import": "slop3.js/three/uniform-uploads",
@@ -1250,6 +1314,14 @@
       "example": "examples/materials-stroke-mask.ts"
     },
     {
+      "import": "slop3.js/materials/finishes",
+      "exports": ["matteFinish", "skinFinish", "metalFinish", "woodFinish", "hairFinish", "leatherFinish", "clothFinish"],
+      "task": "Bake tileable cloth, leather, wood, metal, skin, hair or matte details and their lighting response.",
+      "requires": [],
+      "contract": "Import only the finishes you use. Each call returns fresh linear RGBA8 multipliers, downward-Y tangent normals, UV density and material parameters. Size defaults to 128. Cache the result across meshes.",
+      "example": "examples/materials-finishes.ts"
+    },
+    {
       "import": "slop3.js/webgpu/color-remap",
       "exports": ["recolorWgsl"],
       "task": "Recolor a shaded swatch while preserving its painted lightness.",
@@ -1328,6 +1400,14 @@
       "requires": [],
       "contract": "blinkClosure samples a single event with closing, hold and opening durations in seconds. blinkTrack(period, starts, timing) returns a reusable sampler of absolute seconds. Closure runs from 0 for open to 1 for shut. Events wrap across the period and overlapping events use maximum closure.",
       "example": "examples/animation-blink.ts"
+    },
+    {
+      "import": "slop3.js/animation/drape",
+      "exports": ["Drape", "drapeTarget", "hemOffsets"],
+      "task": "Animate a pinned cloth hem with relative morphs and damped follow-through.",
+      "requires": [],
+      "contract": "Use Y-up points, X centered across the panel and negative Z behind. Generate offsets once, sample a stride in turns and keep one Drape per pair of weights. Pass seconds to step. The first two weights are updated in place.",
+      "example": "examples/animation-drape.ts"
     },
     {
       "import": "slop3.js/animation/slider-crank",

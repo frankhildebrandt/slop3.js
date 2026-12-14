@@ -11,6 +11,10 @@ async function checkControl(page, id) {
   await slider.press(Number(value) > 50 ? 'Home' : 'End')
   const after = await image()
   assert.ok(!before.equals(after), id + ' must change the rendered pixels')
+  if (id === 'webgl/cavity-paint' || id === 'webgl/color-remap') {
+    await page.getByRole('slider', { name: 'Camera' }).press('End')
+    assert.ok(!after.equals(await image()), id + ' must respond to camera travel')
+  }
   await page.locator('#expand').click()
   await page.waitForSelector('#stage.expanded')
   await page.keyboard.press('Escape')
@@ -76,7 +80,7 @@ export async function checkExamples(browser, url, observeDevice) {
   await page.goto(url)
   const effects = await page.locator('[data-chapter] .modules a').evaluateAll(links =>
     links.map(link => link.pathname.split('/snippets/')[1].slice(0, -1)))
-  assert.equal(new Set(effects).size, 137)
+  assert.equal(new Set(effects).size, 145)
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
     console.log('Testing', id)
@@ -100,7 +104,7 @@ export async function checkExamples(browser, url, observeDevice) {
         assert.ok(!before.equals(await canvas.screenshot()), 'Shader toggle changed no pixels')
       }
     }
-    if (effects.includes(id) || threeGl.includes(id) || id === 'voxel/surfaces') await checkControl(page, id)
+    if (effects.includes(id) || threeGl.includes(id) || ['voxel/surfaces', 'three/detail-textures', 'three/morph-targets'].includes(id)) await checkControl(page, id)
     await page.setViewportSize({ width: 320, height: 740 })
     await page.waitForFunction(() => document.getElementById('viewport').clientWidth < 320)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, id + ' overflows a phone')

@@ -39,6 +39,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  emberfox: {
+    language: 'glsl', title: 'Foxfire', start: 2.8,
+    dials: [
+      { label: 'Pigment', value: 65, module: 'webgl/color-remap' },
+      { label: 'Marking', value: 42, module: 'webgl/face-markings' },
+      { label: 'Dusk', value: 50 },
+      { label: 'Embers', value: 75 },
+    ],
+    load: () => import('../../gl/emberfox.js'),
+  },
+  peacock: {
+    language: 'glsl', title: 'Sapphire fan', start: 2.45,
+    dials: [
+      { label: 'Relief', value: 70, module: 'webgl/cavity-paint' },
+      { label: 'Silk', value: 83, module: 'webgl/strand-sheen' },
+      { label: 'Fan', value: 80 },
+      { label: 'Sun', value: 65 },
+    ],
+    load: () => import('../../gl/peacock.js'),
+  },
+  standard: {
+    title: 'Sun standard', start: 3.5,
+    dials: [
+      { label: 'Wind', value: 61, module: 'animation/drape' },
+      { label: 'Fluting', value: 65, module: 'geometry/sculpt' },
+      { label: 'Patina', value: 77, module: 'geometry/cavity' },
+      { label: 'Weave', value: 68, module: 'materials/finishes' },
+    ],
+    load: () => import('./standard.js'),
+  },
   windfish: {
     language: 'glsl', title: 'Wind carp', start: 2.45,
     dials: [

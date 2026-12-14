@@ -66,7 +66,7 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   }, { id, fraction })
   assert.equal(await count('forge'), 0, 'Offscreen scenes must start lazily')
   const names = await page.locator('[data-track]').evaluateAll(items => items.map(item => item.dataset.track))
-  assert.equal(names.length, 39)
+  assert.equal(names.length, 42)
   const style = await page.addStyleTag({ content: '[data-chapter] figcaption { opacity: 0 }' })
   for (const name of names) {
     await move(name, .5)
@@ -102,7 +102,7 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   await chapter(names[0]).locator('canvas[data-ready]').waitFor()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1120, height: 760 })
-  for (const name of ['windfish', 'icebreaker', 'pagoda', 'ridge', 'compass', 'lotus', 'morpho', 'rush', 'vault', 'mantas', 'metro', 'tides', 'orbit', 'windmill', 'lanterns', 'observatory', 'breakwater', 'paperboat', 'sugar', 'aerostat', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool', 'velocity', 'caldera', 'solstice', 'porcelain', 'ocean']) {
+  for (const name of ['emberfox', 'peacock', 'standard', 'windfish', 'icebreaker', 'pagoda', 'ridge', 'compass', 'lotus', 'morpho', 'rush', 'vault', 'mantas', 'metro', 'tides', 'orbit', 'windmill', 'lanterns', 'observatory', 'breakwater', 'paperboat', 'sugar', 'aerostat', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool', 'velocity', 'caldera', 'solstice', 'porcelain', 'ocean']) {
     const scene = chapter(name)
     const slider = scene.getByRole('slider')
     const resume = scene.getByRole('button', { name: 'Follow scrolling again' })

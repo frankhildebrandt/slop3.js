@@ -36,6 +36,11 @@ export const demos: Entry[] = [
     load: () => import('./core/backend.js'),
   },
   {
+    id: 'animation/drape', group: 'Core', title: 'Drape', icon: 'waves',
+    description: 'Swing a pinned panel, change the wind and watch its hem rebound after a stop.',
+    load: () => import('./core/drape.js'),
+  },
+  {
     id: 'animation/spring', group: 'Core', title: 'Spring', icon: 'spring',
     description: 'Tune a spring as its target moves. Compare the measured position with the dashed target line.',
     load: () => import('./core/spring.js'),
@@ -54,6 +59,16 @@ export const demos: Entry[] = [
     id: 'geometry/loft', group: 'Core', title: 'Loft', icon: 'loft',
     description: 'Reshape a vase and compare open elliptical rings with closed, rounded-square contours.',
     load: () => import('./core/loft.js'),
+  },
+  {
+    id: 'geometry/cavity', group: 'Core', title: 'Cavity', icon: 'relief',
+    description: 'Inspect signed curvature on a fluted relief. Change the number of smoothing passes.',
+    load: () => import('./core/cavity.js'),
+  },
+  {
+    id: 'geometry/sculpt', group: 'Core', title: 'Sculpt', icon: 'loft',
+    description: 'Turn a colored gemstone, blend swatches and compare the flat and smooth faces.',
+    load: () => import('./core/sculpt.js'),
   },
   {
     id: 'geometry/rounded-box', group: 'Core', title: 'Rounded Box', icon: 'rounded',
@@ -386,6 +401,11 @@ export const demos: Entry[] = [
     load: () => import('./gpu/effects/demo.js').then(m => m.effect('terraces', 'tangent-normal')),
   },
   {
+    id: 'materials/finishes', group: 'Materials', title: 'Finishes', icon: 'swatches',
+    description: 'Compare seven finishes under a moving light and inspect their tiled normal maps.',
+    load: () => import('./materials/finishes.js'),
+  },
+  {
     id: 'materials/stroke-mask', group: 'Materials', title: 'Stroke Mask', icon: 'steps',
     description: 'Rasterize progressive polylines into a compact staged mask.',
     load: () => import('./materials/stroke-mask.js'),
@@ -555,6 +575,10 @@ export const demos: Entry[] = [
   webgl('contact-shadows', 'moon', 'vault'),
   webgl('indirect-light', 'swatches', 'vault'),
   webgl('volumetric-light', 'sun', 'vault'),
+  webgl('color-remap', 'swatches', 'emberfox'),
+  webgl('face-markings', 'eye', 'emberfox'),
+  webgl('cavity-paint', 'relief', 'peacock'),
+  webgl('strand-sheen', 'waves', 'peacock'),
   webgl('volumetric-clouds', 'clouds', 'windfish'),
   webgl('sky-veils', 'stars', 'windfish'),
   webgl('weather-particles', 'vertices', 'icebreaker'),
@@ -572,6 +596,16 @@ export const demos: Entry[] = [
   webgl('ground-mist', 'clouds', 'lotus'),
   webgl('firefly-motion', 'stars', 'lotus'),
   webgl('firefly-light', 'sun', 'lotus'),
+  {
+    id: 'three/detail-textures', group: 'Three.js', title: 'Detail Textures', icon: 'texture',
+    description: 'Change the UV density of a wood tile and compare its matching color and normal views.',
+    load: () => import('./three/detail-textures.js'),
+  },
+  {
+    id: 'three/morph-targets', group: 'Three.js', title: 'Morph Targets', icon: 'layers',
+    description: 'Fold two paper wings independently with named relative position targets.',
+    load: () => import('./three/morph-targets.js'),
+  },
   {
     id: 'three/shader-feature', group: 'Three.js', title: 'Shader Feature', icon: 'swatches',
     description: 'Switch a painted stripe pattern on and off across the moving sculpture.',
