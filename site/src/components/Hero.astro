@@ -25,10 +25,15 @@ import Install from './Install.astro'
         <a class="action" href={link.snippets}><Icon name="code" size={19} /> View snippets</a>
       </div>
       <Install />
+      <div data-renderer></div>
     </div>
     <Assembly />
   </div>
 </section>
+
+<style is:global>
+  @import '../../../demo/mode.css';
+</style>
 
 <style>
   .hero {
@@ -107,7 +112,7 @@ import Install from './Install.astro'
     .backdrop { top: auto; height: min(107vw, 520px); mask-image: none }
     .hero { background: radial-gradient(ellipse 71% 36% at 50% 76%, #eaf1ff, transparent) }
     .intro { padding: 44px 0 10px; text-align: center }
-    .release, .actions { justify-content: center }
+    .release, .actions, [data-renderer] { justify-content: center }
     h1 { font-size: clamp(54px, 11.7vw, 76px); margin: 18px 0 }
     p { max-width: 490px; margin: auto; font-size: 17px; text-wrap: balance }
     .intro :global(.install) { margin-inline: auto; text-align: left; max-width: 100%; font-size: clamp(10.5px, 2.95vw, 13px) }

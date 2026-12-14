@@ -1,3 +1,5 @@
+import { context as contextFor } from '../gl/context.js'
+import { shaders } from '../gl/shaders.js'
 import { tiles } from '../../examples/webgpu-render-pipelines.js'
 import type { DemoContext } from '../context.js'
 import { gpu } from './device.js'
@@ -5,13 +7,20 @@ import { gpu } from './device.js'
 /** Cache both material choices at one and four samples. Resizing only replaces the MSAA attachment. */
 export default async function pipelines(demo: DemoContext) {
   const { canvas, toggle, onDispose, stats } = demo
+  const warm = toggle('Warm palette', false)
+  const smooth = toggle('4× MSAA', true)
+  if (demo.backend === 'webgl2') {
+    const [{ tiles }, pairs] = await Promise.all([import('../../examples/webgl-multisample.js'), shaders('tiles')])
+    demo.signal.throwIfAborted()
+    const material = tiles(contextFor(demo), pairs)
+    onDispose(material.dispose)
+    return demo.frame(() => stats(material.draw(warm(), smooth())))
+  }
   const { device, context, animate } = await gpu(demo)
   demo.signal.throwIfAborted()
   const format = navigator.gpu.getPreferredCanvasFormat()
   context.configure({ device, format, alphaMode: 'premultiplied' })
   const material = tiles(device)
-  const warm = toggle('Warm palette', false)
-  const smooth = toggle('4× MSAA', true)
   const seen = new Set<GPURenderPipeline>()
   let msaa: GPUTexture | undefined
   let hits = 0

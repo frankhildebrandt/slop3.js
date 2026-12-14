@@ -23,7 +23,9 @@ npm run dev
 
 Open the local URL printed by Vite. Each module has an interactive demo with live counts, controls and a copyable TypeScript example. Start with **Voxel Surfaces** and turn off **Cull hidden faces** to see how the triangle count changes. Use the sidebar or the left and right arrow keys to switch demos. Append a module path such as `#three/batches` to the URL to open it directly.
 
-Demos marked CPU use Canvas 2D. WebGL 2 examples use GLSL ES 3.00 and work without a WebGPU adapter. Demos marked WebGPU require a WebGPU device and a secure context such as localhost or HTTPS.
+The badge names the API used by the recipe. The status beside the mode selector names the renderer running the preview. CPU examples use Canvas 2D. Native WebGL 2 examples stay on WebGL 2. WebGPU needs a secure context such as localhost or HTTPS.
+
+**Performance** starts with WebGPU at full quality and switches to WebGL 2 if the adapter, device or drawing surface fails. **Fallback** uses WebGL 2 directly. The website remembers the choice locally when possible. **WebGL 2 · Auto** means Performance is still selected. Press Performance again to retry. If neither API starts, the website keeps its still images and example code available.
 
 - In **Boom** (`#camera/boom`), slide the wall toward the camera, then pull it away to see the arm recover.
 - In **Two Bone** (`#animation/two-bone`), shorten the links until the end can no longer reach the red target.
@@ -40,7 +42,7 @@ Demos marked CPU use Canvas 2D. WebGL 2 examples use GLSL ES 3.00 and work witho
 - In **Temporal Camera** (`#three/temporal-camera`), pan the view and pick a sample. Enable **Reproject** to align the two outlines and measure the residual drift in pixels.
 - In **Voxel Sections** (`#voxel/sections`), enable **Section colors** and zoom in. The counters show how many triangles were submitted and how many were culled.
 
-Vite watches both the app and the library sources. Run `npm run build:demo` to produce the standalone site in `demo/dist/`. The demo app stays out of the npm package.
+Vite watches both the app and the library sources. Re-run `npm run shaders` to regenerate the WebGL programs after editing a WGSL recipe or its pass order. Run `npm run build:demo` to produce the standalone site in `demo/dist/`. The demo app stays out of the npm package.
 
 ## Run the website
 
@@ -58,7 +60,7 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 33 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the fourteen WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 33 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. In Performance mode the 19 WGSL compositions share the landing page device. All 33 scenes run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
 The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 120 modules in 33 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
@@ -116,6 +118,11 @@ Both commands return JSON and work offline. The second includes a complete, type
 
 | Task | Import | Example |
 | --- | --- | --- |
+| Start WebGPU and switch to WebGL 2 after failure or on request | `slop3.js/render/backend` | [RendererSwitch](examples/render-backend.ts) |
+| Link GLSL and bind textures, samplers and uniform buffers | `slop3.js/webgl/program` | [glProgram](examples/webgl-program.ts) |
+| Batch WebGL 2 mesh ranges with optional multi-draw | `slop3.js/webgl/batches` | [GlMeshBatches](examples/webgl-batches.ts) |
+| Resolve a multisampled color pass to the canvas | `slop3.js/webgl/multisample` | [GlMultisample](examples/webgl-multisample.ts) |
+| Draw packed sections in WebGL 2 using the same camera and culling as WebGPU | `slop3.js/voxel/webgl-sections` | [GlVoxelSections](examples/voxel-webgl-sections.ts) |
 | Animate a value and keep its velocity across target changes | `slop3.js/animation/spring` | [Exploded view](examples/animation-spring.ts) |
 | Follow a moving subject through the shortest turn and ease the camera zoom | `slop3.js/camera/tracking` | [FocusTrack](examples/camera-tracking.ts) |
 | Retract a chase camera before it hits scenery and ease it back out | `slop3.js/camera/boom` | [CameraBoom](examples/camera-boom.ts) |
@@ -452,9 +459,51 @@ focus.step(dt, aim, camera, [1, 1.9, -3])
 
 Replace the clearance callback with your world query. The [cable car](demo/gpu/effects/highpass/ride.ts) combines a surveyed target with an offset camera. For a walking rig, sample `strideAt` half a turn apart, scale the foot targets, then solve each knee with `twoBone`. The [clockwork rig](demo/gpu/effects/clockwork/rig.ts) also drives a slider and a blink track on the CPU.
 
+## Use one scene with two renderers
+
+[RendererSwitch](examples/render-backend.ts) owns one abort signal per session. Supply two functions that mount your renderers. A failed WebGPU setup starts the WebGL 2 function with the failure reason. A later call to `fallback(reason)` does the same after initialization. A WebGL failure rejects the operation so your app can show a still image or an error.
+
+```ts
+import { RendererSwitch } from 'slop3.js/render/backend'
+
+const renderer = new RendererSwitch({
+  webgpu: (signal, fallback) => startWebGPU(signal, fallback),
+  webgl2: (signal, reason) => startWebGL2(signal, reason),
+})
+await renderer.select('performance')
+console.log(renderer.active) // 'webgpu' or 'webgl2'
+await renderer.select('fallback')
+renderer.dispose()
+```
+
+Copy the [complete device example](examples/render-backend.ts) for high-performance adapter selection, device loss, late startup and a new canvas per API. Install cleanup on the signal and check it after asynchronous work. Rebuild your GPU resources from the same CPU scene. Your renderer decides resolution, samples and materials. The switch leaves them unchanged.
+
+### Compile a WGSL pass for WebGL 2
+
+Use a [native GLSL module](#use-webgl-2-fragment-shaders) when it matches your effect. For a shared shader, compose a full WGSL vertex and fragment program first. Install the optional compiler in your build environment.
+
+```sh
+npm install --save-dev naga-wasm@31.1.0
+npx --no-install slop3 glsl material.wgsl --vertex vs --fragment fs > material.json
+```
+
+Read stdin with `-`. Entry points default to `vertex` and `fragment`. The command writes a single JSON object with GLSL ES 3.00 stages and reflected binding numbers. Pass that object to [glProgram](examples/webgl-program.ts). Build the binding function once, then call it before drawing. For example, with a uniform at 0, a texture at 1 and a sampler at 2, use `shader.bind([{ buffer }, { texture, target: gl.TEXTURE_2D }, { sampler }])`. Rebuild after context loss and dispose programs before replacing them.
+
+Keep bindings in group 0 and check that the buffer layout matches std140. For generated intermediate textures use `--offscreen` to preserve WGSL row order. Canvas passes use the full drawing-buffer height. Supply known mip counts with `--levels sky=7`. The converter handles raw 2D depth loads with integer coordinates separately from comparison sampling. Keep these in separate shaders. Specialize override constants before conversion. Storage buffers, compute passes and render bundles require a renderer-specific implementation.
+
+The [build script](tools/build-glsl.mjs) compiles the hero, model, texture and tile shaders and the 19 WGSL scenes. The compiler stays out of browser bundles. In a shader preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it uses RGBA8, which can clip HDR highlights. The example code remains the original recipe.
+
+### Match geometry and renderer features
+
+- [GlMeshBatches](examples/webgl-batches.ts) stores interleaved vertices and rebased indices once. Adjacent ranges coalesce in submission order. Sparse ranges use `WEBGL_multi_draw` when available and ordinary indexed draws otherwise. Choose the total capacities at creation and remove unused meshes.
+- [GlVoxelSections](examples/voxel-webgl-sections.ts) reuses the WebGPU section format and frustum. Pass the same [0,w] depth projection on both paths. Call `clipPosition` in GLSL to remap the clip-space depth.
+- [GlMultisample](examples/webgl-multisample.ts) selects a supported sample count for a color-only RGBA8 pass. Create the WebGL 2 context with `antialias: false` and let the pass own the multisample attachment.
+- The Three.js previews select the r183 WebGL 2 backend in Fallback. Static meshes use instancing, the knot varies the draw range of a merged mesh and the planet uses ring geometry. Queue-specific upload counters and native pass hooks stay on WebGPU. Read the API badge and contract before copying a recipe.
+- For Three.js on WebGL 2 without floating-point color attachments, set `outputBufferType: UnsignedByteType` on the renderer and pass `{ hdr: false }` to `FullscreenPasses` and `SkyProbe`. They default to half-float color. The multisampled depth helper in `FullscreenPasses` requires WebGPU.
+
 ## Use WebGL 2 fragment shaders
 
-The 50 `webgl/` modules export GLSL ES 3.00 source strings. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
+The 50 shader modules under `webgl/` export GLSL ES 3.00 source strings. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
 
 ```ts
 import { skyNoiseGlsl, auroraGlsl } from 'slop3.js/webgl/aurora'
@@ -568,7 +617,7 @@ Pass a world-space plane with a unit normal facing the visible side to [PlanarRe
 
 Use one [CameraHistory](examples/three-temporal-camera.ts) per view. Start each frame with an unmodified perspective projection, then call `jitterProjection(camera, width, height, frame)` with pixel dimensions and a zero-based frame number. Update the world matrices and call `history.update(camera, reprojection)` once. When it returns true, use the matrix to map current clip coordinates into the previous view. For a shader that starts from world coordinates, use `history.previousViewProjection` directly. Restore the camera projection after drawing and call `history.reset()` on cuts and resizes.
 
-These three modules use the public WebGPU renderer and TSL APIs in `three@0.183.2`. Each works independently.
+These three modules use the public WebGPURenderer and TSL APIs in `three@0.183.2`. The demos run with either renderer backend. Multisampled WebGPU depth resolution remains specific to WebGPU.
 
 - Call [DirectionalShadows](examples/three-directional-shadows.ts) before drawing the scene. Mark casting meshes with `castShadow`, leave built-in shadow maps off and use `visibility` in the receiving material. Pass `false` for `redraw` while the light and casters stay fixed. If you already own the render object callback, filter casters and use `shadows.caster(material)` when the camera is `shadows.camera`.
 - Share a [SkyProbe](examples/three-sky-probe.ts) across surfaces. Supply an inward-facing sky and update it with time in seconds. The probe borrows the geometry and material. It captures all six faces together and exposes the texture after a successful capture.

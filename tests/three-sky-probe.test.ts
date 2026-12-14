@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest'
 import {
   BackSide, HalfFloatType, Mesh, MeshBasicNodeMaterial, Object3D, PerspectiveCamera, RenderTarget, SphereGeometry,
-  WebGPUCoordinateSystem,
+  UnsignedByteType, WebGPUCoordinateSystem,
 } from 'three/webgpu'
 import type { WebGPURenderer } from 'three/webgpu'
 import { SkyProbe } from '../src/three/sky-probe.js'
@@ -88,4 +88,13 @@ test('rejects invalid capture settings before allocating a cube', () => {
   for (const options of [{ interval: -.1 }, { interval: NaN }, { size: 0 }, { size: 1.5 }, { near: 0 }, { near: 4, far: 4 }]) {
     expect(() => new SkyProbe(geometry, options)).toThrow(RangeError)
   }
+})
+
+test('capture a normalized cube on WebGL 2 without floating-point color attachments', () => {
+  const { renderer, geometry, material, camera, probe } = setup()
+  const ldr = new SkyProbe(geometry, { hdr: false })
+  ldr.update(renderer, material, camera, 1)
+  expect(ldr.texture?.type).toBe(UnsignedByteType)
+  ldr.dispose()
+  probe.dispose()
 })

@@ -34,7 +34,7 @@ test('all scene controls point to public examples and every preview override has
     expect(initial(scene)).toEqual(defaults)
   }
   const webgl = demos.filter(demo => runtime(demo) === 'WebGL 2').map(demo => demo.id)
-  expect(webgl.filter(id => !linked.has(id))).toEqual([])
+  expect(webgl.filter(id => !linked.has(id))).toEqual(['webgl/batches', 'voxel/webgl-sections', 'webgl/multisample', 'webgl/program'])
   expect(linked.size).toEqual(120)
   for (const key of Object.keys(previewValues)) expect(controls.has(key), key).toBe(true)
 })

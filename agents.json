@@ -2,6 +2,46 @@
   "schemaVersion": 1,
   "modules": [
     {
+      "import": "slop3.js/webgl/multisample",
+      "exports": ["GlMultisample"],
+      "task": "Resolve a multisampled WebGL 2 color pass to the canvas and reuse the attachment across frames.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Create WebGL 2 with antialias disabled and an RGBA8 drawing buffer. Call draw(maxSamples, paint) with a synchronous callback that clears and draws the entire color-only pass. Leave the target bound, disable scissor before resolving. Returns the highest supported count up to the limit or one for direct rendering. Leaves the default framebuffer bound. Call dispose() to release the attachment.",
+      "example": "examples/webgl-multisample.ts"
+    },
+    {
+      "import": "slop3.js/voxel/webgl-sections",
+      "exports": ["GlVoxelSections"],
+      "task": "Cull and draw packed voxel sections in WebGL 2 with the same projection as WebGPU.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Pass sectionSize and the total vertex and index capacities. Include sections.glsl after the version line. Apply clipPosition to the projected position to map [0,w] depth to [-w,w]. Supply stable section objects with aligned world origins, local bounds, packed triangle data and immutable surfaces. Use draw(sections, { projection, view, bind }) and remove(section) before replacing geometry. Dispose the store when finished.",
+      "example": "examples/voxel-webgl-sections.ts"
+    },
+    {
+      "import": "slop3.js/webgl/batches",
+      "exports": ["GlMeshBatches"],
+      "task": "Batch indexed WebGL 2 meshes and reuse immutable buffers when visibility changes.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Construct GlMeshBatches(gl, { vertexStride, vertices, indices, attributes }). Choose byte stride and fixed vertex and index capacities. Define attributes in the callback with VAO and vertex buffer bound. Upload interleaved data and local Uint32 triangle indices. Bind your program, then draw(visibleHandles) in order. Adjacent ranges merge. Sparse ranges use WEBGL_multi_draw when available. Reclaim allocations with remove(handle). Dispose before replacing the store.",
+      "example": "examples/webgl-batches.ts"
+    },
+    {
+      "import": "slop3.js/webgl/program",
+      "exports": ["glProgram"],
+      "task": "Link a WebGL 2 program from GLSL or a WGSL shader pair compiled offline by slop3 glsl.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Call glProgram(gl, { vertex, fragment, blocks, textures }). Pass the JSON emitted by slop3 glsl directly. bind(inputs) returns a reusable function to call before drawing. Index { buffer }, { texture, target } and { sampler } by group-zero binding number. Match the uniform byte layout to std140. The caller owns the context, buffers, attributes and textures. Call dispose() before replacement, and rebuild after context restore.",
+      "example": "examples/webgl-program.ts"
+    },
+    {
+      "import": "slop3.js/render/backend",
+      "exports": ["RendererSwitch"],
+      "task": "Prefer full-quality WebGPU, fall back to WebGL 2 at startup or on device loss, or start directly with WebGL 2.",
+      "requires": [],
+      "contract": "Pass webgpu(signal, fallback) and webgl2(signal, reason) to new RendererSwitch. Await select(\"performance\") or select(\"fallback\"). Throw when setup fails, use fallback(reason) for a later loss. Register cleanup on each signal, check it after await, and replace the canvas before changing APIs. Read active after startup. Dispose on exit. The caller owns the actual renderers and the resolution.",
+      "example": "examples/render-backend.ts"
+    },
+    {
       "import": "slop3.js/animation/spring",
       "exports": ["Spring"],
       "task": "Animate a scalar such as a camera angle or an exploded view with continuous velocity when the target changes.",
@@ -822,7 +862,7 @@
       "exports": ["DirectionalShadows"],
       "task": "Draw a reusable directional shadow map and shade Three.js WebGPU surfaces with filtered visibility.",
       "requires": ["three r183", "WebGPU device"],
-      "contract": "Create one DirectionalShadows per light. Enable light.castShadow and mark casters. Leave the renderer's built-in shadow maps off. Call render(renderer, scene, redraw) before the main view. Pass false to reuse the last projection and depth. Use visibility in a TSL material. An existing render object function must select caster(material) for objects with castShadow when camera === shadows.camera. Keep cutout maps and thresholds stable until source disposal. Dispose the pass at teardown.",
+      "contract": "Create one DirectionalShadows per light. The renderer selects the WebGPU or WebGL depth convention. Enable light.castShadow and mark casters. Leave the renderer's built-in shadow maps off. Call render(renderer, scene, redraw) before the main view. Pass false to reuse the last projection and depth. Use visibility in a TSL material. An existing render object function must select caster(material) for objects with castShadow when camera === shadows.camera. Keep cutout maps and thresholds stable until source disposal. Dispose the pass at teardown.",
       "example": "examples/three-directional-shadows.ts"
     },
     {
@@ -830,7 +870,7 @@
       "exports": ["FullscreenPasses"],
       "task": "Chain fullscreen WebGPU effects, share two HDR targets and resolve multisampled depth in Three.js.",
       "requires": ["three r183", "WebGPU device"],
-      "contract": "Build once per view size. write(rgb) alternates two scratch textures. For longer-lived data call buffer() and pass it to write(rgb, target). Do not sample the target being written. resolveDepth(source) copies sample zero to a readable depth texture. Use pass(rgba) for the final canvas draw. render(renderer) runs in linear sRGB without tone mapping or world callbacks. Dispose the chain on resize or teardown. External targets remain yours.",
+      "contract": "Build once per view size. Use { hdr: false } for RGBA8 on WebGL 2 without float color attachments. write(rgb) alternates two scratch textures. For longer-lived data call buffer() and pass it to write(rgb, target). Do not sample the target being written. On WebGPU, resolveDepth(source) copies sample zero to a readable depth texture. Use pass(rgba) for the final canvas draw. render(renderer) runs in linear sRGB without tone mapping or world callbacks. Dispose the chain on resize or teardown. External targets remain yours.",
       "example": "examples/three-fullscreen-passes.ts"
     },
     {
@@ -870,7 +910,7 @@
       "exports": ["SkyProbe"],
       "task": "Capture a dynamic sky in a WebGPU HDR cube map and sample rough reflections without CPU readback.",
       "requires": ["three r183", "WebGPU device"],
-      "contract": "Pass sky geometry and optional { size, interval, near, far }. Use an inward-facing material. Call update(renderer, material, camera, seconds) before the main draw. The default interval is 0.5 seconds. Set enabled to false to hide the reflection. Use reflection(normal, roughness) in TSL or read texture after a successful capture. Dispose the probe separately from your geometry and material.",
+      "contract": "Pass sky geometry and optional { size, interval, near, far, hdr }. Set hdr to false for RGBA8 on WebGL 2 without float color attachments. Use an inward-facing material. Call update(renderer, material, camera, seconds) before the main draw. The default interval is 0.5 seconds. Set enabled to false to hide the reflection. Use reflection(normal, roughness) in TSL or read texture after a successful capture. Dispose the probe separately from your geometry and material.",
       "example": "examples/three-sky-probe.ts"
     },
     {

@@ -31,6 +31,11 @@ function webgl(slug: string, icon: Icon, scene: string): Entry {
 
 export const demos: Entry[] = [
   {
+    id: 'render/backend', group: 'Core', title: 'Backend', icon: 'pipelines',
+    description: 'Simulate adapter availability and device loss. Trace the selected route to the screen.',
+    load: () => import('./core/backend.js'),
+  },
+  {
     id: 'animation/spring', group: 'Core', title: 'Spring', icon: 'spring',
     description: 'Tune a spring as its target moves. Compare the measured position with the dashed target line.',
     load: () => import('./core/spring.js'),
@@ -109,6 +114,26 @@ export const demos: Entry[] = [
     id: 'voxel/sections', group: 'Voxel', title: 'Voxel Sections', icon: 'sections',
     description: 'Color the island by section, then zoom and pan to see how many triangles the camera skips.',
     load: () => import('./voxel/sections.js'),
+  },
+  {
+    id: 'webgl/batches', group: 'WebGL 2', title: 'Mesh Batches', icon: 'layers',
+    description: 'Batch indexed WebGL 2 meshes and reuse immutable buffers when visibility changes.',
+    load: () => import('./gpu/webgpu.js'),
+  },
+  {
+    id: 'voxel/webgl-sections', group: 'Voxel', title: 'WebGL Sections', icon: 'sections',
+    description: 'Cull and draw packed voxel sections in WebGL 2 with the same projection as WebGPU.',
+    load: () => import('./voxel/sections.js'),
+  },
+  {
+    id: 'webgl/multisample', group: 'WebGL 2', title: 'Multisample', icon: 'pipelines',
+    description: 'Resolve a multisampled WebGL 2 color pass to the canvas and reuse the attachment across frames.',
+    load: () => import('./gpu/render-pipelines.js'),
+  },
+  {
+    id: 'webgl/program', group: 'WebGL 2', title: 'Program', icon: 'pipelines',
+    description: 'Change the phase and pitch of a procedural interference pattern with a shared uniform block.',
+    load: () => import('./gl/program.js'),
   },
   {
     id: 'webgpu/batches', group: 'WebGPU', title: 'Mesh Batches', icon: 'layers',

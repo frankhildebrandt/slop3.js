@@ -1,23 +1,16 @@
 import { RenderPipelines } from 'slop3.js/webgpu/render-pipelines'
 import { TextureBindings } from 'slop3.js/webgpu/texture-bindings'
-import { uniformLayout } from 'slop3.js/webgpu/uniform-block'
+import { layout, writePose, type Pose } from './pose.js'
 import { finish, type Mesh } from './mesh.js'
 import shader from './studio.wgsl?raw'
 
-export interface Pose {
-  yaw: number
-  pitch: number
-  height: number
-  spacing: number
-  /** Only the modular cube has independent blocks and contact shadows. */
-  spread?: number
-  blueprint?: number
-  lift?: number
-  time?: number
+export type { Pose } from './pose.js'
+
+const materials = Object.entries(finish).map(([name, id]) => 'const ' + name.toUpperCase() + ' = ' + id + 'u;')
+export function studioSource(declarations: string) {
+  return [layout.wgsl, '@group(0) @binding(0) var<uniform> frame: Frame;', declarations, ...materials, shader].join('\n')
 }
 
-const layout = uniformLayout('Frame', { vectors: ['orbit', 'lens', 'motion'] })
-const materials = Object.entries(finish).map(([name, id]) => 'const ' + name.toUpperCase() + ' = ' + id + 'u;')
 const samples = 4
 const depthFormat = 'depth24plus'
 
@@ -36,7 +29,7 @@ export function studio(device: GPUDevice, pixels: Uint8Array<ArrayBuffer>) {
   const bindings = new TextureBindings(device, { uniform, bindings: { atlas: '2d', brush: 'sampler' } })
   const input = bindings.get({ atlas, brush })
   const module = device.createShaderModule({
-    code: [layout.wgsl, '@group(0) @binding(0) var<uniform> frame: Frame;', bindings.wgsl, ...materials, shader].join('\n'),
+    code: studioSource(bindings.wgsl),
   })
   const blend: GPUBlendComponent = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }
   const pipelines = new RenderPipelines(device, () => ({
@@ -71,7 +64,7 @@ export function studio(device: GPUDevice, pixels: Uint8Array<ArrayBuffer>) {
     const count = mesh.indices.length
     let color: GPUTexture | undefined, depth: GPUTexture | undefined
 
-    function draw({ yaw, pitch, height, spacing, spread, blueprint = 0, lift = 0, time = 0 }: Pose) {
+    function draw(pose: Pose) {
       const output = context!.getCurrentTexture()
       if (!color || color.width !== output.width || color.height !== output.height) {
         color?.destroy()
@@ -82,10 +75,7 @@ export function studio(device: GPUDevice, pixels: Uint8Array<ArrayBuffer>) {
         color = device.createTexture({ ...target, format })
         depth = device.createTexture({ ...target, format: depthFormat })
       }
-      frame.set('orbit', Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch))
-      const aspect = output.height / output.width
-      frame.set('lens', aspect, height * Math.max(1, .95 * aspect), spacing, blueprint)
-      frame.set('motion', lift, Number(spread !== undefined), time, spread ?? 0)
+      writePose(frame, canvas, pose)
       device.queue.writeBuffer(uniform, 0, frame.data)
       const encoder = device.createCommandEncoder()
       const pass = encoder.beginRenderPass({

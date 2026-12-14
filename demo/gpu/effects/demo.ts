@@ -4,9 +4,15 @@ import { gpu } from '../device.js'
 import { landscape, type Frame } from './render.js'
 import { initial, scenes, type Scene } from './scenes.js'
 
-async function open(demo: DemoContext, scene: Scene) {
+async function open(demo: DemoContext, name: string, scene: Scene) {
   if (scene.api === 'webgl2') {
-    const view = await glView(demo.canvas, scene, demo.request, demo.signal)
+    const view = await glView(demo.canvas, scene, demo.signal)
+    return { draw: view.draw, dispose: view.destroy, animate: demo.frame }
+  }
+  if (demo.backend === 'webgl2') {
+    const { glLandscape } = await import('../../gl/landscape.js')
+    const view = await glLandscape(demo.canvas, name, scene, demo.signal)
+    view.download(demo.signal)
     return { draw: view.draw, dispose: view.destroy, animate: demo.frame }
   }
   const { context, device, animate } = await gpu(demo)
@@ -19,8 +25,9 @@ export function effect(name: string, module: string) {
   const scene = scenes[name]
   const index = scene.dials.findIndex(dial => dial.module === module)
   return { default: async (demo: DemoContext) => {
-    const { draw, dispose, animate } = await open(demo, scene)
+    const { draw, dispose, animate } = await open(demo, name, scene)
     demo.onDispose(dispose)
+    demo.signal.throwIfAborted()
     const values = initial(scene, module)
     const frame: Frame = { time: scene.start, travel: .5, look: [0, 0], values, focus: index + 1 }
     const order = [index, ...Array.from(values.keys()).filter(i => i !== index)]

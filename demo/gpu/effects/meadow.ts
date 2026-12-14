@@ -1,5 +1,5 @@
 import { mist } from '../../../examples/webgpu-ground-mist.js'
-import { paint, type Compose } from './stage.js'
+import { input, type Compose } from './stage.js'
 import { field, billows } from './field.js'
 import { perspective } from './perspective.js'
 import { blades } from './meadow/blades.js'
@@ -39,7 +39,7 @@ const air = [...mist, /* wgsl */ `
 `].join('\n')
 
 /** Store 64 light centers in the BA channels of an otherwise flat meadow. */
-function centers(device: GPUDevice) {
+function centers() {
   const map = new Float32Array(40 * 40 * 4)
   for (let i = 1; i < map.length; i += 4) map[i] = .5
   for (let i = 0; i < 64; i++) {
@@ -51,7 +51,7 @@ function centers(device: GPUDevice) {
   }
   map.set([-1.35, .95, 0., .5, .65, 1.], 35 * 8 + 2)
   map.set([1.58, .86, 0., .5, -.35, 1.], 36 * 8 + 2)
-  return field(device, 40, map)
+  return field(40, map)
 }
 
 const compose: Compose = async stage => {
@@ -62,16 +62,16 @@ const compose: Compose = async stage => {
     stage.layer(camera + sprites, { ...base, depth: 'read', blend: 'add', mesh: { vertices: 6, instances: 1560 } }),
     stage.layer(camera + air),
   ])
-  const habitat = stage.input(centers(stage.device))
-  const noise = stage.input(billows(stage.device))
-  const repeat = stage.device.createSampler({ minFilter: 'linear', magFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' })
+  const habitat = input(stage, centers())
+  const noise = input(stage, billows())
+  const repeat = stage.sampler({ minFilter: 'linear', magFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' })
   const objects = [panorama(), lawn(habitat), points(habitat)]
   return (w, h) => {
     const image = stage.target(w, h), depth = stage.target(w, h, 'depth32float')
     const atmosphere = mist(image, depth, habitat, noise, repeat)
-    return (encoder, output) => {
-      paint(encoder, image, objects, depth)
-      paint(encoder, output, [atmosphere])
+    return paint => {
+      paint(image, objects, depth)
+      paint('screen', [atmosphere])
     }
   }
 }

@@ -1,15 +1,17 @@
-import { CubeCamera, CubeRenderTarget, HalfFloatType, LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, Scene } from 'three/webgpu'
+import { CubeCamera, CubeRenderTarget, HalfFloatType, LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, Scene, UnsignedByteType } from 'three/webgpu'
 import type { BufferGeometry, Camera, CubeTexture, Material, Node, WebGPURenderer } from 'three/webgpu'
 import { cameraPosition, cubeTexture, float, positionWorld, renderGroup, uniform } from 'three/tsl'
 
 export interface SkyProbeOptions {
+  /** Disable HDR on WebGL 2 contexts without floating-point color attachments. */
+  hdr?: boolean
   size?: number
   interval?: number
   near?: number
   far?: number
 }
 
-/** Capture an inward-facing sky mesh into a reusable HDR cube. The caller owns the geometry and material. */
+/** Capture an inward-facing sky mesh into a reusable cube (HDR by default). The caller owns the geometry and material. */
 export class SkyProbe {
   private readonly target
   private readonly camera
@@ -21,7 +23,9 @@ export class SkyProbe {
   private updated = -Infinity
   private active = true
 
-  constructor(private readonly geometry: BufferGeometry, { size = 32, interval = .5, near = 1, far = 400 }: SkyProbeOptions = {}) {
+  constructor(private readonly geometry: BufferGeometry, {
+    hdr = true, size = 32, interval = .5, near = 1, far = 400,
+  }: SkyProbeOptions = {}) {
     if (!Number.isSafeInteger(size) || size < 1 || !Number.isFinite(interval) || interval < 0 ||
       !(near > 0 && far > near && Number.isFinite(far))) {
       throw new RangeError('Expected a positive cube size, nonnegative capture interval and 0 < near < far.')
@@ -29,7 +33,7 @@ export class SkyProbe {
     this.interval = interval
     this.levels = Math.max(0, Math.floor(Math.log2(size)) - 2)
     this.target = new CubeRenderTarget(size, {
-      type: HalfFloatType, colorSpace: LinearSRGBColorSpace, generateMipmaps: true, minFilter: LinearMipmapLinearFilter,
+      type: hdr ? HalfFloatType : UnsignedByteType, colorSpace: LinearSRGBColorSpace, generateMipmaps: true, minFilter: LinearMipmapLinearFilter,
     })
     this.camera = new CubeCamera(near, far, this.target)
   }

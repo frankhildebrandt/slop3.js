@@ -61,46 +61,17 @@ function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds }:
   return { draw, dispose, release }
 }
 
-/** Rebuild invalidated programs on the first visible frame after a context restore. */
-export async function glView(canvas: HTMLCanvasElement, scene: GlScene, request?: () => void, signal?: AbortSignal) {
+/** Own the programs for a single canvas session. The host remounts it on context restore. */
+export async function glView(canvas: HTMLCanvasElement, scene: GlScene, signal?: AbortSignal) {
   const { default: program } = await scene.load()
   signal?.throwIfAborted()
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
   if (!gl) throw new Error('WebGL 2 unavailable. Enable graphics acceleration to run this example.')
-  let view: ReturnType<typeof compose> | undefined = compose(gl, program)
-  const surface = canvas.closest<HTMLElement>('#viewport') ?? canvas
-  function lost(event: Event) {
-    event.preventDefault()
-    view = undefined
-    canvas.dataset.contextLost = ''
-    canvas.ariaBusy = 'true'
-    delete surface.dataset.ready
-  }
-  function restored() {
-    delete canvas.dataset.contextLost
-    canvas.ariaBusy = 'false'
-    request?.()
-  }
-  canvas.addEventListener('webglcontextlost', lost)
-  canvas.addEventListener('webglcontextrestored', restored)
-  function dispose() {
-    canvas.removeEventListener('webglcontextlost', lost)
-    canvas.removeEventListener('webglcontextrestored', restored)
-    delete canvas.dataset.contextLost
-    canvas.removeAttribute('aria-busy')
-    view?.dispose()
-    view = undefined
-  }
+  const view = compose(gl, program)
   return {
-    draw(frame: Frame) {
-      if (!view && gl.isContextLost()) return
-      view ??= compose(gl, program)
-      view.draw(frame)
-    },
-    release() { view?.release() },
-    dispose,
+    ...view,
     destroy() {
-      dispose()
+      view.dispose()
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
   }

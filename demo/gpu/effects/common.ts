@@ -1,3 +1,5 @@
+import type { ImageSource } from './stage.js'
+
 /** A shared full-screen triangle. Coordinates at the fragment stage start at the top left. */
 export const common = /* wgsl */ `
   diagnostic(off, derivative_uniformity);
@@ -35,13 +37,7 @@ export const common = /* wgsl */ `
   }
 `
 
-/** Upload one material tile or a noise volume. Ownership passes to the caller. */
-export function sampleTexture(device: GPUDevice, pixels: Uint8Array<ArrayBuffer>, size: number, volume = false) {
-  const extent = { width: size, height: size, depthOrArrayLayers: volume ? size : 1 }
-  const texture = device.createTexture({
-    size: extent, dimension: volume ? '3d' : '2d', format: volume ? 'r8unorm' : 'rgba8unorm',
-    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
-  })
-  device.queue.writeTexture({ texture }, pixels, { bytesPerRow: size * (volume ? 1 : 4), rowsPerImage: size }, extent)
-  return texture
+/** Describe a single packed tile or a scalar volume without opening a graphics context. */
+export function sampleTexture(pixels: Uint8Array<ArrayBuffer>, size: number, volume = false): ImageSource {
+  return { size, format: volume ? 'r8unorm' : 'rgba8unorm', depth: volume ? size : 1, levels: [pixels] }
 }

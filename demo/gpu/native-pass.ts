@@ -1,5 +1,5 @@
 import { installNativePass, type NativePass } from 'slop3.js/three/native-pass'
-import { Color, Float32BufferAttribute, IcosahedronGeometry, Matrix4, Mesh, MeshStandardMaterial } from 'three/webgpu'
+import { Color, DoubleSide, Float32BufferAttribute, IcosahedronGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry } from 'three/webgpu'
 import type { DemoContext } from '../context.js'
 import { view } from './three.js'
 
@@ -51,24 +51,33 @@ export default async function nativePass(demo: DemoContext) {
   const planet = gasGiant()
   const moon = new Mesh(new IcosahedronGeometry(.21, 1), new MeshStandardMaterial({ color: 0xa5bcff, flatShading: true }))
   scene.add(planet, moon)
-  const transform = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
+  const webgl = device ? [] : [
+    [1.73, .09, .02, .11, .61], [1.88, .47, .05, .27, .96],
+    [2.41, .19, .07, .73, .89], [2.68, .06, .24, .12, .88],
+  ].map(([inner, width, r, g, b]) => {
+    const ring = new Mesh(new RingGeometry(inner, inner + width, segments),
+      new MeshBasicMaterial({ color: new Color(r, g, b), side: DoubleSide }))
+    scene.add(ring)
+    return ring
+  })
+  const transform = device?.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
   demo.onDispose(() => {
-    transform.destroy()
-    for (const mesh of [planet, moon]) {
+    transform?.destroy()
+    for (const mesh of [planet, moon, ...webgl]) {
       mesh.geometry.dispose()
       mesh.material.dispose()
     }
   })
 
   const tilt = demo.slider('Ring tilt', 60, 85, 68)
-  const enabled = demo.toggle('Native rings', true)
+  const enabled = demo.toggle('Rings', true)
   const rotate = demo.toggle('Orbit', true)
   const plane = new Matrix4()
   const clip = new Matrix4()
   let pipeline: GPURenderPipeline | undefined
   let group: GPUBindGroup | undefined
   let nativeDraws = 0
-  demo.onDispose(installNativePass(renderer, scene, (pass, active) => {
+  if (device && transform) demo.onDispose(installNativePass(renderer, scene, (pass, active) => {
     if (!enabled() || active !== camera) return
     pipeline ??= ringPipeline(device, pass)
     group ??= device.createBindGroup({
@@ -88,10 +97,16 @@ export default async function nativePass(demo: DemoContext) {
     if (rotate()) phase += dt * .42
     planet.rotation.set(-tilt() * Math.PI / 180, 0, .29, 'ZXY')
     plane.makeRotationFromEuler(planet.rotation)
+    for (const ring of webgl) {
+      ring.rotation.copy(planet.rotation)
+      ring.visible = enabled()
+    }
     planet.rotateZ(phase * .4)
     moon.position.set(3.12 * Math.cos(phase), 3.12 * Math.sin(phase), 0).applyMatrix4(plane)
     nativeDraws = 0
     const stats = render()
-    demo.stats({ 'Native draws': nativeDraws, 'Total draws': stats.drawCalls, Triangles: stats.triangles })
+    demo.stats(device
+      ? { 'Native draws': nativeDraws, 'Total draws': stats.drawCalls, Triangles: stats.triangles }
+      : { Rings: enabled() ? rings : 0, 'Total draws': stats.drawCalls, Triangles: stats.triangles })
   })
 }

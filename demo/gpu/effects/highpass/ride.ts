@@ -2,12 +2,12 @@ import { focus } from '../../../../examples/camera-tracking.js'
 import { chase } from '../../../../examples/camera-boom.js'
 import { gust } from '../../../../examples/camera-shake.js'
 import { summit } from '../../../../examples/camera-landmark.js'
-import type { Stage } from '../stage.js'
+import type { Inputs } from '../stage.js'
 
 const ridge = (x: number, z: number) => 14 - .3 * Math.abs(z) + 3 * Math.cos(x * .26) + 2 * Math.sin(x * .52)
 
 /** Rebuild the short push-in from an absolute time, so scrolling can seek or reverse the shot. */
-export function ride(stage: Stage) {
+export function ride<R>(stage: Inputs<R>) {
   const data = new Float32Array(8), buffer = stage.buffer(data.byteLength)
   let previous = NaN, peak = [0, 0, 0]
   stage.prepare = frame => {
@@ -25,9 +25,9 @@ export function ride(stage: Stage) {
     const shot = track(.12 + .36 * zoom, eye, [0, -.1, 0])
     const [dx, dy, dz] = gust(2, wind)(t % 1.9)
     data.set([eye[0] + dx, eye[1] + dy, eye[2] + dz, shot.zoom, shot.yaw, shot.pitch, t * .82 + travel * 14])
-    stage.device.queue.writeBuffer(buffer, 0, data)
+    buffer.write(data)
   }
-  return { buffer }
+  return buffer.view
 }
 
 export const camera = /* wgsl */ `

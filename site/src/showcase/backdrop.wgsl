@@ -1,6 +1,4 @@
 @group(0) @binding(0) var<uniform> scene: Surface;
-override columns: u32;
-override rows: u32;
 
 struct Swell {
   @builtin(position) position: vec4f,

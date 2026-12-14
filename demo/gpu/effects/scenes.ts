@@ -1,4 +1,4 @@
-import type { Compose } from './stage.js'
+import type { Compose, ImageSource } from './stage.js'
 
 export interface Dial {
   label: string
@@ -33,7 +33,7 @@ export type Scene = GlScene | GpuScene
 
 export interface Program {
   fragment: string
-  texture?: (device: GPUDevice) => GPUTexture
+  texture?: () => ImageSource
   post?: string
 }
 

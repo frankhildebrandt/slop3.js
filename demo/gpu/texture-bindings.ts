@@ -28,6 +28,14 @@ function tile(device: GPUDevice, warm: boolean) {
 
 export default async function textureBindings(demo: DemoContext) {
   const { signal, canvas, onDispose, toggle, stats } = demo
+  const repeats = demo.slider('Repeats', 1, 12, 4)
+  const swap = toggle('Warm tile', false)
+  const smooth = toggle('Linear filter', false)
+  if (demo.backend === 'webgl2') {
+    const { tiles } = await import('../gl/tiles.js')
+    const draw = await tiles(demo, size, pattern)
+    return demo.frame(() => draw(swap(), repeats(), smooth()))
+  }
   const { device, context, animate } = await gpu(demo)
   signal.throwIfAborted()
   const format = navigator.gpu.getPreferredCanvasFormat()
@@ -40,9 +48,6 @@ export default async function textureBindings(demo: DemoContext) {
     cool.texture.destroy()
     warm.texture.destroy()
   })
-  const repeats = demo.slider('Repeats', 1, 12, 4)
-  const swap = toggle('Warm tile', false)
-  const smooth = toggle('Linear filter', false)
   let previous: GPUBindGroup | undefined
   let uploads = 0, changes = 0, hits = 0
   animate(() => {

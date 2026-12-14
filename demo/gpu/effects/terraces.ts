@@ -1,5 +1,5 @@
 import { skyNoiseWgsl } from 'slop3.js/webgpu/sky-veils'
-import { paint, type Compose } from './stage.js'
+import type { Compose } from './stage.js'
 import { perspective } from './perspective.js'
 import { maps } from './terraces/terrain.js'
 import { atlas, parchment } from './terraces/map.js'
@@ -17,7 +17,7 @@ const terraces: Compose = async stage => {
   const layers = [back(), land(heights, colors, edge, tiles, stage.linear), trees(heights, edge)]
   return (w, h) => {
     const depth = stage.target(w, h, 'depth32float')
-    return (encoder, output) => paint(encoder, output, layers, depth)
+    return paint => paint('screen', layers, depth)
   }
 }
 

@@ -1,8 +1,7 @@
 import { RenderPipelines, type PipelineTarget } from 'slop3.js/webgpu/render-pipelines'
 
-/** Draw a ring of faceted tiles. The caller supplies a square viewport and owns the color attachment. */
-export function tiles(device: GPUDevice) {
-  const module = device.createShaderModule({ code: /* wgsl */ `
+export function tileShader() {
+  return /* wgsl */ `
     override warm: f32;
     struct Out { @builtin(position) p: vec4f, @location(0) light: f32 }
     @vertex fn vs(@builtin(vertex_index) i: u32, @builtin(instance_index) id: u32) -> Out {
@@ -17,7 +16,12 @@ export function tiles(device: GPUDevice) {
       let light = mix(vec3f(.19,1.,.93), vec3f(1.,.86,.29), warm);
       return vec4f(mix(dark,light,v.light),1.);
     }
-  ` })
+  `
+}
+
+/** Draw a ring of faceted tiles. The caller supplies a square viewport and owns the color attachment. */
+export function tiles(device: GPUDevice) {
+  const module = device.createShaderModule({ code: tileShader() })
   const cache = new RenderPipelines(device, (variant: 'cool' | 'warm') => ({
     label: variant, layout: 'auto',
     vertex: { module, entryPoint: 'vs' },

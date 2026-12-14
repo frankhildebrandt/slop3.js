@@ -3,9 +3,9 @@ import { MeshBasicNodeMaterial, SphereGeometry, type Camera, type Material, type
 import { color, normalWorld, vec3 } from 'three/tsl'
 
 /** Share one capture across finishes. Supply an inward-facing sky material and update before drawing the view. */
-export function skyFinish() {
+export function skyFinish(hdr = true) {
   const dome = new SphereGeometry(40, 40, 24)
-  const probe = new SkyProbe(dome, { size: 64, interval: .25 })
+  const probe = new SkyProbe(dome, { hdr, size: 64, interval: .25 })
   return {
     finish(roughness: Node<'float'>) {
       const material = new MeshBasicNodeMaterial()

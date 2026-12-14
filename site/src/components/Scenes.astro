@@ -66,7 +66,7 @@ const number = (value: number) => String(value).padStart(2, '0')
           <figcaption class="wrap">
             <div>
               <a class="number" href="#scenes" aria-label="Back to all scenes" title="Back to all scenes">
-                {number(i + 1)}<span></span>{number(shots.length)} · {scene.api === 'webgl2' ? 'WebGL 2' : 'WebGPU'}
+                {number(i + 1)}<span></span>{number(shots.length)} · <b data-scene-api>{scene.api === 'webgl2' ? 'WebGL 2' : 'WebGPU'}</b>
               </a>
               <h3 id={id + '-title'}>{scene.title}</h3>
               <div class="modules">
@@ -99,6 +99,7 @@ const number = (value: number) => String(value).padStart(2, '0')
 </section>
 
 <style>
+  [data-scene-api] { font-weight: inherit }
   #scenes { background: #060d1a; color: white }
   .heading { display: flex; justify-content: space-between; gap: 25px; align-items: end; padding: clamp(36px, 4vw, 60px) 0 32px }
   .eyebrow { color: #91b4ff; margin-bottom: 14px }

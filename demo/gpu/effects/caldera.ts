@@ -1,4 +1,4 @@
-import { paint, type Compose } from './stage.js'
+import { input, type Compose } from './stage.js'
 import { perspective } from './perspective.js'
 import { volcano } from './caldera/height.js'
 import { rock } from './caldera/rock.js'
@@ -84,13 +84,13 @@ const compose: Compose = async stage => {
     stage.layer(camera + ash, { ...base, blend: 'add', depth: 'read', mesh: { vertices: 6, instances: 1600 } }),
     stage.layer(camera + smoke),
   ])
-  const layers = [sky(), ground(stage.input(volcano(stage.device)), stage.linear), sparks()]
+  const layers = [sky(), ground(input(stage, volcano()), stage.linear), sparks()]
   return (w, h) => {
     const color = stage.target(w, h), depth = stage.target(w, h, 'depth32float')
     const finish = veil(color)
-    return (encoder, output) => {
-      paint(encoder, color, layers, depth)
-      paint(encoder, output, [finish])
+    return paint => {
+      paint(color, layers, depth)
+      paint('screen', [finish])
     }
   }
 }

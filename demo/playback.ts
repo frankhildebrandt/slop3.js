@@ -33,7 +33,7 @@ export function playback(canvas: HTMLCanvasElement, controls: HTMLElement, signa
     request()
   }
   if (toggle) {
-    play(!media.matches)
+    play(toggle.dataset.playDemo ? toggle.dataset.playDemo === 'playing' : !media.matches)
     toggle.addEventListener('click', () => play(!running), { signal })
     media.addEventListener('change', () => play(!media.matches), { signal })
   }

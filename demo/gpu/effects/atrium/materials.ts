@@ -5,7 +5,7 @@ const fract = (n: number) => n - Math.floor(n)
 const interior = (i: number, size: number, padding: number) => fract((i + .5 - padding) / size)
 
 /** A square ceramic atlas with a continuous wrap into each four-pixel border. */
-export function ceramic(device: GPUDevice) {
+export function ceramic() {
   const pixels = new Uint8Array(256 ** 2 * 4)
   for (let i = 0; i < 256 ** 2; i++) {
     const x = i % 256, y = i >> 8
@@ -23,11 +23,11 @@ export function ceramic(device: GPUDevice) {
     const glaze = .71 + .28 * noise(x / 5, y / 5, 512)
     pixels.set([...color.map(v => v * glaze), 255], i * 4)
   }
-  return sampleTexture(device, pixels, 256)
+  return sampleTexture(pixels, 256)
 }
 
 /** Brightness, slopes and roughness for a single repeatable plaster tile plus its lookup. */
-export function plasterMap(device: GPUDevice) {
+export function plasterMap() {
   const side = 288
   const pixels = new Uint8Array(side * side * 4)
   const relief = (x: number, y: number) => {
@@ -42,5 +42,5 @@ export function plasterMap(device: GPUDevice) {
     }
   }
   pixels[3] = 1
-  return sampleTexture(device, pixels, side)
+  return sampleTexture(pixels, side)
 }

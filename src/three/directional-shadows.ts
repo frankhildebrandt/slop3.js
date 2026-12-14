@@ -6,14 +6,14 @@ import type { DirectionalLight, Material, Scene, WebGPURenderer } from 'three/we
 import { float, mix, normalWorldGeometry, positionWorld, renderGroup, texture, uniform, vec2, vec4 } from 'three/tsl'
 
 type ShadowRenderer = Pick<WebGPURenderer, 'getRenderTarget' | 'setRenderTarget' | 'getActiveCubeFace' | 'getActiveMipmapLevel'
-  | 'getRenderObjectFunction' | 'setRenderObjectFunction' | 'renderObject' | 'render'>
+  | 'getRenderObjectFunction' | 'setRenderObjectFunction' | 'renderObject' | 'render'> & Partial<Pick<WebGPURenderer, 'coordinateSystem'>>
 
 /** Read per-pass values from the light without an update callback per mesh. */
 function renderFloat(read: () => number) {
   return Object.defineProperty(uniform(0).setGroup(renderGroup), 'value', { get: read })
 }
 
-/** A separate WebGPU depth pass and four-tap TSL visibility for one directional light. */
+/** A separate depth pass and four-tap TSL visibility for one directional light. */
 export class DirectionalShadows {
   private readonly shadow
   private ready = false
@@ -85,7 +85,7 @@ export class DirectionalShadows {
     if (!castShadow || (this.ready && !redraw)) return false
     this.ready = false
     this.camera.copy(shadow.camera, false)
-    this.camera.coordinateSystem = WebGPUCoordinateSystem
+    this.camera.coordinateSystem = renderer.coordinateSystem ?? WebGPUCoordinateSystem
     this.camera.updateProjectionMatrix()
     this.light.updateWorldMatrix(true, false)
     this.light.target.updateWorldMatrix(true, false)

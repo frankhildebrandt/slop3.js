@@ -1,3 +1,4 @@
+import { awaitingRestore } from '../../../demo/gl/recover.js'
 import { Spring } from 'slop3.js/animation/spring'
 import type { Pose } from './studio.js'
 
@@ -20,7 +21,7 @@ export function cardMotion(canvas: HTMLCanvasElement, pose: Pose) {
 
 /** Schedule frames only for visible views. A still view redraws on input and resize. */
 export function motion<T>(canvas: HTMLCanvasElement, draw: (pose: T) => void, playing: () => boolean,
-  step: (time: number, dt: number, still: boolean) => T, signal: AbortSignal) {
+  step: (time: number, dt: number, still: boolean) => T, signal: AbortSignal, fail: (error: unknown) => void) {
   const hero = canvas.dataset.model === 'cube'
   const wide = canvas.dataset.landscape || canvas.dataset.backdrop
   const interval = wide ? 30 : hero ? 15 : 40
@@ -45,7 +46,12 @@ export function motion<T>(canvas: HTMLCanvasElement, draw: (pose: T) => void, pl
     const dt = last && run ? Math.min((now - last) / 1000, .08) : 0
     last = run ? now : 0
     elapsed += dt
-    draw(step(elapsed, dt, !run))
+    try {
+      draw(step(elapsed, dt, !run))
+    } catch (error) {
+      if (!awaitingRestore(canvas)) fail(error)
+      return
+    }
     if (!canvas.hasAttribute('data-ready')) canvas.dataset.ready = ''
     dirty = false
     if (run) schedule()

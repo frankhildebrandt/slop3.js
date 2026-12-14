@@ -1,3 +1,4 @@
+import type { ImageSource } from './stage.js'
 import { sampleTexture } from './common.js'
 
 /** Periodic value noise for the low cloud field and volcanic height map. */
@@ -15,7 +16,7 @@ export function noise(x: number, y: number, period: number) {
   return row(ty) * (1 - v) + row(ty + 1) * v
 }
 
-export function billows(device: GPUDevice) {
+export function billows() {
   const side = 256
   const data = new Uint8Array(side * side * 4)
   for (let y = 0; y < side; y++) {
@@ -25,14 +26,10 @@ export function billows(device: GPUDevice) {
       data[(x + y * side) * 4] = Math.min(255, density * 255)
     }
   }
-  return sampleTexture(device, data, side)
+  return sampleTexture(data, side)
 }
 
 /** Height and habitat maps are read with textureLoad, without float filtering. */
-export function field(device: GPUDevice, size: number, values: Float32Array<ArrayBuffer>) {
-  const texture = device.createTexture({
-    format: 'rgba32float', size: [size, size], usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
-  })
-  device.queue.writeTexture({ texture }, values, { bytesPerRow: size * 16 }, [size, size])
-  return texture
+export function field(size: number, values: Float32Array<ArrayBuffer>): ImageSource {
+  return { size, format: 'rgba32float', levels: [values] }
 }

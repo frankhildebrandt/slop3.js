@@ -52,11 +52,13 @@ async function measure(path, symbols, excludedFunctions = []) {
   return files
 }
 
-const batches = ['ranges/range-pool.js', 'ranges/visible-ranges.js', 'webgpu/batches.js', 'webgpu/page.js', 'webgpu/pulling.js']
+const storage = ['ranges/range-pool.js', 'ranges/rebase.js']
+const batches = [...storage, 'ranges/visible-ranges.js', 'webgpu/batches.js', 'webgpu/page.js', 'webgpu/pulling.js']
 for (const item of modules) {
   const files = await measure(item.import, item.exports)
   if (item.import.startsWith('slop3.js/webgl/')) {
     const expected = [item.import.slice('slop3.js/'.length) + '.js']
+    if (item.import === 'slop3.js/webgl/batches') expected.push(...storage)
     if (item.exports.includes('viewDepthGlsl')) expected.push('webgl/view-depth.js')
     if (item.exports.includes('skyNoiseGlsl')) expected.push('webgl/sky-noise.js')
     if (item.exports.includes('lensHashGlsl')) expected.push('webgl/lens-drops.js')
@@ -121,8 +123,13 @@ for (const item of modules) {
   if (item.import === 'slop3.js/webgpu/render-pipelines') assert.deepEqual(files, ['webgpu/render-pipelines.js'])
   if (item.import === 'slop3.js/webgpu/batches') assert.deepEqual(files.sort(), batches)
   if (item.import === 'slop3.js/voxel/sections') {
-    assert.deepEqual(files.sort(), [...batches, 'frustum.js', 'voxel/sections.js', 'voxel/vertices.js'].sort())
+    assert.deepEqual(files.sort(), [...batches, 'frustum.js', 'voxel/section-set.js', 'voxel/sections.js', 'voxel/vertices.js'].sort())
   }
+  if (path === 'voxel/webgl-sections') {
+    assert.deepEqual(files.sort(), [...storage, 'webgl/batches.js', 'frustum.js', 'voxel/section-set.js',
+      'voxel/webgl-sections.js', 'voxel/vertices.js'].sort())
+  }
+  if (path === 'render/backend') assert.deepEqual(files, ['render/backend.js'])
   if (item.import === 'slop3.js/webgpu/uniform-block' || item.import === 'slop3.js/webgpu/texture-bindings') {
     assert.deepEqual(files.sort(), ['webgpu/identifier.js', item.import.slice('slop3.js/'.length) + '.js'])
   }

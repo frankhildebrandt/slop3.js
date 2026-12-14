@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function checkLandscapes(page) {
+export async function checkLandscapes(page, api = 'webgpu') {
   const count = name => page.evaluate(id => window.drawCounts[id] ?? 0, name)
   const chapter = id => page.locator('[data-chapter="' + id + '"]')
   const frames = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -21,6 +21,9 @@ export async function checkLandscapes(page) {
     await frames()
     const number = await count(name)
     const canvas = area.locator('canvas')
+    const expected = api === 'webgl2' || await area.locator('..').getAttribute('data-api') === 'webgl2' ? 'webgl2' : 'webgpu'
+    assert.equal(await canvas.getAttribute('data-backend'), expected, name)
+    assert.equal(await area.locator('[data-scene-api]').textContent(), expected === 'webgl2' ? 'WebGL 2' : 'WebGPU')
     const first = await canvas.screenshot()
     await frames()
     assert.equal(await count(name), number, 'Unexpected motion for ' + name)
@@ -77,5 +80,5 @@ export async function checkLandscapes(page) {
   await move('ruins', .85)
   await frames()
   assert.equal(await count('ruins'), paused)
-  console.log('Verified fourteen WebGL 2 and nineteen WebGPU scenes, reduced motion, scroll, manual control and offscreen suspension.')
+  console.log('Verified 33 scenes with', api, 'including reduced motion, scroll, controls and offscreen suspension.')
 }

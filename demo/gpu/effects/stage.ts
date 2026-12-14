@@ -1,97 +1,41 @@
-import { common } from './common.js'
+export type TargetFormat = 'rgba16float' | 'r16float' | 'depth32float'
+export type Pixels = Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer> | Float32Array<ArrayBuffer>
+export interface ImageSpec {
+  size: number
+  format: 'rgba8unorm' | 'r8unorm' | 'rgba32float'
+  depth?: number
+  cube?: boolean
+}
+export interface ImageSource extends ImageSpec { levels: Pixels[] }
 
-type Layer = (pass: GPURenderPassEncoder) => void
-type Draw = (encoder: GPUCommandEncoder, output: GPUTextureView) => void
-type Resize = (width: number, height: number) => Draw
-export type Compose = (stage: Stage) => Promise<Resize>
-
-interface Pipeline {
-  color?: GPUTextureFormat | null
+export interface Pipeline {
+  color?: TargetFormat | null
   depth?: 'write' | 'read'
   blend?: 'alpha' | 'add'
   mesh?: { vertices: number, instances: number }
 }
 
-/** Pipelines and source textures live for the scene. Large render targets only live while it is nearby. */
-export class Stage {
-  readonly uniform: GPUBuffer
-  readonly linear: GPUSampler
-  readonly format = navigator.gpu.getPreferredCanvasFormat()
+/** The same simulation and material data drive both backends. R is a native binding resource. */
+export interface Inputs<R> {
+  readonly linear: R
   prepare?: (values: Float32Array) => void
-  private readonly buffers: GPUBuffer[] = []
-  private readonly inputs: GPUTexture[] = []
-  private readonly targets: GPUTexture[] = []
-
-  constructor(readonly device: GPUDevice, private readonly title: string) {
-    this.uniform = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
-    this.linear = device.createSampler({ minFilter: 'linear', magFilter: 'linear' })
-  }
-
-  buffer(size: number) {
-    const buffer = this.device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
-    this.buffers.push(buffer)
-    return buffer
-  }
-
-  input(texture: GPUTexture, options?: GPUTextureViewDescriptor) {
-    this.inputs.push(texture)
-    return texture.createView(options)
-  }
-
-  target(width: number, height: number, format: GPUTextureFormat = 'rgba16float') {
-    const texture = this.device.createTexture({
-      size: [width, height], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-    })
-    this.targets.push(texture)
-    return texture.createView()
-  }
-
-  /** Compile once, bind once per set of inputs, then issue only the draw on each frame. */
-  async layer(shader: string, { color = this.format, depth, blend, mesh }: Pipeline = {}) {
-    const label = this.title
-    const module = this.device.createShaderModule({ label, code: common + shader })
-    const pipeline = await this.device.createRenderPipelineAsync({
-      label, layout: 'auto', vertex: { module, entryPoint: mesh ? 'mesh' : 'vertex' },
-      fragment: { module, entryPoint: 'fragment', targets: color === null ? [] : [{
-        format: color, blend: blend && {
-          color: { srcFactor: 'src-alpha', dstFactor: blend === 'add' ? 'one' : 'one-minus-src-alpha' },
-          alpha: { srcFactor: 'zero', dstFactor: 'one' },
-        },
-      }] },
-      depthStencil: depth && { format: 'depth32float', depthWriteEnabled: depth === 'write', depthCompare: 'less-equal' },
-    })
-    return (...inputs: GPUBindingResource[]): Layer => {
-      const group = this.device.createBindGroup({
-        layout: pipeline.getBindGroupLayout(0),
-        entries: [{ resource: { buffer: this.uniform }, binding: 0 },
-          ...inputs.map((resource, i) => ({ resource, binding: i + 1 }))],
-      })
-      return pass => {
-        pass.setPipeline(pipeline)
-        pass.setBindGroup(0, group)
-        pass.draw(mesh?.vertices ?? 3, mesh?.instances ?? 1)
-      }
-    }
-  }
-
-  release() {
-    for (const target of this.targets) target.destroy()
-    this.targets.length = 0
-  }
-
-  dispose() {
-    this.release()
-    for (const texture of this.inputs) texture.destroy()
-    for (const buffer of this.buffers) buffer.destroy()
-    this.uniform.destroy()
-  }
+  buffer(size: number): { view: R, write(data: Float32Array<ArrayBuffer>): void }
+  sampler(options: GPUSamplerDescriptor): R
+  texture(spec: ImageSpec, levels?: number): { view: R, update(pixels: Pixels, level?: number): R }
 }
 
-export function paint(encoder: GPUCommandEncoder, color: GPUTextureView | null, layers: Layer[], depth?: GPUTextureView) {
-  const pass = encoder.beginRenderPass({
-    colorAttachments: color === null ? [] : [{ view: color, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],
-    depthStencilAttachment: depth && { view: depth, depthLoadOp: 'clear', depthStoreOp: 'store', depthClearValue: 1 },
-  })
-  for (const layer of layers) layer(pass)
-  pass.end()
+export function input<R>(stage: Inputs<R>, source: ImageSource) {
+  const texture = stage.texture(source, source.levels.length)
+  source.levels.forEach((pixels, level) => texture.update(pixels, level))
+  return texture.view
 }
+
+export interface Stage<R, T extends R, L> extends Inputs<R> {
+  target(width: number, height: number, format?: TargetFormat): T
+  layer(shader: string, options?: Pipeline): Promise<(...bindings: R[]) => L>
+}
+
+export type Paint<T, L> = (color: T | 'screen' | null, layers: L[], depth?: T) => void
+export type Draw<T, L> = (paint: Paint<T, L>) => void
+export type Resize<T, L> = (width: number, height: number) => Draw<T, L>
+export type Compose = <R, T extends R, L>(stage: Stage<R, T, L>) => Promise<Resize<T, L>>

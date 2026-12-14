@@ -1,6 +1,6 @@
 {
   "name": "slop3.js",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Composable 3D rendering modules for WebGPU and WebGL 2, with optional Three.js adapters and offline agent recipes.",
   "license": "MIT",
   "repository": "github:frankhildebrandt/slop3.js",
@@ -12,6 +12,7 @@
   },
   "exports": {
     "./animation/spring": "./dist/animation/spring.js",
+    "./render/backend": "./dist/render/backend.js",
     "./frustum": "./dist/frustum.js",
     "./geometry": "./dist/geometry.js",
     "./geometry/loft": "./dist/geometry/loft.js",
@@ -27,6 +28,7 @@
     "./voxel/surfaces": "./dist/voxel/surfaces.js",
     "./voxel/vertices": "./dist/voxel/vertices.js",
     "./voxel/sections": "./dist/voxel/sections.js",
+    "./voxel/webgl-sections": "./dist/voxel/webgl-sections.js",
     "./webgpu/batches": "./dist/webgpu/batches.js",
     "./webgpu/uniform-block": "./dist/webgpu/uniform-block.js",
     "./webgpu/texture-bindings": "./dist/webgpu/texture-bindings.js",
@@ -115,6 +117,9 @@
     "./webgpu/water-glint": "./dist/webgpu/water-glint.js",
     "./webgpu/shore-foam": "./dist/webgpu/shore-foam.js",
     "./webgpu/refraction-window": "./dist/webgpu/refraction-window.js",
+    "./webgl/batches": "./dist/webgl/batches.js",
+    "./webgl/multisample": "./dist/webgl/multisample.js",
+    "./webgl/program": "./dist/webgl/program.js",
     "./webgl/sky-noise": "./dist/webgl/sky-noise.js",
     "./webgl/starfield": "./dist/webgl/starfield.js",
     "./webgl/aurora": "./dist/webgl/aurora.js",
@@ -168,15 +173,16 @@
     "./agents.json": "./agents.json"
   },
   "scripts": {
-    "dev": "vite demo",
-    "build:demo": "vite build demo",
+    "shaders": "node tools/build-glsl.mjs",
+    "dev": "npm run shaders && vite demo",
+    "build:demo": "npm run shaders && vite build demo",
     "dev:site": "npm run site:demos && npm --prefix site run dev --",
     "build:site": "npm run site:demos && npm --prefix site run build",
     "check:site": "npm --prefix site run check && npm run build:site && node tools/check-site.mjs",
     "preview:site": "npm --prefix site run preview --",
-    "art:site": "npm --prefix site run art",
+    "art:site": "npm run shaders && npm --prefix site run art",
     "test:site": "npm --prefix site run test",
-    "site:demos": "vite build demo --mode site --outDir ../site/public/demos --emptyOutDir",
+    "site:demos": "npm run shaders && vite build demo --mode site --outDir ../site/public/demos --emptyOutDir",
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",
     "typecheck": "npm run build && tsc --noEmit",
@@ -185,15 +191,18 @@
     "check": "npm run typecheck && npm test && npm run size"
   },
   "peerDependencies": {
+    "naga-wasm": "31.1.0",
     "three": "~0.183.2"
   },
   "peerDependenciesMeta": {
+    "naga-wasm": { "optional": true },
     "three": { "optional": true }
   },
   "devDependencies": {
     "@types/node": "24.19.2",
     "@types/three": "0.183.1",
     "@webgpu/types": "0.1.74",
+    "naga-wasm": "31.1.0",
     "three": "0.183.2",
     "typescript": "5.9.3",
     "vite": "8.1.6",

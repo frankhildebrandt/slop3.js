@@ -1,6 +1,6 @@
 import { dusk } from '../../../examples/webgpu-horizon-haze.js'
 import { perspective } from './perspective.js'
-import { paint, type Compose } from './stage.js'
+import type { Compose } from './stage.js'
 import { sky } from './solstice/sky.js'
 import { dunes } from './solstice/dunes.js'
 
@@ -21,7 +21,7 @@ const solstice: Compose = async stage => {
   const layers = [back(), ground()]
   return (w, h) => {
     const depth = stage.target(w, h, 'depth32float')
-    return (encoder, output) => paint(encoder, output, layers, depth)
+    return paint => paint('screen', layers, depth)
   }
 }
 

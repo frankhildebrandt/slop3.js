@@ -1,5 +1,5 @@
 import { skyNoiseWgsl } from 'slop3.js/webgpu/sky-veils'
-import { paint, type Compose } from './stage.js'
+import type { Compose } from './stage.js'
 import { perspective } from './perspective.js'
 import { lighting, radiance } from './geode/lighting.js'
 import { geometry, cavern, depth } from './geode/shards.js'
@@ -33,13 +33,13 @@ const geode: Compose = async stage => {
     const scene = [stone(...inputs, reflection), facets(...inputs), dust()]
     const blurX = [across(color, stage.linear)], blurY = [vertical(a, stage.linear)]
     const final = [grade(color, stage.linear, b)]
-    return (encoder, output) => {
-      paint(encoder, null, silhouettes, map)
-      paint(encoder, reflection, images, mirrorDepth)
-      paint(encoder, color, scene, z)
-      paint(encoder, a, blurX)
-      paint(encoder, b, blurY)
-      paint(encoder, output, final)
+    return paint => {
+      paint(null, silhouettes, map)
+      paint(reflection, images, mirrorDepth)
+      paint(color, scene, z)
+      paint(a, blurX)
+      paint(b, blurY)
+      paint('screen', final)
     }
   }
 }

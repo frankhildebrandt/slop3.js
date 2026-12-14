@@ -23,17 +23,19 @@ export default async function uploads(demo: DemoContext) {
     return pair
   })
 
-  const { queue } = device
-  const { writeBuffer } = queue
   let writes = 0
-  queue.writeBuffer = (buffer, ...args) => {
-    if (buffer.usage & GPUBufferUsage.UNIFORM) writes++
-    return writeBuffer.call(queue, buffer, ...args)
+  const queue = device?.queue
+  if (queue) {
+    const { writeBuffer } = queue
+    queue.writeBuffer = (buffer, ...args) => {
+      if (buffer.usage & GPUBufferUsage.UNIFORM) writes++
+      return writeBuffer.call(queue, buffer, ...args)
+    }
+    demo.onDispose(() => { queue.writeBuffer = writeBuffer })
   }
   let detach: (() => void) | undefined
   demo.onDispose(() => {
     detach?.()
-    queue.writeBuffer = writeBuffer
     ball.dispose()
     rod.dispose()
     for (const material of materials) material.dispose()
@@ -41,10 +43,10 @@ export default async function uploads(demo: DemoContext) {
 
   const count = demo.slider('Base pairs', 6, pairs.length, 24)
   const turns = demo.slider('Turns', 1, 4, 2, .1)
-  const batch = demo.toggle('Batch uploads', true)
+  const batch = queue && demo.toggle('Batch uploads', true)
   let phase = 0
   animate(dt => {
-    if (batch() !== Boolean(detach)) {
+    if (queue && batch && batch() !== Boolean(detach)) {
       detach?.()
       detach = batch() ? batchUniformUploads(renderer.backend) : undefined
     }
@@ -56,7 +58,7 @@ export default async function uploads(demo: DemoContext) {
       pair.rotation.x = phase + t * turns() * Math.PI * 2
     }
     writes = 0
-    render()
-    demo.stats({ Meshes: count() * 3, 'Uniform writes': writes })
+    const { drawCalls } = render()
+    demo.stats(queue ? { Meshes: count() * 3, 'Uniform writes': writes } : { Meshes: count() * 3, Draws: drawCalls })
   })
 }

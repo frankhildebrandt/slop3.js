@@ -1,3 +1,4 @@
+import { context as contextFor } from '../gl/context.js'
 import { MeshBatches, type MeshHandle } from 'slop3.js/webgpu/batches'
 import type { DemoContext } from '../context.js'
 import { gpu } from './device.js'
@@ -27,17 +28,15 @@ function prism(x: number, y: number) {
   return new Float32Array(vertices)
 }
 
-/** Upload in back-to-front order once. Only the visibility list and wave uniforms change. */
-export default async function webgpu(demo: DemoContext) {
-  const { canvas, signal, onDispose, slider, toggle } = demo
-  const { context, device, animate } = await gpu(demo)
+async function gpuWaves(demo: DemoContext) {
+  const { signal, onDispose } = demo
+  const { context, device } = await gpu(demo)
   signal.throwIfAborted()
   const format = navigator.gpu.getPreferredCanvasFormat()
   context.configure({ device, format, alphaMode: 'premultiplied' })
   const batches = new MeshBatches(device, {
     vertexStride: 24, verticesPerPage: 14 * pageSize, indicesPerPage: indices.length * pageSize, meshesPerPage: pageSize,
   })
-  onDispose(() => batches.dispose())
   const module = device.createShaderModule({ code: /* wgsl */ `
     struct Vertex { center: vec2f, corner: vec2f, top: f32, shade: f32 }
     ${batches.wgsl}
@@ -65,6 +64,34 @@ export default async function webgpu(demo: DemoContext) {
     fragment: { module, entryPoint: 'fs', targets: [{ format }] },
   })
 
+  function draw(visible: readonly MeshHandle[], values: Float32Array<ArrayBuffer>) {
+    device.queue.writeBuffer(uniforms, 0, values)
+    const encoder = device.createCommandEncoder()
+    const view = context.getCurrentTexture().createView()
+    const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] })
+    pass.setPipeline(pipeline)
+    pass.setBindGroup(1, group)
+    const stats = batches.draw(pass, visible)
+    pass.end()
+    device.queue.submit([encoder.finish()])
+    return stats
+  }
+  return {
+    upload: (data: Float32Array<ArrayBuffer>, local: Uint32Array<ArrayBuffer>) => batches.upload(data, local),
+    draw,
+    dispose: () => batches.dispose(),
+  }
+}
+
+/** Upload in back-to-front order once. Only the visibility list and wave uniforms change. */
+export default async function webgpu(demo: DemoContext) {
+  const { canvas, slider, toggle } = demo
+  const cells = 1 + 3 * maxRadius * (maxRadius + 1)
+  const batches = demo.backend === 'webgl2'
+    ? (await import('../../examples/webgl-batches.js')).waves(contextFor(demo), cells * 14, cells * indices.length)
+    : await gpuWaves(demo)
+  demo.onDispose(batches.dispose)
+  demo.signal.throwIfAborted()
   const field: { radius: number, handle: MeshHandle }[] = []
   for (let r = maxRadius; r >= -maxRadius; r--) {
     for (let q = -maxRadius; q <= maxRadius; q++) {
@@ -79,7 +106,8 @@ export default async function webgpu(demo: DemoContext) {
   const play = toggle('Animate', true)
   let time = 0, previousRadius = 0
   let visible: MeshHandle[] = []
-  animate(dt => {
+  const wave = new Float32Array(4)
+  demo.frame(dt => {
     if (play()) time += dt * 1.9
     if (previousRadius !== radius()) {
       previousRadius = radius()
@@ -87,15 +115,8 @@ export default async function webgpu(demo: DemoContext) {
     }
     const { width: w, height: h } = canvas
     const scale = 1.65 * Math.min(w / (2 * radius() + 1), h / (radius() + 1.1 + height()))
-    device.queue.writeBuffer(uniforms, 0, new Float32Array([scale / w, scale / h, time, height()]))
-    const encoder = device.createCommandEncoder()
-    const view = context.getCurrentTexture().createView()
-    const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] })
-    pass.setPipeline(pipeline)
-    pass.setBindGroup(1, group)
-    const stats = batches.draw(pass, visible)
-    pass.end()
-    device.queue.submit([encoder.finish()])
+    wave.set([scale / w, scale / h, time, height()])
+    const stats = batches.draw(visible, wave)
     demo.stats({ Meshes: visible.length, 'Draw calls': stats.calls, Triangles: stats.triangles })
   })
 }

@@ -1,6 +1,6 @@
 import { lighting } from '../../../examples/webgpu-screen-light.js'
 import { reconstruction } from '../../../examples/webgpu-bilateral-upsample.js'
-import { paint, type Compose } from './stage.js'
+import { input, type Compose } from './stage.js'
 import { perspective } from './perspective.js'
 import { sampleTexture } from './common.js'
 import { ceramic, plasterMap } from './atrium/materials.js'
@@ -50,20 +50,20 @@ const compose: Compose = async stage => {
     stage.layer(gather,{ color: 'rgba16float' }),
     stage.layer(composite),
   ])
-  const tiles = stage.input(ceramic(stage.device))
+  const tiles = input(stage, ceramic())
   const colors = new Uint8Array([9, 101, 123, 85, 219, 108, 51, 138, 15, 109, 132, 99, 187, 129, 64, 131])
-  const palette = stage.input(sampleTexture(stage.device, colors, 2))
-  const detail = stage.input(plasterMap(stage.device))
+  const palette = input(stage, sampleTexture(colors, 2))
+  const detail = input(stage, plasterMap())
   const objects = [building(tiles,palette,detail,stage.linear), sculpture()]
   return (w, h) => {
     const color = stage.target(w, h), depth = stage.target(w, h, 'depth32float')
     const light = stage.target(Math.ceil(w / 2), Math.ceil(h / 2))
     const bounce = shade(color, depth)
     const finish = combine(color, depth, light, stage.linear)
-    return (encoder, output) => {
-      paint(encoder, color, objects, depth)
-      paint(encoder, light, [bounce])
-      paint(encoder, output, [finish])
+    return paint => {
+      paint(color, objects, depth)
+      paint(light, [bounce])
+      paint('screen', [finish])
     }
   }
 }

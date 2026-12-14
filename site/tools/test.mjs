@@ -3,23 +3,28 @@ import { checkEffects } from '../../tools/check-effects.mjs'
 import { checkGlsl } from '../../tools/check-glsl.mjs'
 import { checkOptics } from '../../tools/check-optics.mjs'
 import { checkSwell } from '../../tools/check-swell.mjs'
+import { checkFallback, checkMode, checkRetry } from './test-fallback.mjs'
 import { checkExamples } from './test-examples.mjs'
 import { checkLandscapes } from './test-landscapes.mjs'
 import { withBrowser } from './browser.mjs'
 
 /** Count submissions from each backend and keep the real devices available for loss tests. */
 function observeDevice() {
-  const device = GPUAdapter.prototype.requestDevice
-  const texture = GPUCanvasContext.prototype.getCurrentTexture
   window.drawCounts = {}
   window.devices = 0
   window.gpuErrors = []
-  const draw = WebGL2RenderingContext.prototype.drawArrays
-  WebGL2RenderingContext.prototype.drawArrays = function (...args) {
-    const id = this.canvas.dataset.landscape
-    if (id) window.drawCounts[id] = (window.drawCounts[id] ?? 0) + 1
-    return draw.apply(this, args)
+  for (const method of ['drawArrays', 'drawArraysInstanced', 'drawElements']) {
+    const draw = WebGL2RenderingContext.prototype[method]
+    WebGL2RenderingContext.prototype[method] = function (...args) {
+      const { landscape, model, backdrop } = this.canvas.dataset ?? {}
+      const id = landscape ?? model ?? backdrop
+      if (id) window.drawCounts[id] = (window.drawCounts[id] ?? 0) + 1
+      return draw.apply(this, args)
+    }
   }
+  if (!navigator.gpu) return
+  const device = GPUAdapter.prototype.requestDevice
+  const texture = GPUCanvasContext.prototype.getCurrentTexture
   GPUAdapter.prototype.requestDevice = async function (...args) {
     const gpu = await device.apply(this, args)
     window.devices++
@@ -55,8 +60,8 @@ async function checkPosters(page) {
 }
 
 /** WebGL chapters stay interactive both after device loss and without navigator.gpu. */
-async function checkWebGL(page) {
-  const track = page.locator('[data-track="observatory"]')
+async function checkWebGL(page, name = 'observatory') {
+  const track = page.locator('[data-track="' + name + '"]')
   await track.scrollIntoViewIfNeeded()
   const canvas = track.locator('canvas')
   await track.locator('canvas[data-ready]').waitFor()
@@ -130,9 +135,14 @@ async function checkAnimation(page, url) {
   await checkLandscapes(page)
   assert.equal(await waves(), stopped, 'The offscreen hero stays idle')
   await page.evaluate(() => window.activeDevice.destroy())
-  await page.waitForSelector('[data-model][data-ready], [data-api="webgpu"] [data-ready]', { state: 'detached' })
-  await checkPosters(page)
-  assert.equal(await page.locator('[data-api="webgpu"] .tune:visible').count(), 0)
+  await page.waitForSelector('[data-renderer="webgl2"]')
+  assert.equal(await page.locator('[data-renderer] [role=status]').innerText(), 'WebGL 2 · Auto')
+  await checkWebGL(page, 'ruins')
+  await cube.scrollIntoViewIfNeeded()
+  await page.locator('[data-model="cube"][data-backend="webgl2"][data-ready]').waitFor()
+  await page.locator('[data-backdrop][data-backend="webgl2"][data-ready]').waitFor()
+  assert.equal(await page.locator('input[value="blueprint"]').isChecked(), true)
+  assert.equal(await page.locator('.scene [data-motion]').getAttribute('data-motion'), 'paused')
   await checkWebGL(page)
   assert.deepEqual(await page.evaluate(() => window.gpuErrors), [])
 }
@@ -155,12 +165,21 @@ await withBrowser('preview', async (browser, url) => {
   await checkGlsl(page)
   await checkEffects(page)
   await page.setViewportSize({ width: 320, height: 760 })
-  await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }))
-  await page.reload()
+  await checkFallback(browser, url, observeDevice, checkLandscapes)
+  await checkMode(browser, url)
+  await checkRetry(browser, url)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'gpu', { value: undefined })
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (api, ...args) {
+      return api === 'webgl2' ? null : get.call(this, api, ...args)
+    }
+  })
+  await page.goto(url)
+  await page.locator('[data-renderer=static]').waitFor()
   await checkPosters(page)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
   assert.equal(await page.locator('[data-api="webgpu"] .tune:visible').count(), 0)
-  await checkWebGL(page)
   await checkExamples(browser, url, observeDevice)
   assert.deepEqual(errors, [])
   console.log('Verified the animated views, keyboard, drag, pause, reduced motion, device loss and mobile posters.')

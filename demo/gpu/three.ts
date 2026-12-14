@@ -1,18 +1,29 @@
-import { DirectionalLight, HemisphereLight, OrthographicCamera, Scene, WebGPURenderer } from 'three/webgpu'
+import { DirectionalLight, HalfFloatType, HemisphereLight, OrthographicCamera, Scene, UnsignedByteType, WebGPURenderer } from 'three/webgpu'
 import type { DemoContext } from '../context.js'
 import { gpu } from './device.js'
 
 /** Fit a world-space rectangle inside the canvas without changing its CSS size. */
 export async function view(demo: DemoContext, width: number, height: number) {
   const { canvas, signal } = demo
-  const { context, device, animate } = await gpu(demo)
+  const driver = demo.backend === 'webgl2' ? undefined : await gpu(demo)
+  const device = driver?.device, animate = demo.frame
   signal.throwIfAborted()
-  const renderer = new WebGPURenderer({ canvas, device, context, antialias: true, alpha: true })
+  const gl = driver ? null : canvas.getContext('webgl2', { antialias: true, alpha: true })
+  if (!gl && !driver) throw new Error('WebGL 2 unavailable.')
+  const hdr = !gl || !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))
+  const renderer = new WebGPURenderer({
+    canvas, antialias: true, alpha: true, outputBufferType: hdr ? HalfFloatType : UnsignedByteType,
+    ...(driver ? { device, context: driver.context } : { forceWebGL: true }),
+  })
   await renderer.init()
   if (signal.aborted) renderer.dispose()
   signal.throwIfAborted()
-  demo.onDispose(() => renderer.dispose())
-  if (!('isWebGPUBackend' in renderer.backend)) throw new Error('Three.js could not start WebGPU.')
+  demo.onDispose(() => {
+    renderer.dispose()
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  })
+  const backend = driver ? 'isWebGPUBackend' : 'isWebGLBackend'
+  if (!(backend in renderer.backend)) throw new Error('Three.js could not start the selected renderer.')
   const scene = new Scene()
   const key = new DirectionalLight(0xfff4de, 2.3)
   key.position.set(-4, 6, 3)
@@ -37,5 +48,5 @@ export async function view(demo: DemoContext, width: number, height: number) {
     renderer.render(scene, camera)
     return renderer.info.render
   }
-  return { scene, camera, renderer, device, animate, render, key }
+  return { scene, camera, renderer, device, animate, render, key, hdr }
 }

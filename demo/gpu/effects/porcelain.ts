@@ -1,5 +1,5 @@
 import { seams, reveal } from '../../../examples/materials-stroke-mask.js'
-import { paint, type Compose } from './stage.js'
+import { input, type Compose } from './stage.js'
 import { field } from './field-texture.js'
 import { studio } from './porcelain/studio.js'
 import { sculpt } from './porcelain/sculpt.js'
@@ -27,19 +27,19 @@ const sculpture = [sculpt, material, silk, /* wgsl */ `
 const porcelain: Compose = async stage => {
   const shader = await stage.layer(sculpture)
   const cracks = field(stage, 256, 'rgba8unorm').update(seams(4))
-  const probe = stage.input(studio(stage.device), { dimension: 'cube' })
+  const probe = input(stage, studio())
   const amount = stage.buffer(16)
   let count = -1
   stage.prepare = values => {
     const stageCount = reveal(values[8])
     if (stageCount === count) return
     count = stageCount
-    stage.device.queue.writeBuffer(amount, 0, new Float32Array([count]))
+    amount.write(new Float32Array([count]))
   }
-  const layer = [shader(cracks, probe, stage.device.createSampler({
+  const layer = [shader(cracks, probe, stage.sampler({
     minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear',
-  }), { buffer: amount })]
-  return () => (encoder, output) => paint(encoder, output, layer)
+  }), amount.view)]
+  return () => paint => paint('screen', layer)
 }
 
 export default porcelain

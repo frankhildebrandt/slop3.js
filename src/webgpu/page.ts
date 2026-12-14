@@ -1,3 +1,4 @@
+import { rebase } from '../ranges/rebase.js'
 import { RangePool, type Span } from '../ranges/range-pool.js'
 import { VisibleRanges, bucketSize } from '../ranges/visible-ranges.js'
 
@@ -5,15 +6,6 @@ export interface Allocation {
   page: MeshPage
   vertices: Span
   indices: Span
-}
-
-function rebase(source: Uint32Array<ArrayBuffer>, vertices: Span) {
-  const target = vertices.start ? new Uint32Array(source.length) : source
-  for (let i = 0; i < source.length; i++) {
-    if (source[i] >= vertices.count) throw new RangeError('Index outside the uploaded mesh.')
-    if (vertices.start) target[i] = vertices.start + source[i]
-  }
-  return target
 }
 
 /** Each page owns one immutable geometry store and one replaceable visibility table. */

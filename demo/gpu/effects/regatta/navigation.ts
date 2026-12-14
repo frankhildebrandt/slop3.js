@@ -1,13 +1,13 @@
 import { hull } from '../../../../examples/animation-buoyancy.js'
 import { movingWind } from '../../../../examples/animation-wind-frame.js'
 import { visibleSwell } from '../../../../examples/webgpu-ocean-grid.js'
-import type { Stage } from '../stage.js'
+import type { Inputs } from '../stage.js'
 
 const boats = [[0, 0, 1, -.18], [-6.8, -5.3, .67, .23], [7.6, -4.2, .7, -.35],
   [6.05, -14.4, .6, .1], [-18.7, -19., .82, .16]]
 
 /** The vertices and all five hulls sample one moving wave field. */
-export function navigate(stage: Stage) {
+export function navigate<R>(stage: Inputs<R>) {
   const values = new Float32Array(8 + boats.length * 8)
   const buffer = stage.buffer(values.byteLength)
   let wind = movingWind()
@@ -26,9 +26,9 @@ export function navigate(stage: Stage) {
       const lift = visibleSwell(Math.hypot(cameraX - x, 11.4 - z))
       values.set([x, boat.height * lift, z, scale, boat.pitch * pitch, boat.roll * pitch, yaw, i], 8 + i * 8)
     })
-    stage.device.queue.writeBuffer(buffer, 0, values)
+    buffer.write(values)
   }
-  return { buffer }
+  return buffer.view
 }
 
 export const course = /* wgsl */ `

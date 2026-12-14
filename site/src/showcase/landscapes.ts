@@ -1,59 +1,84 @@
+import { awaitingRestore, recover } from '../../../demo/gl/recover.js'
 import { glView } from '../../../demo/gl/render.js'
 import { landscape, type Frame } from '../../../demo/gpu/effects/render.js'
 import { initial, scenes } from '../../../demo/gpu/effects/scenes.js'
+import { fresh } from './models.js'
 import { motion } from './motion.js'
 
 /** Start compilation just before a chapter enters the viewport. Frames are scheduled only while visible. */
-export function landscapes(device: GPUDevice | undefined, signal: AbortSignal, playing: () => boolean) {
+export function landscapes(api: 'webgpu' | 'webgl2', device: GPUDevice | undefined, signal: AbortSignal,
+  playing: () => boolean, fail?: (error: unknown) => void) {
   let revision = 0
   const invalidate = () => { revision++ }
   window.addEventListener('scroll', invalidate, { signal, passive: true })
   window.addEventListener('resize', invalidate, { signal })
 
   const requests = new Set<() => void>()
-  const mounted = new Set<HTMLCanvasElement>()
-  const releases = new Map<HTMLCanvasElement, () => void>()
+  const sessions = new Map<HTMLElement, AbortController>()
+  const releases = new Map<HTMLElement, () => void>()
+  function activate(track: HTMLElement) {
+    sessions.get(track)?.abort()
+    const session = new AbortController()
+    sessions.set(track, session)
+    const canvas = fresh(track.querySelector('canvas')!)
+    canvas.dataset.backend = device ? 'webgpu' : 'webgl2'
+    if (!device) recover(canvas, session.signal, () => activate(track))
+    function failed(error: unknown) {
+      if (session.signal.aborted || awaitingRestore(canvas)) return
+      session.abort()
+      if (fail) fail(error)
+      else delete track.dataset.journey
+    }
+    mount(canvas, session.signal, failed).catch(failed)
+  }
   const observer = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
-      if (!(target instanceof HTMLCanvasElement)) continue
-      if (!isIntersecting) releases.get(target)?.()
-      else if (!mounted.has(target)) {
-        mounted.add(target)
-        mount(target).catch(() => {
-          delete target.dataset.ready
-          delete target.closest<HTMLElement>('[data-track]')!.dataset.journey
-        })
+      if (!(target instanceof HTMLElement)) continue
+      if (isIntersecting) {
+        if (!sessions.has(target)) activate(target)
+      } else if (device) {
+        releases.get(target)?.()
+      } else {
+        sessions.get(target)?.abort()
+        sessions.delete(target)
       }
     }
   }, { rootMargin: '256px 0px' })
-  const api = device ? 'webgpu' : 'webgl2'
   for (const track of document.querySelectorAll<HTMLElement>(`[data-track][data-api="${api}"]`)) {
     track.dataset.journey = ''
+    track.querySelector<HTMLElement>('[data-scene-api]')!.textContent = device ? 'WebGPU' : 'WebGL 2'
     signal.addEventListener('abort', () => { delete track.dataset.journey })
-    observer.observe(track.querySelector('canvas')!)
+    observer.observe(track)
   }
-  signal.addEventListener('abort', () => observer.disconnect())
+  signal.addEventListener('abort', () => {
+    observer.disconnect()
+    for (const session of sessions.values()) session.abort()
+    sessions.clear()
+  })
 
-  async function mount(canvas: HTMLCanvasElement) {
-    const scene = scenes[canvas.dataset.landscape!]
+  async function mount(canvas: HTMLCanvasElement, signal: AbortSignal, failed: (error: unknown) => void) {
+    const id = canvas.dataset.landscape!
+    const scene = scenes[id]
     const view = scene.api === 'webgl2'
-      ? await glView(canvas, scene, () => request(), signal)
-      : await landscape(device!, gpuContext(canvas), scene, signal)
-    if (signal.aborted) return view.dispose()
-    signal.addEventListener('abort', view.dispose)
-    releases.set(canvas, () => {
-      view.release()
-      delete canvas.dataset.ready
-    })
+      ? await glView(canvas, scene, signal)
+      : device ? await landscape(device, gpuContext(canvas), scene, signal)
+        : await (await import('../../../demo/gl/landscape.js')).glLandscape(canvas, id, scene, signal)
+    const dispose = view.destroy
+    if (signal.aborted) return dispose()
+    signal.addEventListener('abort', dispose)
     const frame: Frame = { time: scene.start, travel: .5, look: [0, 0], values: initial(scene) }
     const target = [0, 0]
     const chapter = canvas.closest<HTMLElement>('[data-chapter]')!
     const track = chapter.parentElement!
+    if (device) releases.set(track, () => {
+      view.release()
+      delete canvas.dataset.ready
+    })
     const dial = chapter.querySelector('input')!
     const output = chapter.querySelector('output')!
     const follow = chapter.querySelector<HTMLButtonElement>('[data-follow]')
     const index = Number(dial.dataset.dial)
-    let progress = .5, manual = false, measured = -1
+    let progress = .5, manual = !!follow && !follow.hidden, measured = -1
     function tune(value: number) {
       frame.values[index] = value
       const rounded = String(Math.round(value))
@@ -78,8 +103,9 @@ export function landscapes(device: GPUDevice | undefined, signal: AbortSignal, p
       }
       frame.time = time + scene.start
       return frame
-    }, signal)
+    }, signal, failed)
     requests.add(request)
+    signal.addEventListener('abort', () => requests.delete(request))
     dial.addEventListener('input', () => {
       manual = true
       if (follow) follow.hidden = false

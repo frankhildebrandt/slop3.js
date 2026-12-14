@@ -1,3 +1,4 @@
+import './mode.css'
 import pkg from '../package.json' with { type: 'json' }
 import { demos, recipe, runtime } from './catalog.js'
 import { icon, type Icon } from './icons.js'
@@ -21,14 +22,6 @@ if (import.meta.env.MODE === 'site') {
   brand.href = '../'
   brand.title = 'Back to the slop3.js website'
 }
-
-async function checkWebGPU() {
-  const available = await navigator.gpu?.requestAdapter().catch(() => null)
-  const status = byId('gpu-status')
-  status.classList.toggle('available', !!available)
-  status.textContent = available ? 'WebGPU ready' : 'WebGPU unavailable'
-}
-void checkWebGPU()
 
 for (const group of new Set(demos.map(demo => demo.group))) {
   const title = document.createElement('h2')
@@ -68,6 +61,8 @@ function render() {
   document.title = title + ' · slop3.js'
   document.querySelector('h1')!.textContent = title
   byId('runtime').textContent = runtime(current)
+  byId('gpu-status').textContent = runtime(current)
+  byId('gpu-status').classList.remove('available')
   byId('description').textContent = description
   for (const link of nav.querySelectorAll('a')) {
     if (link.hash === '#' + id) link.setAttribute('aria-current', 'page')

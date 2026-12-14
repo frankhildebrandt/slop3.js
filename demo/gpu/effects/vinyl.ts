@@ -1,5 +1,5 @@
 import { architecture } from './architecture.js'
-import { paint, type Compose } from './stage.js'
+import type { Compose } from './stage.js'
 import { balance } from '../../../examples/webgpu-color-balance.js'
 import { stocks } from '../../../examples/webgpu-film-stock.js'
 import { detail } from '../../../examples/webgpu-sharpen.js'
@@ -26,11 +26,11 @@ const vinyl: Compose = async stage => {
   const [shoot, develop] = await Promise.all([stage.layer(negative, { color: 'rgba16float' }), stage.layer(print)])
   const scene = shoot()
   return (w, h) => {
-    const output = stage.target(w, h)
-    const grade = develop(output)
-    return (encoder, target) => {
-      paint(encoder, output, [scene])
-      paint(encoder, target, [grade])
+    const image = stage.target(w, h)
+    const grade = develop(image)
+    return paint => {
+      paint(image, [scene])
+      paint('screen', [grade])
     }
   }
 }

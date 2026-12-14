@@ -1,3 +1,4 @@
+import { glProgram } from 'slop3.js/webgl/program'
 import type { Frame } from '../gpu/effects/render.js'
 
 const vertex = `#version 300 es
@@ -18,28 +19,7 @@ out vec4 pixel;
 
 /** Compile a fullscreen pass once. The optional source texture uses unit zero. */
 export function pass(gl: WebGL2RenderingContext, fragment: string) {
-  const program = gl.createProgram()
-  if (!program) throw new Error('WebGL 2 program unavailable.')
-  function attach(type: number, source: string) {
-    const shader = gl.createShader(type)
-    if (!shader) throw new Error('WebGL 2 shader unavailable.')
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    gl.attachShader(program, shader)
-    gl.deleteShader(shader)
-  }
-  try {
-    attach(gl.VERTEX_SHADER, vertex)
-    attach(gl.FRAGMENT_SHADER, header + fragment)
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const logs = gl.getAttachedShaders(program)?.map(shader => gl.getShaderInfoLog(shader))
-      throw new Error([gl.getProgramInfoLog(program), ...(logs ?? [])].join('\n'))
-    }
-  } catch (reason) {
-    gl.deleteProgram(program)
-    throw reason
-  }
+  const { program, dispose } = glProgram(gl, { vertex, fragment: header + fragment })
   const at = (name: string) => gl.getUniformLocation(program, name)
   const previous = at('previous')
   if (previous) {
@@ -58,7 +38,7 @@ export function pass(gl: WebGL2RenderingContext, fragment: string) {
       gl.uniform4f(dial, a * .01, b * .01, c * .01, d * .01)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
-    dispose() { gl.deleteProgram(program) },
+    dispose,
   }
 }
 

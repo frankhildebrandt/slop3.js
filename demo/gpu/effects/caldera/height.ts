@@ -5,7 +5,7 @@ const side = 257
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 
 /** Pack metre heights as RG8, lava coverage as B and weathering as A. */
-export function volcano(device: GPUDevice) {
+export function volcano() {
   const pixels = new Uint8Array(side * side * 4)
   for (let j = 0; j < side; j++) {
     for (let i = 0; i < side; i++) {
@@ -31,5 +31,5 @@ export function volcano(device: GPUDevice) {
       pixels.set([height & 255, height >> 8, heat * 255, grit * 255], (j * side + i) * 4)
     }
   }
-  return sampleTexture(device, pixels, side)
+  return sampleTexture(pixels, side)
 }

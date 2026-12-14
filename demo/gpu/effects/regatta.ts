@@ -1,6 +1,6 @@
 import { field } from './field-texture.js'
 import { perspective } from './perspective.js'
-import { paint, type Compose } from './stage.js'
+import type { Compose } from './stage.js'
 import { navigate, course } from './regatta/navigation.js'
 import { cove } from './regatta/cove.js'
 import { sea, chart } from './regatta/sea.js'
@@ -18,7 +18,7 @@ const regatta: Compose = async stage => {
   const layers = [sky(navigation), water(navigation, reef, stage.linear), boats(navigation)]
   return (w, h) => {
     const depth = stage.target(w, h, 'depth32float')
-    return (encoder, output) => paint(encoder, output, layers, depth)
+    return paint => paint('screen', layers, depth)
   }
 }
 

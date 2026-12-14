@@ -26,6 +26,16 @@ function block(material: MeshBasicNodeMaterial, t: number, step: number) {
   return mesh
 }
 
+/** Merge once and vary the visible prefix, even on WebGL 2 without WEBGL_multi_draw. */
+async function mergedBlocks(blocks: Mesh<BoxGeometry>[], material: MeshBasicNodeMaterial) {
+  const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js')
+  const copies = blocks.map(({ geometry, position }) =>
+    geometry.clone().translate(position.x, position.y, position.z))
+  const geometry = mergeGeometries(copies)
+  for (const copy of copies) copy.dispose()
+  return new Mesh(geometry, material)
+}
+
 export default async function batches(demo: DemoContext) {
   const { scene, camera, renderer, device, render, animate } = await view(demo, 9.6, 9)
   demo.signal.throwIfAborted()
@@ -41,7 +51,12 @@ export default async function batches(demo: DemoContext) {
     material.dispose()
     direct.dispose()
   })
-  demo.onDispose(batchMeshes(renderer, device, material))
+  const merged = device ? undefined : await mergedBlocks(blocks, material)
+  if (merged) {
+    demo.onDispose(() => merged.geometry.dispose())
+    demo.signal.throwIfAborted()
+    scene.add(merged)
+  } else if (device) demo.onDispose(batchMeshes(renderer, device, material))
 
   const visible = demo.slider('Visible meshes', 1, count, count)
   const batch = demo.toggle('Batch draws', true)
@@ -52,8 +67,12 @@ export default async function batches(demo: DemoContext) {
     camera.position.x = Math.sin(time * .5) * 4
     camera.lookAt(0, 0, 0)
     camera.rotateZ(time * .14)
+    if (merged) {
+      merged.visible = batch()
+      merged.geometry.setDrawRange(0, visible() * blocks[0].geometry.index!.count)
+    }
     for (const [index, block] of blocks.entries()) {
-      block.visible = index < visible()
+      block.visible = !merged?.visible && index < visible()
       block.material = batch() ? material : direct
     }
     const stats = render()

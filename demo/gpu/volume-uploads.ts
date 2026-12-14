@@ -49,17 +49,19 @@ export default async function volumeUploads(demo: DemoContext) {
     return part
   })
 
-  const { queue } = device
-  const { writeTexture } = queue
   let writes = 0
-  queue.writeTexture = (destination, ...args) => {
-    if (destination.texture.dimension === '3d') writes++
-    writeTexture.call(queue, destination, ...args)
+  const queue = device?.queue
+  if (queue) {
+    const { writeTexture } = queue
+    queue.writeTexture = (destination, ...args) => {
+      if (destination.texture.dimension === '3d') writes++
+      writeTexture.call(queue, destination, ...args)
+    }
+    demo.onDispose(() => { queue.writeTexture = writeTexture })
   }
   let detach: (() => void) | undefined
   demo.onDispose(() => {
     detach?.()
-    queue.writeTexture = writeTexture
     for (const part of parts) part.material.dispose()
     geometry.dispose()
     texture.dispose()
@@ -67,10 +69,10 @@ export default async function volumeUploads(demo: DemoContext) {
 
   const gap = demo.slider('Slice spacing', 0, 1, .7, .05)
   const twist = demo.slider('Spiral turns', 1, 5, 2.5, .1)
-  const batch = demo.toggle('Batch uploads', true)
+  const batch = queue && demo.toggle('Batch uploads', true)
   let time = 0
   animate(dt => {
-    if (batch() !== Boolean(detach)) {
+    if (queue && batch && batch() !== Boolean(detach)) {
       detach?.()
       detach = batch() ? batchVolumeUploads(renderer.backend, queue, holder) : undefined
     }
@@ -79,7 +81,7 @@ export default async function volumeUploads(demo: DemoContext) {
     fill(pixels, time, twist())
     texture.needsUpdate = true
     writes = 0
-    render()
-    demo.stats({ Layers: depth, Upload: pixels.byteLength / 1024 + ' KiB', 'Texture writes': writes })
+    const { drawCalls } = render()
+    demo.stats(queue ? { Layers: depth, Upload: pixels.byteLength / 1024 + ' KiB', 'Texture writes': writes } : { Layers: depth, Upload: pixels.byteLength / 1024 + ' KiB', Draws: drawCalls })
   })
 }

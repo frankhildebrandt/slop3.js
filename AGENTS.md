@@ -23,6 +23,14 @@ Build landing page illustrations from public slop3.js modules in `site/src/showc
 
 Use `camera/tracking` for a Y-up aim in radians and `camera/boom` with the caller's clearance test for a chase view. Keep each track and boom per camera. Apply `camera/shake` to the final view and keep the original pose. For repeated motion, `animation/stride` takes turns, `animation/blink` takes seconds and `animation/slider-crank` takes radians. Solve lengths in consistent units with `animation/two-bone`.
 
+## Support WebGPU and WebGL 2
+
+Start with `slop3 show render/backend`. Keep the scene and quality settings common. Select `performance` to prefer WebGPU or `fallback` to skip it. Pass a fresh canvas to each backend, listen for device loss, register cleanup on the session signal and check it after awaits. Recreate WebGL resources after context restoration. Test both modes, loss during a paused frame and the case where both APIs are unavailable.
+
+For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL sources or pass order.
+
+Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
+
 ## Compose WebGL 2 effects
 
 Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions, bolt, wet ground or rain impacts, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.

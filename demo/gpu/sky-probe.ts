@@ -6,9 +6,9 @@ import { view } from './three.js'
 
 /** Three surfaces share one cubemap. The narrow light strips reveal the blur in the lower mip levels. */
 export default async function skyProbe(demo: DemoContext) {
-  const { scene, camera, renderer, render, animate } = await view(demo, 9.2, 4)
+  const { scene, camera, renderer, render, animate, hdr } = await view(demo, 9.2, 4)
   demo.signal.throwIfAborted()
-  const capture = skyFinish()
+  const capture = skyFinish(hdr)
   const sky = new MeshBasicNodeMaterial({ side: BackSide })
   const turn = uniform(0)
   const normal = positionGeometry.normalize()

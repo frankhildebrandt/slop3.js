@@ -1,7 +1,7 @@
 import { strata, ripple } from '../../../../examples/materials-tile-noise.js'
 import { survey } from '../../../../examples/voxel-coverage.js'
 import { field } from '../field-texture.js'
-import type { Stage } from '../stage.js'
+import type { Inputs } from '../stage.js'
 
 const side = 64
 const peak = (x: number, z: number, w: number, h: number) => Math.exp(-((x / w) ** 2 + (z / h) ** 2))
@@ -29,7 +29,7 @@ function terrain() {
   return { height, overview }
 }
 
-export function maps(stage: Stage) {
+export function maps<R>(stage: Inputs<R>) {
   const { height, overview } = terrain()
   const blocks = field(stage, 1, 'rgba8unorm').update(new Uint8Array([0, 0, 0, 255]))
   const heights = field(stage, side, 'rgba8unorm').update(height)

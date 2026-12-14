@@ -8,28 +8,30 @@ export function cubePose(spacing: number, blueprint: number): Pose {
     height: (1 + 2 * spacing) * 1.81 + .46 }
 }
 
+export interface Rotation { x: number, y: number }
+
 /** Drag in screen space, then let the same springs follow keyboard and pointer changes. */
-export function orbit(canvas: HTMLCanvasElement, signal: AbortSignal, requestDraw: () => void) {
+export function orbit(canvas: HTMLCanvasElement, signal: AbortSignal, requestDraw: () => void, rotation: Rotation) {
   const figure = canvas.closest('figure')!
   const spacing = assemblyMotion()
   const blueprint = new Spring()
   const yaw = new Spring(), pitch = new Spring()
-  let x = 0, y = 0, left = 0, top = 0
+  let left = 0, top = 0
   let pointer: number | undefined
-  let intro = true
+  let intro = !rotation.x && !rotation.y
   const readMode = () => figure.querySelector<HTMLInputElement>('input:checked')!.value
   const takeControl = () => { intro = false }
   figure.addEventListener('pointerdown', takeControl, { signal })
   figure.addEventListener('keydown', takeControl, { signal })
 
   function turn(dx: number, dy: number) {
-    x += dx
-    y = Math.max(-1.67, Math.min(.77, y + dy))
+    rotation.x += dx
+    rotation.y = Math.max(-1.67, Math.min(.77, rotation.y + dy))
     requestDraw()
   }
 
   function reset() {
-    x = y = 0
+    rotation.x = rotation.y = 0
     requestDraw()
   }
 
@@ -69,6 +71,7 @@ export function orbit(canvas: HTMLCanvasElement, signal: AbortSignal, requestDra
     const wire = Number(mode === 'blueprint')
     const pose = cubePose(spacing(explode, dt, staticPose),
       staticPose ? blueprint.snap(wire) : blueprint.step(wire, dt, 2, 1))
+    const { x, y } = rotation
     pose.yaw += (staticPose ? yaw.snap(x) : yaw.step(x, dt, 5, .9)) + Math.sin(time * .64) * .29
     pose.pitch += (staticPose ? pitch.snap(y) : pitch.step(y, dt, 5, .9)) + Math.sin(time * .91) * .075
     pose.lift = .019 * Math.sin(time * 1.5) - .02

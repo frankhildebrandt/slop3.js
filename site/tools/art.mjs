@@ -7,7 +7,7 @@ import { withBrowser } from './browser.mjs'
 async function socialCard(page, { assembly, backdrop }) {
   await page.addStyleTag({ content: `
     :root { --pad: 72px }
-    header, footer, .actions, .install, .release, .tools, fieldset, figure .source,
+    header, footer, .actions, .install, .release, [data-renderer], .tools, fieldset, figure .source,
     .scene img:not(.assembly), .scene canvas, .backdrop canvas, main > :not(.hero) { display: none !important }
     .hero, .hero .wrap { height: 630px !important; border: 0 !important }
     .hero .intro, .hero figure { padding: 0 !important }

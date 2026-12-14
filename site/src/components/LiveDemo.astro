@@ -8,6 +8,7 @@ interface Props { entry: Module }
 const { id, title, runtime } = Astro.props.entry
 ---
 <div data-live-demo>
+  {runtime === 'WebGPU' && <div data-renderer></div>}
   <div id="stage" data-scene={id} role="region" aria-label={title + ' preview'}>
     {runtime !== 'CPU' && (
       <img class="still" src={href('art/demos/' + id.replaceAll('/', '-') + '.webp')} alt={title + ' still frame'} />
@@ -40,4 +41,5 @@ const { id, title, runtime } = Astro.props.entry
 <style is:global>
   @import '../../../demo/stage.css';
   @import '../styles/preview.css';
+  @import '../../../demo/mode.css';
 </style>

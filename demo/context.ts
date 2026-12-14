@@ -1,4 +1,8 @@
+import type { RenderApi } from 'slop3.js/render/backend'
+
 export interface DemoContext {
+  backend?: RenderApi
+  fail(reason: unknown): void
   canvas: HTMLCanvasElement
   controls: HTMLElement
   setExample(code: string): void

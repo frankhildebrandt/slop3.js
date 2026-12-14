@@ -5,3 +5,4 @@ coverage/
 .DS_Store
 site/.astro/
 site/public/demos/
+demo/.glsl/

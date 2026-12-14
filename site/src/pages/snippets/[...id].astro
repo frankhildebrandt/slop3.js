@@ -19,6 +19,13 @@ export function getStaticPaths() {
 interface Props { entry: Module }
 const { entry } = Astro.props
 const { recipe, id, code, group } = entry
+const alternatives: Record<string, string> = {
+  'voxel/sections': 'voxel/webgl-sections',
+  'webgpu/render-pipelines': 'webgl/multisample',
+  'webgpu/texture-bindings': 'webgl/program',
+}
+const counterpart = id.startsWith('webgpu/') ? id.replace('webgpu/', 'webgl/') : undefined
+const alternate = modules.find(item => item.id === (alternatives[id] ?? counterpart))
 const index = modules.findIndex(item => item.id === id)
 const previous = modules[index - 1]
 const next = modules[index + 1]
@@ -37,6 +44,7 @@ const next = modules[index + 1]
       <div class="resources">
         <a href={repository + '/blob/main/' + recipe.example}><Icon name="github" size={17} /> Source on GitHub</a>
         <a href={link.recipe(id)}><Icon name="agent" size={16} /> Agent JSON</a>
+        {alternate && <a href={link.snippet(alternate.id)}><Icon name="code" size={16} /> Related WebGL 2 module</a>}
       </div>
       <section>
         <h2>Usage notes</h2>

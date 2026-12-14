@@ -2,7 +2,7 @@ import { resolve } from '../../../examples/webgpu-temporal-resolve.js'
 import { meter } from '../../../examples/webgpu-auto-exposure.js'
 import { shimmer } from '../../../examples/webgpu-heat-haze.js'
 import { streaks } from '../../../examples/webgpu-motion-blur.js'
-import { paint, type Compose } from './stage.js'
+import type { Compose } from './stage.js'
 import { camera } from './velocity/camera.js'
 import { tunnel } from './velocity/tunnel.js'
 
@@ -70,12 +70,12 @@ const compose: Compose = async stage => {
       lens: [glass(image, depth, stage.linear, levels[i])],
     }))
     let index = 0
-    return (encoder, output) => {
+    return paint => {
       const step = steps[index]
-      paint(encoder, raw, objects, depth)
-      paint(encoder, frames[index], step.resolve)
-      paint(encoder, levels[index], step.meter)
-      paint(encoder, output, step.lens)
+      paint(raw, objects, depth)
+      paint(frames[index], step.resolve)
+      paint(levels[index], step.meter)
+      paint('screen', step.lens)
       index = 1 - index
     }
   }

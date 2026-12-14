@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import {
-  ACESFilmicToneMapping, DepthTexture, HalfFloatType, LinearSRGBColorSpace, NoToneMapping, RenderTarget, SRGBColorSpace,
+  ACESFilmicToneMapping, DepthTexture, HalfFloatType, LinearSRGBColorSpace, NoToneMapping, RenderTarget, SRGBColorSpace, UnsignedByteType,
 } from 'three/webgpu'
 import type { WebGPURenderer } from 'three/webgpu'
 import { vec3, vec4 } from 'three/tsl'
@@ -101,4 +101,11 @@ test('rejects invalid canvas and offscreen dimensions before allocating a GPU ta
   expect(() => passes.buffer(2.5, 200)).toThrow(RangeError)
   expect(() => passes.resolveDepth(new DepthTexture(100, -1))).toThrow(RangeError)
   passes.dispose()
+})
+
+test('use unsigned color buffers when HDR attachments are unavailable', () => {
+  const chain = new FullscreenPasses(120, 90, { hdr: false })
+  expect(chain.write(vec3(.4)).value.type).toBe(UnsignedByteType)
+  expect(chain.buffer().texture.type).toBe(UnsignedByteType)
+  chain.dispose()
 })

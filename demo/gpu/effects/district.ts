@@ -3,7 +3,7 @@ import { reflection } from '../../../examples/webgpu-screen-reflections.js'
 import { lens } from '../../../examples/webgpu-depth-of-field.js'
 import { perspective } from './perspective.js'
 import { field } from './field.js'
-import { paint, type Compose } from './stage.js'
+import { input, type Compose } from './stage.js'
 import { street } from './district/street.js'
 
 const alley = perspective + /* wgsl */ `
@@ -65,18 +65,18 @@ const compose: Compose = async stage => {
     stage.layer(finish),
     stage.layer(canopy, { color: null, depth: 'write' }),
   ])
-  const draw = build(stage.input(field(stage.device, 64, new Float32Array(64 * 64 * 4))))
+  const draw = build(input(stage, field(64, new Float32Array(64 * 64 * 4))))
   const lattice = mask()
   return (w, h) => {
     const image = stage.target(w, h), depth = stage.target(w, h, 'depth32float')
     const shadow = stage.target(256, 256, 'depth32float')
     const post = illuminate(image, depth, stage.linear, shadow)
     let ready = false
-    return (encoder, output) => {
-      if (!ready) paint(encoder, null, [lattice], shadow)
+    return paint => {
+      if (!ready) paint(null, [lattice], shadow)
       ready = true
-      paint(encoder, image, [draw], depth)
-      paint(encoder, output, [post])
+      paint(image, [draw], depth)
+      paint('screen', [post])
     }
   }
 }

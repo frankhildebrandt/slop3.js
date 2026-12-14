@@ -2,10 +2,10 @@ import { foot } from '../../../../examples/animation-stride.js'
 import { knee } from '../../../../examples/animation-two-bone.js'
 import { eyelid } from '../../../../examples/animation-blink.js'
 import { piston } from '../../../../examples/animation-slider-crank.js'
-import type { Stage } from '../stage.js'
+import type { Inputs } from '../stage.js'
 
 /** Ground the supporting ankle while the chassis bobs. Both pistons follow the same shaft. */
-export function windUp(stage: Stage) {
+export function windUp<R>(stage: Inputs<R>) {
   const values = new Float32Array(20)
   const buffer = stage.buffer(values.byteLength)
   stage.prepare = frame => {
@@ -24,9 +24,9 @@ export function windUp(stage: Stage) {
       values.set([leg.y, leg.x, leg.toeY, leg.toeX, pin.reach, pin.lift, pin.height, target.pitch], i * 8)
     }
     values.set([bob, angle, eyelid(time - .275 * (1 - eyes)), Math.sin(angle) * .042], 16)
-    stage.device.queue.writeBuffer(buffer, 0, values)
+    buffer.write(values)
   }
-  return { buffer }
+  return buffer.view
 }
 
 export const brass = /* wgsl */ `

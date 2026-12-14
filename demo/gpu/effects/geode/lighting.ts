@@ -3,13 +3,13 @@ import { lamps } from '../../../../examples/webgpu-point-lights.js'
 import { bounced } from '../../../../examples/webgpu-light-volume.js'
 import { contact } from '../../../../examples/webgpu-shadow-filter.js'
 import { field } from '../field-texture.js'
-import type { Stage } from '../stage.js'
+import type { Inputs } from '../stage.js'
 
-export function lighting(stage: Stage) {
+export function lighting<R>(stage: Inputs<R>) {
   const light = field(stage, 32, 'rgba8unorm', 32)
   const buffer = stage.buffer(7 * 16)
   const values = new Float32Array(28)
-  const compare = stage.device.createSampler({ compare: 'less-equal', minFilter: 'linear', magFilter: 'linear' })
+  const compare = stage.sampler({ compare: 'less-equal', minFilter: 'linear', magFilter: 'linear' })
   let reach = -1
   stage.prepare = frame => {
     const radius = Math.round(5 + 24 * frame[8])
@@ -21,9 +21,9 @@ export function lighting(stage: Stage) {
       -.9, 5.5, -2.3, 11, 1.45 * power, .59 * power, .18 * power, .8,
       .5 * Math.sin(t), 2., 1.9, power * .43,
     ])
-    stage.device.queue.writeBuffer(buffer, 0, values)
+    buffer.write(values)
   }
-  return (shadow: GPUTextureView) => [{ buffer }, light.view, stage.linear, shadow, compare]
+  return (shadow: R) => [buffer.view, light.view, stage.linear, shadow, compare]
 }
 
 export const radiance = [...lamps, ...bounced, ...contact, /* wgsl */ `

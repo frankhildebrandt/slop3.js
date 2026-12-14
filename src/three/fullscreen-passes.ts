@@ -1,4 +1,4 @@
-import { DepthTexture, HalfFloatType, LinearSRGBColorSpace, NodeMaterial, NoToneMapping, QuadMesh, RedFormat, RenderTarget } from 'three/webgpu'
+import { DepthTexture, HalfFloatType, LinearSRGBColorSpace, NodeMaterial, NoToneMapping, QuadMesh, RedFormat, RenderTarget, UnsignedByteType } from 'three/webgpu'
 import type { Node, TextureNode, WebGPURenderer } from 'three/webgpu'
 import { texture, textureLoad, uv, vec2, vec3, vec4 } from 'three/tsl'
 
@@ -15,14 +15,17 @@ export class FullscreenPasses {
   private readonly scratch: RenderTarget[] = []
   private index = 0
 
-  constructor(readonly width: number, readonly height: number) {
+  private readonly colorType
+
+  constructor(readonly width: number, readonly height: number, { hdr = true }: { hdr?: boolean } = {}) {
     checkSize(width, height)
+    this.colorType = hdr ? HalfFloatType : UnsignedByteType
   }
 
-  /** Allocate a dedicated half-float color target owned by this chain. */
+  /** Allocate a dedicated color target (half-float by default) owned by this chain. */
   buffer(width = this.width, height = this.height) {
     checkSize(width, height)
-    const target = new RenderTarget(width, height, { type: HalfFloatType, depthBuffer: false })
+    const target = new RenderTarget(width, height, { type: this.colorType, depthBuffer: false })
     this.resources.push(target)
     return target
   }

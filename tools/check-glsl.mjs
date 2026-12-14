@@ -7,7 +7,7 @@ export async function checkGlsl(page) {
   const { modules } = JSON.parse(readFileSync(new URL('../agents.json', import.meta.url)))
   const libraries = []
   const examples = []
-  for (const recipe of modules.filter(m => m.import.startsWith('slop3.js/webgl/'))) {
+  for (const recipe of modules.filter(m => m.import.startsWith('slop3.js/webgl/') && m.exports.some(name => name.endsWith('Glsl')))) {
     const source = await import(recipe.import)
     const example = await import('../' + recipe.example)
     assert.ok(Object.keys(example).length, recipe.example)

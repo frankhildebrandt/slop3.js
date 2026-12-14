@@ -3,8 +3,8 @@ import type { Node, WebGPURenderer } from 'three/webgpu'
 import { uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 
 /** Build once per drawing-buffer size. Use a fragment node or texture(input).rgb as the source. */
-export function colorSplit(source: Node<'vec3'>, width: number, height: number) {
-  const passes = new FullscreenPasses(width, height)
+export function colorSplit(source: Node<'vec3'>, width: number, height: number, hdr = true) {
+  const passes = new FullscreenPasses(width, height, { hdr })
   const pixels = uniform(4)
   const contrast = uniform(1)
   const image = passes.write(source)

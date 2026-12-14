@@ -2,7 +2,7 @@ import { stoneTile } from '../../../examples/webgpu-parallax.js'
 import { sampleTexture } from './common.js'
 
 /** Periodic beveled stones. Continue the pattern through the guard band on all four sides. */
-export function texture(device: GPUDevice) {
+export function texture() {
   const { size, tile, gutter } = stoneTile
   const bytes = new Uint8Array(size * size * 4)
   const wrap = (i: number) => ((i - gutter + tile) % tile) / tile
@@ -25,5 +25,5 @@ export function texture(device: GPUDevice) {
       bytes[i + 3] = 128 + 127 * height * (.72 + .15 * stone + .08 * grit + .045 * scar)
     }
   }
-  return sampleTexture(device, bytes, size)
+  return sampleTexture(bytes, size)
 }

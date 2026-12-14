@@ -121,8 +121,8 @@ const post = [camera, waveSource.phases, ...sunlight, /* wgsl */ `
   }
 `].join('\n')
 
-function texture(device: GPUDevice) {
-  return sampleTexture(device, cloudVolume(47), 64, true)
+function texture() {
+  return sampleTexture(cloudVolume(47), 64, true)
 }
 
 export default { fragment, post, texture }

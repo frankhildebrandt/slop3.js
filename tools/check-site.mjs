@@ -17,6 +17,7 @@ assert.deepEqual(JSON.parse(read('agents.json')), catalog)
 assert.ok(home.includes('v' + pkg.version))
 assert.ok(home.includes('All ' + catalog.modules.length + ' modules'))
 assert.ok(home.includes('data-model="cube"'), 'Missing interactive cube')
+assert.ok(home.includes('data-renderer'), 'Missing rendering mode control')
 assert.ok(home.includes('data-backdrop'), 'Missing WebGPU hero background')
 assert.ok(home.includes(base + 'art/backdrop.webp'), 'Missing hero background poster')
 assert.ok(statSync(new URL('art/backdrop.webp', root)).size > 2000)
@@ -58,6 +59,7 @@ for (const entry of catalog.modules) {
   assert.ok(modules.includes('href="' + demo + '"'), 'Missing catalog demo: ' + id)
   assert.ok(snippet.includes('data-scene="' + id + '"') && snippet.includes('id="viewport"'), 'Missing live example: ' + id)
   assert.ok(!snippet.includes('Open live demo'), 'Live examples must run next to the source: ' + id)
+  assert.equal(snippet.includes('data-renderer'), entry.requires.includes('WebGPU device'), 'Rendering modes: ' + id)
   if (entry.requires.includes('WebGL 2 context')) assert.ok(snippet.includes('WebGL 2'), id)
   if (entry.requires.includes('WebGPU device') || entry.requires.includes('WebGL 2 context')) {
     assert.ok(snippet.includes('art/demos/' + id.replaceAll('/', '-') + '.webp'), 'Missing fallback: ' + id)
@@ -66,6 +68,7 @@ for (const entry of catalog.modules) {
 
 /** Catch broken absolute paths and missing assets before publishing to a project subdirectory. */
 for (const file of readdirSync(root, { recursive: true })) {
+  assert.ok(!file.includes('naga-wasm') && !file.includes('naga_bg'), 'Build-only shader compiler in site: ' + file)
   if (!file.endsWith('.html')) continue
   for (const [, link] of read(file).matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (link.startsWith('#') || /^(https:|data:)/.test(link)) continue

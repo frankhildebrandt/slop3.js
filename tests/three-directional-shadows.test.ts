@@ -106,3 +106,11 @@ test('releases an individual cutout with its source and leaves borrowed textures
   expect(released).toHaveBeenCalledOnce()
   expect(textureReleased).not.toHaveBeenCalled()
 })
+
+test('prepare the projection using the renderer depth convention before drawing a WebGL shadow', () => {
+  const { scene, shadows, renderer } = setup()
+  const webgl = { ...renderer, coordinateSystem: WebGLCoordinateSystem }
+  expect(shadows.render(webgl, scene)).toBe(true)
+  expect(shadows.camera.coordinateSystem).toBe(WebGLCoordinateSystem)
+  shadows.dispose()
+})

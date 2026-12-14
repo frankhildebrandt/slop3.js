@@ -1,9 +1,8 @@
+import type { ImageSource } from '../stage.js'
+
 /** Six faces of a studio probe. Each smaller mip widens the soft boxes. */
-export function studio(device: GPUDevice) {
-  const texture = device.createTexture({
-    size: [64, 64, 6], format: 'rgba8unorm', mipLevelCount: 7,
-    usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
-  })
+export function studio(): ImageSource {
+  const levels: Uint8ClampedArray<ArrayBuffer>[] = []
   for (let level = 0; level <= 6; level++) {
     const size = 64 >> level
     const pixels = new Uint8ClampedArray(size * size * 6 * 4)
@@ -21,8 +20,7 @@ export function studio(device: GPUDevice) {
       const amber = rim * 314 / (1 + level * .61)
       pixels.set([4 + white + amber, 5 + white + .46 * amber, 11 + white + .12 * amber], i * 4)
     }
-    device.queue.writeTexture({ texture, mipLevel: level }, pixels,
-      { bytesPerRow: size * 4, rowsPerImage: size }, [size, size, 6])
+    levels.push(pixels)
   }
-  return texture
+  return { size: 64, format: 'rgba8unorm', cube: true, levels }
 }
