@@ -1,6 +1,6 @@
 {
   "name": "slop3.js",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Composable 3D rendering modules for WebGPU and WebGL 2, with optional Three.js adapters and offline agent recipes.",
   "license": "MIT",
   "repository": "github:frankhildebrandt/slop3.js",
@@ -145,6 +145,16 @@
     "./webgl/torch-flame": "./dist/webgl/torch-flame.js",
     "./webgl/fire-particles": "./dist/webgl/fire-particles.js",
     "./webgl/heat-haze": "./dist/webgl/heat-haze.js",
+    "./webgl/coast-depth": "./dist/webgl/coast-depth.js",
+    "./webgl/shore-foam": "./dist/webgl/shore-foam.js",
+    "./webgl/water-absorption": "./dist/webgl/water-absorption.js",
+    "./webgl/water-glint": "./dist/webgl/water-glint.js",
+    "./webgl/refraction-window": "./dist/webgl/refraction-window.js",
+    "./webgl/ocean-waves": "./dist/webgl/ocean-waves.js",
+    "./webgl/planar-reflection": "./dist/webgl/planar-reflection.js",
+    "./webgl/wet-ground": "./dist/webgl/wet-ground.js",
+    "./webgl/rain-impacts": "./dist/webgl/rain-impacts.js",
+    "./webgl/screen-reflections": "./dist/webgl/screen-reflections.js",
     "./agents.json": "./agents.json"
   },
   "scripts": {

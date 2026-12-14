@@ -6,6 +6,9 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'mantas', control: 0, color: '#77f3fe', alt: 'Manta rays glide beneath a sunlit window in the water as silvery fish pass over a cobalt reef.' },
+  { id: 'metro', control: 3, color: '#ff8495', alt: 'A vermilion tram approaches along shining rails. Cyan and pink signs reflect in the wet street.' },
+  { id: 'tides', control: 0, color: '#6ff5c2', alt: 'A red and ivory seaplane banks over a turquoise lagoon, white surf and palm trees on a sandbar.' },
   { id: 'orbit', control: 1, color: '#ffa561', alt: 'A turquoise ringed planet turns against a copper eclipse and a field of distant stars.' },
   { id: 'windmill', control: 1, color: '#ffd578', alt: 'A timber windmill catches the low sun above bending tulips, rows of flowers and hazy blue hills.' },
   { id: 'lanterns', control: 3, color: '#ff9871', alt: 'Glowing paper lanterns and sparks rise above a river, with warm reflections below a moonlit bridge.' },
@@ -43,7 +46,7 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Move a moon across the sun, send a gust through the tulips or lift lanterns above a river. Choose any module to try its code.</p>
+    <p>Dive with manta rays, bring a tram through the rain or fly over a coral reef. Choose any module to try its code.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {

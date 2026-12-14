@@ -32,6 +32,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  mantas: {
+    api: 'webgl2', title: 'Manta passage', start: 3.7,
+    dials: [
+      { label: 'Dive depth', value: 57, module: 'webgl/refraction-window' },
+      { label: 'Swell', value: 62, module: 'webgl/ocean-waves' },
+      { label: 'Reef mirror', value: 79, module: 'webgl/planar-reflection' },
+      { label: 'Wingbeat', value: 64 },
+    ],
+    load: () => import('../../gl/mantas.js'),
+  },
+  metro: {
+    api: 'webgl2', title: 'Midnight tram', start: 5.3,
+    dials: [
+      { label: 'Wet pavement', value: 86, module: 'webgl/wet-ground' },
+      { label: 'Raindrops', value: 69, module: 'webgl/rain-impacts' },
+      { label: 'Reflections', value: 91, module: 'webgl/screen-reflections' },
+      { label: 'Approach', value: 56 },
+    ],
+    load: () => import('../../gl/metro.js'),
+  },
+  tides: {
+    api: 'webgl2', title: 'Jade atoll', start: 2.9,
+    dials: [
+      { label: 'Tide', value: 56, module: 'webgl/coast-depth' },
+      { label: 'Surf', value: 79, module: 'webgl/shore-foam' },
+      { label: 'Absorption', value: 68, module: 'webgl/water-absorption' },
+      { label: 'Sun glitter', value: 82, module: 'webgl/water-glint' },
+    ],
+    load: () => import('../../gl/tides.js'),
+  },
   orbit: {
     api: 'webgl2', title: 'Ring shadow', start: 3.6,
     dials: [
@@ -334,6 +364,14 @@ export const previewValues: Record<string, Record<number, number>> = {
   'webgl/lens-drops': { 0: 96, 1: 18 },
   'webgl/lens-frost': { 0: 10, 1: 96 },
   'webgl/radial-lens': { 1: 24, 2: 100 },
+  'webgl/refraction-window': { 0: 76 },
+  'webgl/ocean-waves': { 1: 90 },
+  'webgl/planar-reflection': { 1: 36, 2: 100 },
+  'webgl/rain-impacts': { 1: 100 },
+  'webgl/screen-reflections': { 0: 100, 2: 100 },
+  'webgl/shore-foam': { 1: 100 },
+  'webgl/water-absorption': { 2: 94 },
+  'webgl/water-glint': { 3: 100 },
   'webgl/solar-disc': { 0: 100, 1: 0 },
   'webgl/solar-eclipse': { 1: 90 },
   'webgl/lens-ghosts': { 1: 0, 2: 100, 3: 25 },

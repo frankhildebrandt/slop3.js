@@ -58,9 +58,9 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the six family illustrations and all 27 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the eight WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the six family illustrations and all 30 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the eleven WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 100 modules in 27 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 110 modules in 30 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
@@ -100,7 +100,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 WGSL examples together and all 20 GLSL examples independently. It checks 38 WebGPU and 52 WebGL 2 numeric probes, including a 3D noise texture and unquantized floating-point colors. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 WGSL examples together and 42 GLSL source lists independently. It checks 38 WebGPU and 141 WebGL 2 numeric probes, including a 3D noise texture and unquantized floating-point colors. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
 
 ## Find a recipe
 
@@ -233,6 +233,16 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Animate a torch flame and a soft flickering glow on billboards | `slop3.js/webgl/torch-flame` | [torchFlameGlsl](examples/webgl-torch-flame.ts) |
 | Move, size and shade rising smoke, embers, flames and drifting sparks | `slop3.js/webgl/fire-particles` | [fireParticleGlsl](examples/webgl-fire-particles.ts) |
 | Refract the air above hot orange surfaces with rising turbulence | `slop3.js/webgl/heat-haze` | [heatHazeGlsl](examples/webgl-heat-haze.ts) |
+| Read water depth from a coastal chart without shifting its outer samples | `slop3.js/webgl/coast-depth` | [coastDepthGlsl](examples/webgl-coast-depth.ts) |
+| Combine shoreline lace, moving foam and waterfall streaks | `slop3.js/webgl/shore-foam` | [shoreFoamGlsl, fallStreakGlsl](examples/webgl-shore-foam.ts) |
+| Tint a water column and attenuate light returning from the bottom | `slop3.js/webgl/water-absorption` | [waterBodyGlsl, waterOpacityGlsl](examples/webgl-water-absorption.ts) |
+| Reflect the sky and add sun glints to rippled water | `slop3.js/webgl/water-glint` | [waterFresnelGlsl, waterGlintGlsl](examples/webgl-water-glint.ts) |
+| See the sky through Snell’s window as the camera dives | `slop3.js/webgl/refraction-window` | [refractionWindowGlsl](examples/webgl-refraction-window.ts) |
+| Match ocean displacement to filtered normals across two crossing swells | `slop3.js/webgl/ocean-waves` | [seaPhasesGlsl, seaSlopeGlsl](examples/webgl-ocean-waves.ts) |
+| Project a mirror texture through water slopes and fade to a fallback at the edges | `slop3.js/webgl/planar-reflection` | [planarReflectionGlsl](examples/webgl-planar-reflection.ts) |
+| Pool rain on level ground and darken damp surfaces with a grazing sheen | `slop3.js/webgl/wet-ground` | [skyNoiseGlsl, wetGroundGlsl, wetSheenGlsl](examples/webgl-wet-ground.ts) |
+| Animate filtered impact rings and splashes on wet ground | `slop3.js/webgl/rain-impacts` | [skyNoiseGlsl, rainImpactGlsl, filmDropsGlsl](examples/webgl-rain-impacts.ts) |
+| Trace and refine glossy reflections in a color and depth buffer | `slop3.js/webgl/screen-reflections` | [screenReflectionsGlsl](examples/webgl-screen-reflections.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -431,7 +441,7 @@ Replace the clearance callback with your world query. The [cable car](demo/gpu/e
 
 ## Use WebGL 2 fragment shaders
 
-The 30 `webgl/` modules export GLSL ES 3.00 source strings. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
+The 40 `webgl/` modules export GLSL ES 3.00 source strings. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
 
 ```ts
 import { skyNoiseGlsl, auroraGlsl } from 'slop3.js/webgl/aurora'
@@ -456,12 +466,15 @@ void main() {
 
 Pass the drawing buffer size in pixels and time in seconds. Evaluate derivatives before branching on values that differ between adjacent fragments. Supply a uniform rain detail level. Use a separate source texture for sharpening, rain and frost. Apply white balance to linear RGB and film stock and grain to display RGB.
 
-Each [checked example](examples/webgl-aurora.ts) exports one or more ordered lists of source strings. Use a separate list for each shader stage or render pass. Include `skyNoiseGlsl` once before sky functions and `lensHashGlsl` once before lens drops and frost. The [observatory](demo/gl/observatory.ts) and [balloon valley](demo/gl/aerostat.ts) use [a small join helper](demo/gl/source.ts) to keep the first copy of each string. Pick individual exports for independent effects, such as `sheetGlowGlsl` without bolts or `analogFilmGlsl` without other film stocks.
+Each [checked example](examples/webgl-aurora.ts) exports one or more ordered lists of source strings. Use a separate list for each shader stage or render pass. Include `skyNoiseGlsl` once before sky, wet ground or rain impact functions and `lensHashGlsl` once before lens drops and frost. The [observatory](demo/gl/observatory.ts) and [balloon valley](demo/gl/aerostat.ts) use [a small join helper](demo/gl/source.ts) to keep the first copy of each string. Pick individual exports for independent effects, such as `sheetGlowGlsl` without bolts or `analogFilmGlsl` without other film stocks.
 
 ### Build a WebGL 2 scene
 
 | Try it | Inputs and render order |
 | --- | --- |
+| [Manta passage](https://frankhildebrandt.github.io/slop3.js/#scene-mantas) · [source](demo/gl/mantas.ts) | Render the reef to a separate texture. Filter the crossing swells before branching. Use the same slopes to distort the mirror and the view through Snell’s window. |
+| [Midnight tram](https://frankhildebrandt.github.io/slop3.js/#scene-metro) · [source](demo/gl/metro.ts) | Store linear light in RGB and positive view distance in alpha. Reflect the street once per pixel. Combine the result with wet pavement and rain splashes. The scene fits in one view unit. For greater distances use a floating-point texture. |
+| [Jade atoll](https://frankhildebrandt.github.io/slop3.js/#scene-tides) · [source](demo/gl/tides.ts) | Read the depth chart in the red channel, attenuate the seabed using the round trip through the water, then add breaking waves and sun glints. |
 | [Ring shadow](https://frankhildebrandt.github.io/slop3.js/#scene-orbit) · [source](demo/gl/orbit.ts) | Project the sun and occulting disc in the same coordinate system. Extract highlights into a separate target. Read that target for spectral ghosts and the horizontal streak. |
 | [Tulip valley](https://frankhildebrandt.github.io/slop3.js/#scene-windmill) · [source](demo/gl/windmill.ts) | Start with distance opacity and add rain or ground mist. Keep blade roots fixed. Mask the light behind terrain and sails before accumulating shafts toward the sun. |
 | [River lights](https://frankhildebrandt.github.io/slop3.js/#scene-lanterns) · [source](demo/gl/lanterns.ts) | Draw the flame, halo and sparks. Store local heat in alpha or use `s3HeatColumn` with a linear HDR image and depth. Distort the reflection in a separate pass. |

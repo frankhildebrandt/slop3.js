@@ -642,6 +642,86 @@
       "example": "examples/webgl-heat-haze.ts"
     },
     {
+      "import": "slop3.js/webgl/coast-depth",
+      "exports": ["coastDepthGlsl"],
+      "task": "Read water depth from a coastal chart without shifting its outer samples.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 vertex or fragment shader with highp float. Pass normalized chart UVs to s3OnChart for a half-open bounds test. s3CoastDepth maps the covered span (scale, usually vec2(1)) to texel centers and multiplies the red channel by the maximum depth in world units. Use a single-level clamp-to-edge texture. Supply the offshore depth yourself outside the chart.",
+      "example": "examples/webgl-coast-depth.ts"
+    },
+    {
+      "import": "slop3.js/webgl/shore-foam",
+      "exports": ["shoreFoamGlsl", "fallStreakGlsl"],
+      "task": "Combine shoreline lace, moving foam and waterfall streaks.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use the same advected XZ position and seconds as your short waves. s3ShoreFoam takes depth, absolute height above or below sea level, flow foam, a horizontal surface mask and wind crests. Keep masks in [0,1]. s3FallStreak takes world height and returns a separate intensity for vertical water. Import only the required source.",
+      "example": "examples/webgl-shore-foam.ts"
+    },
+    {
+      "import": "slop3.js/webgl/water-absorption",
+      "exports": ["waterBodyGlsl", "waterOpacityGlsl"],
+      "task": "Tint a water column and attenuate light returning from the bottom.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass positive depth and the view cosine to s3WaterTravel. Use that one-way distance with s3WaterBody (linear shallow tint, open sea fraction, storm strength, distance, daylight) and s3WaterOpacity (distance, Fresnel weight). Fractions are in [0,1]. The opacity includes the return path. For a submerged camera use s3WaterTransmission once on the actual ray length.",
+      "example": "examples/webgl-water-absorption.ts"
+    },
+    {
+      "import": "slop3.js/webgl/water-glint",
+      "exports": ["waterFresnelGlsl", "waterGlintGlsl"],
+      "task": "Reflect the sky and add sun glints to rippled water.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use s3WaterFresnel with the clamped view cosine and whether the eye is above the surface. For s3SunGlint supply a unit normal, direction to the eye and direction to the sun in the same space. Pass the lobe to s3WaterHighlight with visible sun fraction, cloud cover, eclipse coverage and warmth in [0,1]. Add the resulting linear HDR color to the surface.",
+      "example": "examples/webgl-water-glint.ts"
+    },
+    {
+      "import": "slop3.js/webgl/refraction-window",
+      "exports": ["refractionWindowGlsl"],
+      "task": "See the sky through Snell’s window as the camera dives.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Use s3WaterIndex with positive immersion depth. s3AirWindow expects the ray cosine toward air and the index of refraction (at least 1). For a horizontal surface s3SkyWindow also accounts for depth and open sky fraction. Refract a unit ray against the downward normal and evaluate the sky only when the returned visibility is positive.",
+      "example": "examples/webgl-refraction-window.ts"
+    },
+    {
+      "import": "slop3.js/webgl/ocean-waves",
+      "exports": ["seaPhasesGlsl", "seaSlopeGlsl"],
+      "task": "Match ocean displacement to filtered normals across two crossing swells.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 vertex and fragment shader with highp float. Use seaPhasesGlsl in both stages. Pass world XZ, unit wind and a wind-space offset to s3SeaHeading. s3SeaPhases takes that heading, wind, phase shifts in radians, angular frequencies per world unit and a unit cross direction in wind space. Use s3SeaCrest with coverage vec2(1) and nonnegative secondary height ratio for vertices. Append seaSlopeGlsl only in fragments. Call s3Swell before branching to get XZ slope and normalized crest. Multiply the vertex crest by the same amplitude.",
+      "example": "examples/webgl-ocean-waves.ts"
+    },
+    {
+      "import": "slop3.js/webgl/planar-reflection",
+      "exports": ["planarReflectionGlsl"],
+      "task": "Project a mirror texture through water slopes and fade to a fallback at the edges.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Render the mirror into a separate single-level linear color texture. Supply that sampler, fallback RGB, a homogeneous coordinate already biased to texture space (xy divided by w gives UV), signed surface slope in image axes, view cosine and chop in [0,1]. Points behind the mirror camera return the fallback. The caller owns the camera and clipping plane.",
+      "example": "examples/webgl-planar-reflection.ts"
+    },
+    {
+      "import": "slop3.js/webgl/wet-ground",
+      "exports": ["skyNoiseGlsl", "wetGroundGlsl", "wetSheenGlsl"],
+      "task": "Pool rain on level ground and darken damp surfaces with a grazing sheen.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include skyNoiseGlsl once before wetGroundGlsl, even with rain impacts. Pass world position, normal Y, wetness and outdoor exposure in [0,1], then detail (0 flat, 1 or 2 for runoff). Read damp, pools, level and variation from S3WetGround. Multiply linear albedo by s3WetAlbedo. Blend towards a reflection using s3WetSheen with the clamped view cosine. wetSheenGlsl also works with custom masks.",
+      "example": "examples/webgl-wet-ground.ts"
+    },
+    {
+      "import": "slop3.js/webgl/rain-impacts",
+      "exports": ["skyNoiseGlsl", "rainImpactGlsl", "filmDropsGlsl"],
+      "task": "Animate filtered impact rings and splashes on wet ground.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include skyNoiseGlsl once before either rainImpactGlsl (fixed cells) or filmDropsGlsl (changing drop centers). Use XZ position, pixel footprint in world units, seconds and rain in [0,1]. s3FilmDrops also takes positive cells per unit before seconds. Compute derivatives before branching. Skip dry or sheltered pixels and apply the returned intensity in linear light.",
+      "example": "examples/webgl-rain-impacts.ts"
+    },
+    {
+      "import": "slop3.js/webgl/screen-reflections",
+      "exports": ["screenReflectionsGlsl"],
+      "task": "Trace and refine glossy reflections in a color and depth buffer.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Set the s3ReflectionMatrix uniform or define S3_REFLECTION_MATRIX before the snippet. Map current view space to the source clip space with w equal to positive view distance (-Z). Pass a separate texture with linear RGB and that distance in alpha, view-space position and a unit view normal. Use a floating-point target for distances above one. Set enabled to 0 until valid, including after resize or a camera cut. Jitter in [0,1) offsets the first step. The result holds RGB and confidence, zero on a miss. Reuse one trace per fragment.",
+      "example": "examples/webgl-screen-reflections.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",

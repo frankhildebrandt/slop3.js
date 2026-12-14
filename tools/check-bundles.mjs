@@ -164,12 +164,21 @@ assert.deepEqual(await measure('slop3.js/webgl/lightning', ['sheetGlowGlsl'],
   ['s3Hash', 's3Bolt']), ['webgl/lightning.js'])
 assert.deepEqual(await measure('slop3.js/webgl/lens-drops', ['lensHashGlsl'], ['s3Drops']), ['webgl/lens-drops.js'])
 
+assert.deepEqual(await measure('slop3.js/webgl/ocean-waves', ['seaPhasesGlsl'], ['s3Swell']), ['webgl/ocean-waves.js'])
+assert.deepEqual(await measure('slop3.js/webgl/rain-impacts', ['skyNoiseGlsl'],
+  ['s3RainImpact', 's3FilmDrops', 's3WetGround', 's3WetSheen']), ['webgl/sky-noise.js'])
+
 for (const [effect, first, second, firstFn, secondFn] of [
   ['lens-ghosts', 'flareBrightGlsl', 'lensGhostsGlsl', 's3FlareBright', 's3LensGhosts'],
   ['light-shafts', 'shaftMaskGlsl', 'lightShaftsGlsl', 's3ShaftMask', 's3LightShafts'],
   ['torch-flame', 'torchGlowGlsl', 'torchFlameGlsl', 's3TorchGlow', 's3TorchFlame'],
   ['fire-particles', 'fireColorGlsl', 'fireParticleGlsl', 's3FireColor', 's3FireParticle'],
   ['heat-haze', 'heatHazeGlsl', 'heatColumnGlsl', 's3HeatOffset', 's3HeatColumn'],
+  ['shore-foam', 'shoreFoamGlsl', 'fallStreakGlsl', 's3ShoreFoam', 's3FallStreak'],
+  ['water-absorption', 'waterBodyGlsl', 'waterOpacityGlsl', 's3WaterBody', 's3WaterOpacity'],
+  ['water-glint', 'waterFresnelGlsl', 'waterGlintGlsl', 's3WaterFresnel', 's3SunGlint'],
+  ['wet-ground', 'wetGroundGlsl', 'wetSheenGlsl', 's3WetGround', 's3WetSheen'],
+  ['rain-impacts', 'rainImpactGlsl', 'filmDropsGlsl', 's3RainImpact', 's3FilmDrops'],
 ]) {
   const path = 'webgl/' + effect
   assert.deepEqual(await measure('slop3.js/' + path, [first], [secondFn]), [path + '.js'])

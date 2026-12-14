@@ -25,7 +25,11 @@ Use `camera/tracking` for a Y-up aim in radians and `camera/boom` with the calle
 
 ## Compose WebGL 2 effects
 
-Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions and bolt, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
+Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions, bolt, wet ground or rain impacts, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
+
+For crossing swells, use the same `seaPhasesGlsl` and wave parameters in both stages. Append `seaSlopeGlsl` only in fragments. Keep depth in world units. Use positive immersion for the underwater view, the distance along the ray for transmission and a vertical water column for absorption. `demo/gl/mantas.ts` shows the view from below and `demo/gl/tides.ts` uses a red depth chart.
+
+Choose `webgl/planar-reflection` for a separate reflected camera and `webgl/screen-reflections` to trace existing color and linear view distance. For tracing, write positive view distance into alpha. Use a single-level floating-point buffer for HDR or distances above one, disable history after cuts and resize, and cache one trace per fragment across materials sharing a surface. See `demo/gl/metro.ts`.
 
 Some examples export separate arrays for different passes. For `webgl/light-shafts`, render `occlusion` into a separate mask and sample it with `rays`. For `webgl/lens-ghosts`, feed `highlights` to `reflections` or the streak pass. For `webgl/fire-particles`, use `fireParticleGlsl` for motion and `fireColorGlsl` for a point sprite. The library creates no render targets.
 

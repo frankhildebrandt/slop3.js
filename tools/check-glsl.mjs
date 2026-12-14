@@ -88,6 +88,8 @@ function measure({ sources, expressions, examples }) {
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program))
     gl.useProgram(program)
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, 's3ReflectionMatrix'), false,
+      [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0])
     gl.bindTexture(gl.TEXTURE_3D, field)
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 1, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([128]))
