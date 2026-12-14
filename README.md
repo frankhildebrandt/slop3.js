@@ -60,12 +60,15 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 42 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All 42 scenes share one WebGPU device with the hero and models in Performance mode. All 42 run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 45 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All 45 scenes share one WebGPU device with the hero and models in Performance mode. All 45 run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 145 modules in 42 compositions. The [20 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 151 modules in 45 compositions. The [23 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Crown of Dawn](https://frankhildebrandt.github.io/slop3.js/#scene-sunstag) | Scroll from a walk to a canter. The stag updates four pairs of moving joints on a single static mesh. |
+| [Jade Passage](https://frankhildebrandt.github.io/slop3.js/#scene-skiff) | Change the strength of the stroke. Follow the blade into the water and back through its reflection. |
+| [Star Lantern](https://frankhildebrandt.github.io/slop3.js/#scene-filigree) | Rotate the brass shade to see the glass through real cuts in the curved panels. |
 | [Foxfire](https://frankhildebrandt.github.io/slop3.js/#scene-emberfox) | Change fur pigment and try all seven cheek markings under a harvest moon. |
 | [Sapphire fan](https://frankhildebrandt.github.io/slop3.js/#scene-peacock) | Open five rows of feathers and move the specular band across the fan. |
 | [Sun standard](https://frankhildebrandt.github.io/slop3.js/#scene-standard) | Catch the wind in woven fabric and vary the patina on its embossed sun. |
@@ -140,11 +143,17 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Turn a cycle phase into heel strike, foot support, lift and toe pitch | `slop3.js/animation/stride` | [strideAt](examples/animation-stride.ts) |
 | Solve a two-link limb in its bend plane and clamp unreachable targets | `slop3.js/animation/two-bone` | [twoBone](examples/animation-two-bone.ts) |
 | Close, hold and reopen eyelids on a repeatable animation track | `slop3.js/animation/blink` | [blinkClosure](examples/animation-blink.ts) |
+| Blend four-beat walk, diagonal trot and three-beat canter poses | `slop3.js/animation/quadruped` | [Quadruped](examples/animation-quadruped.ts) |
+| Turn a cyclic phase into a mirrored oar sweep and blade lift | `slop3.js/animation/rowing` | [rowingStroke](examples/animation-rowing.ts) |
 | Drive a pinned cloth panel with two weighted bends | `slop3.js/animation/drape` | [Drape](examples/animation-drape.ts) |
 | Drive a piston with a rotating pin and a fixed-length connecting rod | `slop3.js/animation/slider-crank` | [sliderCrank](examples/animation-slider-crank.ts) |
 | Cull translated boxes with a WebGPU projection | `slop3.js/frustum` | [Frustum](examples/frustum.ts) |
 | Compute bounds, area-weighted normals and box UVs | `slop3.js/geometry` | [Indexed triangles](examples/geometry.ts) |
 | Connect elliptical rings or convex outlines | `slop3.js/geometry/loft` | [Vase and bevel](examples/geometry-loft.ts) |
+| Split convex faces or cut openings through a surface without losing interpolated attributes | `slop3.js/geometry/clip` | [splitPolygon](examples/geometry-clip.ts) |
+| Refine a triangle along large axis spans before bending a surface | `slop3.js/geometry/subdivide` | [subdivideTriangle](examples/geometry-subdivide.ts) |
+| Measure a series of fitted cross-sections around a Y-up body | `slop3.js/geometry/silhouette` | [silhouetteSections](examples/geometry-silhouette.ts) |
+| Build capped tubes with elliptical sections, distance-based UVs and seam pairs | `slop3.js/geometry/tube` | [tube](examples/geometry-tube.ts) |
 | Estimate smoothed, signed curvature per vertex | `slop3.js/geometry/cavity` | [surfaceCavity](examples/geometry-cavity.ts) |
 | Expand mirrored palette meshes with optional blended colors | `slop3.js/geometry/sculpt` | [sculpt](examples/geometry-sculpt.ts) |
 | Generate a box with smooth bevels, normals and UVs | `slop3.js/geometry/rounded-box` | [Unit block](examples/geometry-rounded-box.ts) |
@@ -301,6 +310,10 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Draw a full-screen triangle with a Three.js WebGLRenderer | `slop3.js/three/screen-pass` | [ScreenPainter](examples/three-screen-pass.ts) |
 | Smooth a GPU measurement without reading pixels on the CPU | `slop3.js/three/temporal-value` | [TemporalValue](examples/three-temporal-value.ts) |
 | Wrap two linear tile views without copying their storage | `slop3.js/three/detail-textures` | [detailTextures](examples/three-detail-textures.ts) |
+| Cut or retessellate static Three.js geometry with material groups and linear attributes | `slop3.js/three/reshape` | [reshapeGeometry](examples/three-reshape.ts) |
+| Measure a morphed skin in bind space by height and dominant joints | `slop3.js/three/bind-bounds` | [BindBounds](examples/three-bind-bounds.ts) |
+| Convert indexed surface arrays into a Three.js skin with smooth UV seams | `slop3.js/three/skin-geometry` | [skinGeometry](examples/three-skin-geometry.ts) |
+| Bind absolute joint centers and renew a pooled mesh’s bone palette | `slop3.js/three/skeleton` | [bindSkeleton](examples/three-skeleton.ts) |
 | Build named shape keys and update individual meshes | `slop3.js/three/morph-targets` | [setRelativeMorphs](examples/three-morph-targets.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
@@ -356,6 +369,24 @@ Use `loft` for horizontal elliptical rings, `loftContours` for matching convex o
 By default, `sweep` caps the ends. For a ring or knot, pass at least three stations to `sweep(stations, sides, true)` and omit the repeated endpoint. The final band shares vertices with the first ring and takes its color from the last station.
 
 Keep adjacent sections in order. A ring or station with zero radii retains its vertices and forms a pointed end with some zero-area triangles. For texture coordinates, expand the triangles into XYZ corners and call `boxUvs` from `slop3.js/geometry`. Each face uses its dominant projection plane, so corners at a seam can have different UVs.
+
+### Cut a surface or fit it to a moving body
+
+Use `geometry/tube` for capped, textured surfaces. It returns indexed XYZ positions, UVs and seam pairs. Supply radii per ring. The frame uses the X axis as its width reference and switches to Z near horizontal X tangents. For explicit control of orientation along a path use `geometry/sweep`. Use a shared output object to append tubes in one index space.
+
+To bend a sheet, call `subdivideTriangle` in the two axes that will curve. Use `subtractConvex` to cut a hole through each face. Both functions preserve extra linear vertex channels. The [lantern](demo/gpu/effects/filigree/pierce.ts) reuses one punched sheet around a measured profile. For a static Three.js mesh, [reshapeGeometry](examples/three-reshape.ts) handles attributes, triangle indices and material groups. Update normals after bending.
+
+To make a fitted cover, construct `BindBounds` from the morphed skin and pass a measurement callback to `silhouetteSections`. All sizes are mesh-local. Choose `narrow` and `broad` in the same units as your heights.
+
+```ts
+import { BindBounds } from 'slop3.js/three/bind-bounds'
+import { silhouetteSections } from 'slop3.js/geometry/silhouette'
+
+const bind = new BindBounds(mesh)
+const rows = silhouetteSections([.2, .4, .6],
+  (min, max) => bind.bounds(['torso', 'chest'], min, max),
+  { narrow: .025, broad: .09, clearance: .015 })
+```
 
 ## Sculpt a painted surface
 
@@ -506,6 +537,8 @@ An optional fixed uniform buffer takes binding 0 and is visible in both shader s
 
 ## Guide a camera or animate a rig
 
+For a Y-up character facing negative Z, sample [Quadruped](examples/animation-quadruped.ts) with a stride in radians. Set gait to 0 for walk, 1 for trot and 2 for canter. Use intermediate values to blend. Scale lift by leg length. The [stag](demo/gpu/effects/sunstag/pose.ts) uploads this pose once per frame. For [oars](examples/animation-rowing.ts) pass phase in turns and use opposite signs on the two sides of the boat.
+
 The camera and animation entries work on plain numbers and XYZ tuples. With Y up, a yaw and pitch of zero look down negative Z. Keep stateful tracks per camera. Feed them elapsed seconds and keep the unshaken pose for the next update.
 
 ```ts
@@ -555,7 +588,7 @@ Read stdin with `-`. Entry points default to `vertex` and `fragment`. The comman
 
 Keep bindings in group 0 and check that the buffer layout matches std140. For generated intermediate textures use `--offscreen` to preserve WGSL row order. Canvas passes use the full drawing-buffer height. Supply known mip counts with `--levels sky=7`. The converter handles raw 2D depth loads with integer coordinates separately from comparison sampling. Keep these in separate shaders. Specialize override constants before conversion. Storage buffers, compute passes and render bundles require a renderer-specific implementation.
 
-The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 20 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
+The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 23 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
 
 [Light speed](demo/gpu/effects/velocity.ts) needs light above 1.6 for its heat distortion. On devices without float attachments it stores linear radiance divided by 8 and exposure divided by 2 in RGB10_A2 targets. Pass 8 as the final argument to `adaptScaled` and `heatHazeScaled` to recover the original scene units. Decode the old exposure before metering and encode the new value again. For floating-point textures use 1 for both scales. The original `adapt` and `heatHaze` functions still expect linear HDR input.
 
@@ -708,6 +741,8 @@ The vertex stride must match the storage layout of your WGSL `Vertex` including 
 Use [RenderPipelines](examples/webgpu-render-pipelines.ts) for a pass with one color attachment and optional depth. Create a cache per device. Describe the shader stages, layout and fixed state for each material variant once in the callback. `get(variant, target)` also keys on the color format, depth format and sample count, so a resize alone reuses the pipeline. When a pass has a depth attachment, the default comparison is `always` and depth writes are off. Set `depthStencil` on the variant to override those defaults. Call `clear()` when replacing shaders or layouts and on teardown. The application owns the render pass and textures.
 
 ## Integrate with Three.js
+
+Build a [skin](examples/three-skin-geometry.ts) with four influences per vertex, then [bind a skeleton](examples/three-skeleton.ts) to the new mesh. List parents before children and pass absolute joint centers. Meshes can share the geometry. Give each independent pose its own skeleton. On same-frame pool reuse, `refreshSkeleton` preserves bones while replacing the owned matrix palette. Dispose the final skeleton for each mesh, then release shared geometry and materials after the last user.
 
 The box culling, surface geometry, geometry views, sky harmonics, planar reflection and temporal camera modules use public Three.js APIs and need no renderer to run. Use `new SurfaceGeometry(surface)` to share the typed arrays returned by `SurfaceBuffer.pack()`. When sharing packed geometry between WebGL and WebGPU, keep the original for WebGL and call `views.get(original)` for WebGPU. The cache tracks source disposal. Keep converted attributes immutable and dispose the cache at teardown.
 

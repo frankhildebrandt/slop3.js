@@ -36,6 +36,16 @@ export const demos: Entry[] = [
     load: () => import('./core/backend.js'),
   },
   {
+    id: 'animation/quadruped', group: 'Core', title: 'Quadruped', icon: 'steps',
+    description: 'Scrub a stride and see the four legs change from staggered walk to diagonal trot and canter.',
+    load: () => import('./core/quadruped.js'),
+  },
+  {
+    id: 'animation/rowing', group: 'Core', title: 'Rowing', icon: 'waves',
+    description: 'Follow a pair of blades through the water and trace the closed path of each tip.',
+    load: () => import('./core/rowing.js'),
+  },
+  {
     id: 'animation/drape', group: 'Core', title: 'Drape', icon: 'waves',
     description: 'Swing a pinned panel, change the wind and watch its hem rebound after a stop.',
     load: () => import('./core/drape.js'),
@@ -59,6 +69,26 @@ export const demos: Entry[] = [
     id: 'geometry/loft', group: 'Core', title: 'Loft', icon: 'loft',
     description: 'Reshape a vase and compare open elliptical rings with closed, rounded-square contours.',
     load: () => import('./core/loft.js'),
+  },
+  {
+    id: 'geometry/clip', group: 'Core', title: 'Clip', icon: 'sections',
+    description: 'Cut a rotating aperture through a tiled window and inspect the interpolated rim.',
+    load: () => import('./core/clip.js'),
+  },
+  {
+    id: 'geometry/subdivide', group: 'Core', title: 'Subdivide', icon: 'vertices',
+    description: 'Bend a triangular sail and compare its tessellation as the allowed span changes.',
+    load: () => import('./core/subdivide.js'),
+  },
+  {
+    id: 'geometry/silhouette', group: 'Core', title: 'Silhouette', icon: 'loft',
+    description: 'Wrap measured contours around a cloud of points. Test sparse samples and adjust the clearance.',
+    load: () => import('./core/silhouette.js'),
+  },
+  {
+    id: 'geometry/tube', group: 'Core', title: 'Tube', icon: 'sweep',
+    description: 'Unwrap a striped tube and follow the UV seam through a bend.',
+    load: () => import('./core/tube.js'),
   },
   {
     id: 'geometry/cavity', group: 'Core', title: 'Cavity', icon: 'relief',
@@ -600,6 +630,26 @@ export const demos: Entry[] = [
     id: 'three/detail-textures', group: 'Three.js', title: 'Detail Textures', icon: 'texture',
     description: 'Change the UV density of a wood tile and compare its matching color and normal views.',
     load: () => import('./three/detail-textures.js'),
+  },
+  {
+    id: 'three/reshape', group: 'Three.js', title: 'Reshape', icon: 'geometry',
+    description: 'Open a patterned shell and inspect how the cut crosses its material bands.',
+    load: () => import('./three/reshape.js'),
+  },
+  {
+    id: 'three/bind-bounds', group: 'Three.js', title: 'Bind Bounds', icon: 'boxes',
+    description: 'Isolate the dominant joints of a skinned surface. Compare its moving pose with the bind-space selection.',
+    load: () => import('./three/bind-bounds.js'),
+  },
+  {
+    id: 'three/skin-geometry', group: 'Three.js', title: 'Skin Geometry', icon: 'layers',
+    description: 'Blend two bone weights over a ribbon and see the joint transition follow the vertices.',
+    load: () => import('./three/skin-geometry.js'),
+  },
+  {
+    id: 'three/skeleton', group: 'Three.js', title: 'Skeleton', icon: 'nodes',
+    description: 'Pose a chain from absolute joint centers and follow the local rotations to its tip.',
+    load: () => import('./three/skeleton.js'),
   },
   {
     id: 'three/morph-targets', group: 'Three.js', title: 'Morph Targets', icon: 'layers',

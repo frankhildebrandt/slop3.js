@@ -23,6 +23,14 @@ Build landing page illustrations from public slop3.js modules in `site/src/showc
 
 Use `camera/tracking` for a Y-up aim in radians and `camera/boom` with the caller's clearance test for a chase view. Keep each track and boom per camera. Apply `camera/shake` to the final view and keep the original pose. For repeated motion, `animation/stride` takes turns, `animation/blink` takes seconds and `animation/slider-crank` takes radians. Solve lengths in consistent units with `animation/two-bone`.
 
+Use `animation/quadruped` for a Y-up rig facing negative Z. Supply radians and gait 0 to 2. Each sample overwrites the last pose. For a mirrored pair of oars, configure `animation/rowing` once and pass turns and side ±1.
+
+## Fit a surface
+
+Use `geometry/clip` for convex cuts and `geometry/subdivide` for bounded refinement. Pass XYZ first, then linear channels. For static Three.js meshes use the callback in `three/reshape` and dispose both geometries separately. Feed `three/bind-bounds` measurements into `geometry/silhouette` to fit around a morphed skin. Recreate the sampler after changing the morphs.
+
+For textured rings use `geometry/tube`. Pass the returned seam pairs, linear colors and four influences per vertex to `three/skin-geometry`. Call `bindSkeleton` from `three/skeleton` once per new mesh. Pass absolute mesh-local centers and list parents first. Refresh only exclusively owned skeletons when reusing pooled meshes.
+
 ## Build a painted mesh
 
 For a template from `geometry/loft` or `geometry/sweep`, pass linear swatches to `geometry/sculpt`. Add `surfaceCavity` from `geometry/cavity` only when needed. Supply stride 4 when sampling a palette mesh directly. Import individual factories from `materials/finishes` and share each baked tile. `three/detail-textures` creates two maps backed by the caller’s bytes.
@@ -37,7 +45,7 @@ Start with `slop3 show render/backend`. Keep the scene and quality settings comm
 
 For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL, GLSL or pass order.
 
-All 42 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
+All 45 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
 
 Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
 

@@ -39,6 +39,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  sunstag: {
+    title: 'Crown of Dawn', start: 2.47,
+    dials: [
+      { label: 'Gait', value: 86, module: 'animation/quadruped' },
+      { label: 'Antlers', value: 66, module: 'geometry/tube' },
+      { label: 'Sunrise', value: 65 },
+      { label: 'Sparks', value: 75 },
+    ],
+    load: () => import('./sunstag.js'),
+  },
+  skiff: {
+    title: 'Jade Passage', start: 2.15,
+    dials: [
+      { label: 'Stroke', value: 74, module: 'animation/rowing' },
+      { label: 'Moon', value: 61 },
+      { label: 'Ripples', value: 49 },
+      { label: 'Lanterns', value: 75 },
+    ],
+    load: () => import('./skiff.js'),
+  },
+  filigree: {
+    title: 'Star Lantern', start: 1.7,
+    dials: [
+      { label: 'Turn', value: 54, module: 'geometry/clip' },
+      { label: 'Curvature', value: 75, module: 'geometry/subdivide' },
+      { label: 'Width', value: 62, module: 'geometry/silhouette' },
+      { label: 'Firelight', value: 69 },
+    ],
+    load: () => import('./filigree.js'),
+  },
   emberfox: {
     language: 'glsl', title: 'Foxfire', start: 2.8,
     dials: [

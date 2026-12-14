@@ -1,4 +1,5 @@
 import type { Point3 } from '../frustum.js'
+import { perpendicular, unit } from './section-frame.js'
 import { checkSections, connectSections, type MeshTemplate } from './sections.js'
 
 export type { MeshTemplate } from './sections.js'
@@ -12,17 +13,6 @@ export interface Station {
   thickness: number
   /** Palette index of the next band and, at either endpoint, its cap. */
   swatch?: number
-}
-
-function unit(x: number, y: number, z: number): Point3 {
-  const length = Math.sqrt(x * x + y * y + z * z)
-  if (!length || !Number.isFinite(length)) throw new RangeError('Expected a nonzero path tangent and a transverse facing.')
-  const scale = 1 / length
-  return [x * scale, y * scale, z * scale]
-}
-
-function perpendicular([x, y, z]: Point3, [u, v, w]: Point3) {
-  return unit(y * w - z * v, z * u - x * w, x * v - y * u)
 }
 
 /** Cap both ends by default. A loop connects the last station to the first, so supply each only once. */

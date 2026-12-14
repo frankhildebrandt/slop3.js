@@ -7,7 +7,8 @@ const { modules } = JSON.parse(readFileSync('agents.json', 'utf8'))
 const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
-  'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets'])
+  'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets',
+  'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
 async function measure(path, symbols, excludedFunctions = []) {
@@ -94,6 +95,7 @@ for (const item of modules) {
   if (effect === 'point-lights') assert.deepEqual(files.sort(), ['webgpu/identifier.js', 'webgpu/point-lights.js'])
   const path = item.import.slice('slop3.js/'.length)
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
+    'geometry/clip', 'geometry/subdivide', 'geometry/silhouette', 'animation/quadruped', 'animation/rowing',
     'geometry/cavity', 'geometry/sculpt', 'animation/drape', 'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
     assert.deepEqual(files, [path + '.js'])
   }
@@ -126,7 +128,9 @@ for (const item of modules) {
   if (item.import === 'slop3.js/animation/spring') assert.deepEqual(files, ['animation/spring.js'])
   if (item.import === 'slop3.js/geometry/rounded-box') assert.deepEqual(files, ['geometry/rounded-box.js'])
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
-  if (item.import === 'slop3.js/geometry/sweep') assert.deepEqual(files.sort(), ['geometry/sections.js', 'geometry/sweep.js'])
+  if (path === 'geometry/sweep' || path === 'geometry/tube') {
+    assert.deepEqual(files.toSorted(), ['geometry/section-frame.js', 'geometry/sections.js', path + '.js'])
+  }
   if (item.import === 'slop3.js/lighting/slots') assert.deepEqual(files, ['lighting/slots.js'])
   if (item.import === 'slop3.js/voxel/vertices') assert.deepEqual(files, ['voxel/vertices.js'])
   if (item.import === 'slop3.js/three/volume-uploads') assert.deepEqual(files, ['three/volume-uploads.js'])

@@ -6,6 +6,9 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'sunstag', control: 0, color: '#ffb56e', alt: 'A faceted stag with golden antlers bounds past dark firs and layers of purple mountains at sunrise.' },
+  { id: 'skiff', control: 0, color: '#7cffe6', alt: 'A solitary boatman rows through floating lanterns, beneath a jade moon reflected in the water.' },
+  { id: 'filigree', control: 0, color: '#ffcd73', alt: 'An ornate brass lantern turns in the night. Light shines through star-shaped openings in the curved metal.' },
   { id: 'emberfox', control: 0, color: '#ffb074', alt: 'A red fox with luminous cheek paint and amber eyes peers through red maple leaves in the blue dusk.' },
   { id: 'peacock', control: 2, color: '#68effc', alt: 'A crowned blue peacock spreads a fan of emerald, turquoise and gold feathers against a dark garden.' },
   { id: 'standard', control: 0, color: '#fed180', alt: 'A golden sun medallion gleams on a crimson banner between windswept towers high above the clouds.' },
@@ -63,7 +66,7 @@ const number = (value: number) => String(value).padStart(2, '0')
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
     const scene = scenes[id]
-    const follow = scene.language === 'glsl' || ['standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
+    const follow = scene.language === 'glsl' || ['sunstag', 'skiff', 'filigree', 'standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
       'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const dial = scene.dials[control]
     const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === modulePath(d.module!))!] : [])

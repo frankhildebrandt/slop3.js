@@ -74,6 +74,38 @@
       "example": "examples/geometry-loft.ts"
     },
     {
+      "import": "slop3.js/geometry/clip",
+      "exports": ["splitPolygon", "subtractConvex"],
+      "task": "Split convex faces or cut openings through a surface without losing interpolated attributes.",
+      "requires": [],
+      "contract": "Pass a convex loop of XYZ-first records and planes [nx, ny, nz, maximum]. Inside means dot(normal, position) <= maximum. splitPolygon shares boundary points and assigns coplanar faces to inside. subtractConvex keeps the outside fragments in plane order. Treat returned vertices as shared. Triangulate each surviving loop separately.",
+      "example": "examples/geometry-clip.ts"
+    },
+    {
+      "import": "slop3.js/geometry/subdivide",
+      "exports": ["subdivideTriangle"],
+      "task": "Refine a triangle along large axis spans before bending a surface.",
+      "requires": [],
+      "contract": "Pass three equal-length XYZ-first records. Choose axes xy, xz, yz or xyz. The limit is the largest allowed component difference per edge. Stop after maxDepth bisections per branch (default 5, at most 16) even if an edge still exceeds the limit. Midpoints interpolate every channel. Output may share input vertices.",
+      "example": "examples/geometry-subdivide.ts"
+    },
+    {
+      "import": "slop3.js/geometry/silhouette",
+      "exports": ["silhouetteSections"],
+      "task": "Measure a series of fitted cross-sections around a Y-up body.",
+      "requires": [],
+      "contract": "Provide ordered heights and a measurement returning XZ min and max or undefined for an empty Y interval. narrow and broad are half heights. Each axis prefers the narrow span when it covers at least the coverage fraction (default 0.78) of the broad span. Empty broad slices are skipped. Clearance expands each side.",
+      "example": "examples/geometry-silhouette.ts"
+    },
+    {
+      "import": "slop3.js/geometry/tube",
+      "exports": ["tube"],
+      "task": "Build capped tubes with elliptical sections, distance-based UVs and seam pairs.",
+      "requires": [],
+      "contract": "Supply at least two [x, y, z, halfWidth, halfDepth] rings with nonzero tangents. Extra values are ignored. Use at least three sides. Each ring emits sides + 1 vertices with U from 0 to 1. V follows centerline distance. Optionally pass a previous result to append in place. Smooth the duplicate normals using seams.",
+      "example": "examples/geometry-tube.ts"
+    },
+    {
       "import": "slop3.js/geometry/cavity",
       "exports": ["surfaceCavity"],
       "task": "Bake soft crease and ridge weights from indexed vertices and their normals.",
@@ -1154,6 +1186,38 @@
       "example": "examples/three-detail-textures.ts"
     },
     {
+      "import": "slop3.js/three/reshape",
+      "exports": ["reshapeGeometry"],
+      "task": "Cut or retessellate static Three.js geometry with material groups and linear attributes.",
+      "requires": ["three r183"],
+      "contract": "Pass indexed or unindexed triangle geometry without skin indices or morph targets. The callback receives XYZ followed by the remaining attribute components in object order. Return convex loops or [] to discard. The result is unindexed Float32 data with normalized input values decoded. Recompute normals after bending. Dispose source and result separately.",
+      "example": "examples/three-reshape.ts"
+    },
+    {
+      "import": "slop3.js/three/bind-bounds",
+      "exports": ["BindBounds"],
+      "task": "Measure a morphed skin in bind space by height and dominant joints.",
+      "requires": ["three r183"],
+      "contract": "Build from a bound SkinnedMesh. Query bounds with joint names, inclusive bottom and top and an optional point filter. All matching names contribute. The strongest influence wins ties by first occurrence. Empty slices return undefined. Mark edited index or weight attributes needsUpdate and construct a fresh sampler after edits or morph changes.",
+      "example": "examples/three-bind-bounds.ts"
+    },
+    {
+      "import": "slop3.js/three/skin-geometry",
+      "exports": ["skinGeometry"],
+      "task": "Convert indexed surface arrays into a Three.js skin with smooth UV seams.",
+      "requires": ["three r183"],
+      "contract": "Provide positions, uvs, triangle indices and four skinIndices and skinWeights per vertex. Joint indices must fit Uint16 and weights must sum to one. Optional colors are linear RGB. Pass disjoint seam index pairs to share normals across UV splits. The returned BufferGeometry copies the data. Bind your rig and dispose the geometry when finished.",
+      "example": "examples/three-skin-geometry.ts"
+    },
+    {
+      "import": "slop3.js/three/skeleton",
+      "exports": ["bindSkeleton", "refreshSkeleton"],
+      "task": "Bind absolute joint centers and renew a pooled mesh’s bone palette.",
+      "requires": ["three r183"],
+      "contract": "Pass a fresh SkinnedMesh and joints with name, center in mesh space and optional parent index. List parents first. Roots attach to the mesh. Use the returned bones for posing. Only call refreshSkeleton on an exclusively owned skeleton. It preserves the bones and disposes the old palette. Dispose the final skeleton on retirement.",
+      "example": "examples/three-skeleton.ts"
+    },
+    {
       "import": "slop3.js/three/morph-targets",
       "exports": ["setRelativeMorphs", "setMorphWeights"],
       "task": "Build sparse named relative position targets and drive mesh-local influences.",
@@ -1400,6 +1464,22 @@
       "requires": [],
       "contract": "blinkClosure samples a single event with closing, hold and opening durations in seconds. blinkTrack(period, starts, timing) returns a reusable sampler of absolute seconds. Closure runs from 0 for open to 1 for shut. Events wrap across the period and overlapping events use maximum closure.",
       "example": "examples/animation-blink.ts"
+    },
+    {
+      "import": "slop3.js/animation/quadruped",
+      "exports": ["Quadruped"],
+      "task": "Blend four-beat walk, diagonal trot and three-beat canter poses.",
+      "requires": [],
+      "contract": "Reuse one Quadruped per active pose. Call sample with stride in radians, gait from 0 to 2 and weight from 0 to 1. Read lift in units of leg length and pitch in radians. Apply upper and lower X rotations in order left fore, left hind, right fore, right hind. The rig faces negative Z with Y up. Copy values to keep prior frames.",
+      "example": "examples/animation-quadruped.ts"
+    },
+    {
+      "import": "slop3.js/animation/rowing",
+      "exports": ["rowingStroke"],
+      "task": "Turn a cyclic phase into a mirrored oar sweep and blade lift.",
+      "requires": [],
+      "contract": "Create one sampler with catch and release sweep, raised and buried lift, resting sweep and lift (all in radians) and positive feather steepness. Pass side -1 or 1, phase in turns and strength from 0 to 1. Pull in the first half, recover in the second.",
+      "example": "examples/animation-rowing.ts"
     },
     {
       "import": "slop3.js/animation/drape",
