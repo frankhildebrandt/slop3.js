@@ -58,7 +58,7 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the six family illustrations and all 33 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the fourteen WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 33 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the fourteen WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
 
 The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 120 modules in 33 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
@@ -94,7 +94,7 @@ The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 
 
 On scroll-controlled sliders, manual input takes priority. Use the reset arrow to follow the page again. The scene number returns to the index.
 
-The checked-in thumbnails and posters keep the views usable when JavaScript or a graphics backend is unavailable. To regenerate the model, landscape and GPU preview posters and the social card, install the Playwright browser once and run the export on a machine with WebGPU and WebGL 2. The normal website build uses the checked-in files.
+The checked-in thumbnails and posters keep the views usable when JavaScript or a graphics backend is unavailable. To regenerate the background, model, landscape and GPU preview posters and the social card, install the Playwright browser once and run the export on a machine with WebGPU and WebGL 2. The normal website build uses the checked-in files.
 
 ```sh
 npm --prefix site exec -- playwright install chromium

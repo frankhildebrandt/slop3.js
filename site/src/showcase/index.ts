@@ -28,8 +28,17 @@ async function start(signal: AbortSignal, dispose: () => void, playing: () => bo
   worker.addEventListener('error', dispose, { signal })
 
   const refresh = landscapes(device, signal, playing)
+  const background = document.querySelector<HTMLCanvasElement>('canvas[data-backdrop]')
+  if (background) {
+    import('./backdrop.js').then(async ({ animateBackdrop }) => {
+      const view = await animateBackdrop(device, background, playing, signal)
+      if (view) views.push(view)
+    }).catch(() => { if (!signal.aborted) delete background.dataset.ready })
+  }
+
   let mount: Studio
   const canvases = document.querySelectorAll<HTMLCanvasElement>('canvas[data-model]')
+  let remaining = canvases.length
   worker.onmessage = ({ data }: MessageEvent<Built>) => {
     if (signal.aborted) return
     const { id, mesh, atlas, pose } = data
@@ -40,7 +49,7 @@ async function start(signal: AbortSignal, dispose: () => void, playing: () => bo
       const step = pose ? cardMotion(canvas, pose) : orbit(canvas, signal, () => request())
       const request = motion(canvas, view.draw, playing, step, signal)
       views.push({ request, dispose: view.dispose })
-      if (views.length === canvases.length) worker.terminate()
+      if (--remaining === 0) worker.terminate()
     } catch {
       dispose()
     }

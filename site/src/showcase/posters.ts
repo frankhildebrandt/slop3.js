@@ -1,3 +1,4 @@
+import { backdrop, backdropSize } from './backdrop.js'
 import { still } from './landscape-art.js'
 import { scenes } from '../../../demo/gpu/effects/scenes.js'
 import { cube } from './cube.js'
@@ -27,6 +28,14 @@ export async function posters() {
       output[name] = canvas.toDataURL('image/webp', .94)
       view.dispose()
     }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = backdropSize.width
+    canvas.height = backdropSize.height
+    const surface = await backdrop(device, canvas)
+    surface.draw(0)
+    output.backdrop = canvas.toDataURL('image/webp', .84)
+    surface.dispose()
 
     const assembly = cube()
     const spacing = assemblyMotion()

@@ -22,9 +22,9 @@ export function cardMotion(canvas: HTMLCanvasElement, pose: Pose) {
 export function motion<T>(canvas: HTMLCanvasElement, draw: (pose: T) => void, playing: () => boolean,
   step: (time: number, dt: number, still: boolean) => T, signal: AbortSignal) {
   const hero = canvas.dataset.model === 'cube'
-  const landscape = !!canvas.dataset.landscape
-  const interval = landscape ? 30 : hero ? 15 : 40
-  const limit = landscape ? 1600 : hero ? 1080 : 410
+  const wide = canvas.dataset.landscape || canvas.dataset.backdrop
+  const interval = wide ? 30 : hero ? 15 : 40
+  const limit = wide ? 1600 : hero ? 1080 : 410
   let visible = false, dirty = true, next = 0, last = 0, elapsed = 0
   function schedule() {
     if (!next && visible && !document.hidden && !signal.aborted) next = requestAnimationFrame(tick)

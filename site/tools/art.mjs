@@ -4,11 +4,11 @@ import { demoPosters } from './demo-posters.mjs'
 import { withBrowser } from './browser.mjs'
 
 /** Compose the social card with the actual brand, type and new studio render. */
-async function socialCard(page, assembly) {
+async function socialCard(page, { assembly, backdrop }) {
   await page.addStyleTag({ content: `
     :root { --pad: 72px }
     header, footer, .actions, .install, .release, .tools, fieldset, figure .source,
-    .scene img:not(.assembly), .scene canvas, main > :not(.hero) { display: none !important }
+    .scene img:not(.assembly), .scene canvas, .backdrop canvas, main > :not(.hero) { display: none !important }
     .hero, .hero .wrap { height: 630px !important; border: 0 !important }
     .hero .intro, .hero figure { padding: 0 !important }
     .intro .brand { font-size: 36px !important; gap: 13px !important }
@@ -16,16 +16,18 @@ async function socialCard(page, assembly) {
     .hero h1 { font-size: 94px !important; margin-block: 54px 48px !important }
     .hero p { font-size: 24px !important; font-weight: 470 !important; letter-spacing: -.025em !important }
     .hero .scene { height: 540px !important }
-    .scene .assembly { visibility: visible !important }
+    .backdrop img, .scene .assembly { visibility: visible !important }
     .scene .guides { inset-inline: -12px !important }
   ` })
-  await page.evaluate(async src => {
+  await page.evaluate(async ({ assembly, backdrop }) => {
     document.querySelector('.intro').prepend(document.querySelector('header .brand'))
     document.querySelector('.hero p').textContent = 'TypeScript  ·  WebGPU  ·  WebGL 2  ·  Three.js'
     const image = document.querySelector('.scene .assembly')
-    image.src = src
-    await Promise.all([image.decode(), document.fonts.ready])
-  }, assembly)
+    const background = document.querySelector('.backdrop img')
+    image.src = assembly
+    background.src = backdrop
+    await Promise.all([image.decode(), background.decode(), document.fonts.ready])
+  }, { assembly, backdrop })
   return page.screenshot()
 }
 
@@ -43,7 +45,7 @@ const images = await withBrowser('dev', async (browser, url) => {
     assert.ok(pixels.length > 2000, 'Empty render for ' + name)
     images.set(name + '.webp', pixels)
   }
-  images.set('social.png', await socialCard(page, posters.assembly))
+  images.set('social.png', await socialCard(page, posters))
   await page.close()
   return new Map([...images, ...await demoPosters(browser, url)])
 })

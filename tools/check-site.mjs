@@ -17,6 +17,9 @@ assert.deepEqual(JSON.parse(read('agents.json')), catalog)
 assert.ok(home.includes('v' + pkg.version))
 assert.ok(home.includes('All ' + catalog.modules.length + ' modules'))
 assert.ok(home.includes('data-model="cube"'), 'Missing interactive cube')
+assert.ok(home.includes('data-backdrop'), 'Missing WebGPU hero background')
+assert.ok(home.includes(base + 'art/backdrop.webp'), 'Missing hero background poster')
+assert.ok(statSync(new URL('art/backdrop.webp', root)).size > 2000)
 for (const view of ['assembly', 'exploded', 'blueprint']) {
   assert.ok(home.includes(base + 'art/' + view + '.webp'), 'Missing cube view: ' + view)
 }

@@ -12,6 +12,7 @@ function observeDevice() {
   const device = GPUAdapter.prototype.requestDevice
   const texture = GPUCanvasContext.prototype.getCurrentTexture
   window.drawCounts = {}
+  window.devices = 0
   window.gpuErrors = []
   const draw = WebGL2RenderingContext.prototype.drawArrays
   WebGL2RenderingContext.prototype.drawArrays = function (...args) {
@@ -21,19 +22,27 @@ function observeDevice() {
   }
   GPUAdapter.prototype.requestDevice = async function (...args) {
     const gpu = await device.apply(this, args)
+    window.devices++
     window.activeDevice = gpu
     window.adapterInfo = [this.info.vendor, this.info.architecture, this.info.isFallbackAdapter]
     gpu.addEventListener('uncapturederror', e => window.gpuErrors.push(e.error.message))
     return gpu
   }
   GPUCanvasContext.prototype.getCurrentTexture = function () {
-    const id = this.canvas.dataset.model ?? this.canvas.dataset.landscape
+    const id = this.canvas.dataset.model ?? this.canvas.dataset.landscape ?? this.canvas.dataset.backdrop
     if (id) window.drawCounts[id] = (window.drawCounts[id] ?? 0) + 1
     return texture.call(this)
   }
 }
 
 async function checkPosters(page) {
+  await page.locator('[data-backdrop][data-ready]').waitFor({ state: 'detached' })
+  const poster = page.locator('.hero img[alt=""][src$="backdrop.webp"]')
+  await poster.waitFor()
+  assert.ok(await poster.evaluate(async image => {
+    await image.decode()
+    return image.naturalWidth > 1000
+  }))
   assert.equal(await page.locator('.scene [data-motion]').isVisible(), false)
   for (const view of ['assembly', 'exploded', 'blueprint']) {
     await page.locator('label:has(input[value="' + view + '"])').click()
@@ -79,8 +88,17 @@ async function checkAnimation(page, url) {
   }
   const [vendor, architecture, fallback] = await page.evaluate(() => window.adapterInfo)
   console.log('WebGPU', vendor, architecture, 'fallback adapter', fallback)
+  const backdrop = page.locator('.hero [data-backdrop][data-ready]')
+  await backdrop.waitFor()
+  assert.equal(await page.evaluate(() => window.devices), 1, 'The backdrop shares the studio device')
+  const waves = () => page.evaluate(() => window.drawCounts.backdrop)
+  const quiet = await waves()
+  assert.ok(quiet > 0)
   const still = await counter()
   const solid = await frame()
+  assert.equal(await waves(), quiet, 'Reduced motion stops the waves')
+  assert.ok(await backdrop.evaluate(c => c.width <= 1600 && c.height <= 1600 &&
+    getComputedStyle(c).pointerEvents === 'none' && c.closest('[aria-hidden="true"]') !== null))
   assert.equal(await counter(), still, 'Reduced motion disables autoplay')
   await page.getByText('Exploded', { exact: true }).click()
   const exploded = await frame()
@@ -101,12 +119,16 @@ async function checkAnimation(page, url) {
 
   await page.getByRole('button', { name: 'Play animation' }).click()
   const start = await counter()
+  await page.waitForFunction(n => window.drawCounts.backdrop > n + 2, quiet)
   await page.waitForFunction(n => window.drawCounts.cube > n + 5, start)
   await page.getByRole('button', { name: 'Pause animation' }).click()
+  const stopped = await waves()
   const paused = await frame()
   assert.ok(!paused.equals(blueprint))
   assert.ok(paused.equals(await frame()))
+  assert.equal(await waves(), stopped, 'Pause stops the background')
   await checkLandscapes(page)
+  assert.equal(await waves(), stopped, 'The offscreen hero stays idle')
   await page.evaluate(() => window.activeDevice.destroy())
   await page.waitForSelector('[data-model][data-ready], [data-api="webgpu"] [data-ready]', { state: 'detached' })
   await checkPosters(page)
