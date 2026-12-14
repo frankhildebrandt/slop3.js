@@ -26,12 +26,16 @@ function shade(a: Vertex, b: Vertex, c: Vertex, hue: number) {
 }
 
 /** Paint the actual indexed faces from back to front, looking up one hue per swatch. */
-export function drawSections(ctx: CanvasRenderingContext2D, { points, triangles }: MeshTemplate, hues: number[], wire: boolean, yaw = .5) {
+export function drawSections(ctx: CanvasRenderingContext2D, { points, triangles }: MeshTemplate, hues: number[], wire: boolean, yaw = .5, closed = false) {
   const vertices = project(points, yaw)
   const pixels: Point[] = vertices.map(([x, y]) => [x, -y])
   const faces = []
   for (let i = 0; i < triangles.length; i += 4) {
     const a = triangles[i], b = triangles[i + 1], c = triangles[i + 2]
+    if (closed) {
+      const [x, y] = pixels[a], [bx, by] = pixels[b], [cx, cy] = pixels[c]
+      if ((bx - x) * (cy - y) >= (by - y) * (cx - x)) continue
+    }
     const depth = vertices[a][2] + vertices[b][2] + vertices[c][2]
     faces.push({ a, b, c, depth, hue: hues[triangles[i + 3]] })
   }

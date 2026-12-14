@@ -74,6 +74,38 @@
       "example": "examples/geometry-loft.ts"
     },
     {
+      "import": "slop3.js/geometry/path",
+      "exports": ["Path2"],
+      "task": "Follow an unevenly sampled planar polyline by distance.",
+      "requires": [],
+      "contract": "Supply finite coordinate pairs with positive total length. Path2 copies them and measures cumulative offsets. at clamps distance and returns x, y, segment index, fraction t and distance. Pass true to wrap, adding the first point again to close the loop. Consecutive repeated points are skipped.",
+      "example": "examples/geometry-path.ts"
+    },
+    {
+      "import": "slop3.js/geometry/offset-curve",
+      "exports": ["offsetCurve", "offsetPoint"],
+      "task": "Sample parallel rails and cross ties on a rising Y-up curve.",
+      "requires": [],
+      "contract": "Provide a function from [0, 1] to XYZ, a positive integer segment count and optionally a step in (0, 1]. Horizontal tangents must be nonzero. offsetCurve returns segments + 1 snapshots. offsetPoint shifts along the signed horizontal normal, then adds lift in Y. Positive X travel gives positive Z offset.",
+      "example": "examples/geometry-offset-curve.ts"
+    },
+    {
+      "import": "slop3.js/geometry/chamfer",
+      "exports": ["chamferedPrism"],
+      "task": "Cut the corners of a tapered rectangular solid and cap both ends.",
+      "requires": [],
+      "contract": "Provide positive top halfWidth, halfDepth and height. Set bevel from zero up to but excluding the smaller half size. Optional taper scales the bottom footprint by a positive factor. bottom is its Y coordinate. Consume the flat outward XYZ triangle list in triples of vertices.",
+      "example": "examples/geometry-chamfer.ts"
+    },
+    {
+      "import": "slop3.js/geometry/billboards",
+      "exports": ["billboardQuads"],
+      "task": "Pack indexed sprite corners with staggered animation phases and stable seeds.",
+      "requires": [],
+      "contract": "Pass a nonnegative integer count and a deterministic seed function returning values in [0, 1). Jitter from 0 to 1 offsets each phase within its own interval. Upload corners and phases as vec2 attributes and draw six indices per quad. Indices switch to Uint32 at 16,384 quads to avoid the reserved restart value.",
+      "example": "examples/geometry-billboards.ts"
+    },
+    {
       "import": "slop3.js/geometry/clip",
       "exports": ["splitPolygon", "subtractConvex"],
       "task": "Split convex faces or cut openings through a surface without losing interpolated attributes.",
@@ -1186,6 +1218,30 @@
       "example": "examples/three-detail-textures.ts"
     },
     {
+      "import": "slop3.js/three/spans",
+      "exports": ["rodBetween", "beamBetween"],
+      "task": "Build a rod or a rectangular beam between two 3D endpoints.",
+      "requires": ["three r183"],
+      "contract": "Pass distinct Vector3 endpoints. rodBetween takes a positive radius and integer side count of at least three. beamBetween aligns local X to the span, width along local Z and thickness along local Y. Optional nonnegative extension is split across both ends. Dispose each returned geometry after use.",
+      "example": "examples/three-spans.ts"
+    },
+    {
+      "import": "slop3.js/three/assembly",
+      "exports": ["Assembly", "joinParts"],
+      "task": "Merge temporary geometries into a single mesh per material reference.",
+      "requires": ["three r183"],
+      "contract": "Bake transforms into each part first. add transfers geometry ownership. build consumes the parts and returns a Group. Original layouts require matching attributes and index use. Untextured mode expands indices and removes uv. clear discards pending parts. joinParts merges one compatible list. Both merging paths release inputs even on failure. Dispose outputs and caller-owned materials separately.",
+      "example": "examples/three-assembly.ts"
+    },
+    {
+      "import": "slop3.js/three/particle-instances",
+      "exports": ["ParticleInstances"],
+      "task": "Write moving colored particles into one Three.js instanced mesh.",
+      "requires": ["three r183"],
+      "contract": "Construct once before first render with a caller-owned InstancedMesh of sufficient capacity. Supply position, per-axis radians per second, Color, size, age and lifetime. spinOffset adds seconds. Positive shrinkRate scales down over the final reciprocal seconds. update writes the active prefix, resets cached bounds and sets count even for an empty list. Dispose the mesh, geometry and materials yourself.",
+      "example": "examples/three-particle-instances.ts"
+    },
+    {
       "import": "slop3.js/three/reshape",
       "exports": ["reshapeGeometry"],
       "task": "Cut or retessellate static Three.js geometry with material groups and linear attributes.",
@@ -1464,6 +1520,30 @@
       "requires": [],
       "contract": "blinkClosure samples a single event with closing, hold and opening durations in seconds. blinkTrack(period, starts, timing) returns a reusable sampler of absolute seconds. Closure runs from 0 for open to 1 for shut. Events wrap across the period and overlapping events use maximum closure.",
       "example": "examples/animation-blink.ts"
+    },
+    {
+      "import": "slop3.js/animation/travel",
+      "exports": ["Travel", "cruiseSeconds"],
+      "task": "Move from rest to rest along a measured route with a speed limit and symmetric ramps.",
+      "requires": [],
+      "contract": "Use positive world units, units per second and units per second squared. Travel.at takes seconds and clamps at each end. Optional minimumDuration softens short trips. For a fixed clock, multiply cruiseSeconds by cruise speed. Two equal nonnegative ramps must fit the total duration.",
+      "example": "examples/animation-travel.ts"
+    },
+    {
+      "import": "slop3.js/animation/stop-cycle",
+      "exports": ["StopCycle"],
+      "task": "Repeat a sequence of stops with individual waiting and travel times.",
+      "requires": [],
+      "contract": "Pass a nonempty list of string or numeric ids with nonnegative dwell and travel seconds. Each pair needs a positive sum. First arrival is at zero. at wraps signed time. Negative elapsed means stopped. journey lists upcoming distinct neighbours within one lap. arrival includes exact arrivals, advances the vehicle clock by its optional offset and returns Infinity for missing ids.",
+      "example": "examples/animation-stop-cycle.ts"
+    },
+    {
+      "import": "slop3.js/animation/particles",
+      "exports": ["ParticlePool"],
+      "task": "Integrate a bounded stream of Y-up particles with per-particle gravity and lifetime.",
+      "requires": [],
+      "contract": "Construct with a positive integer capacity and optional gravity. Add a fresh mutable particle with age in [0, lifetime), position and velocity triples. The pool owns it until removal and evicts the oldest when full. update advances nonnegative seconds, applying gravity before motion. items is a live view in emission order. clear empties it in place.",
+      "example": "examples/animation-particles.ts"
     },
     {
       "import": "slop3.js/animation/quadruped",

@@ -36,6 +36,21 @@ export const demos: Entry[] = [
     load: () => import('./core/backend.js'),
   },
   {
+    id: 'animation/travel', group: 'Core', title: 'Travel', icon: 'ramp',
+    description: 'Slide a courier along a track and compare the distance curve with its speed profile.',
+    load: () => import('./core/travel.js'),
+  },
+  {
+    id: 'animation/stop-cycle', group: 'Core', title: 'Stop Cycle', icon: 'reuse',
+    description: 'Move the service clock through three stops. Watch each waiting interval change as you edit the timetable.',
+    load: () => import('./core/stop-cycle.js'),
+  },
+  {
+    id: 'animation/particles', group: 'Core', title: 'Particles', icon: 'flame',
+    description: 'Scrub the trajectory of a fountain of sparks. Adjust gravity and the number of particles in flight.',
+    load: () => import('./core/particles.js'),
+  },
+  {
     id: 'animation/quadruped', group: 'Core', title: 'Quadruped', icon: 'steps',
     description: 'Scrub a stride and see the four legs change from staggered walk to diagonal trot and canter.',
     load: () => import('./core/quadruped.js'),
@@ -69,6 +84,26 @@ export const demos: Entry[] = [
     id: 'geometry/loft', group: 'Core', title: 'Loft', icon: 'loft',
     description: 'Reshape a vase and compare open elliptical rings with closed, rounded-square contours.',
     load: () => import('./core/loft.js'),
+  },
+  {
+    id: 'geometry/path', group: 'Core', title: 'Path', icon: 'nodes',
+    description: 'Space markers by distance along an angular trail. Move the bend and follow the locator across segments.',
+    load: () => import('./core/path.js'),
+  },
+  {
+    id: 'geometry/offset-curve', group: 'Core', title: 'Offset Curve', icon: 'sweep',
+    description: 'Change the gauge and climb of a bank of parallel rails. Cross ties stay level on the slope.',
+    load: () => import('./core/offset-curve.js'),
+  },
+  {
+    id: 'geometry/chamfer', group: 'Core', title: 'Chamfer', icon: 'rounded',
+    description: 'Turn a cut gemstone in the light and vary the bevel and the width of its base.',
+    load: () => import('./core/chamfer.js'),
+  },
+  {
+    id: 'geometry/billboards', group: 'Core', title: 'Billboards', icon: 'stars',
+    description: 'Inspect a rising column of sprites and reveal the two triangles and phase shared by each puff.',
+    load: () => import('./core/billboards.js'),
   },
   {
     id: 'geometry/clip', group: 'Core', title: 'Clip', icon: 'sections',
@@ -630,6 +665,21 @@ export const demos: Entry[] = [
     id: 'three/detail-textures', group: 'Three.js', title: 'Detail Textures', icon: 'texture',
     description: 'Change the UV density of a wood tile and compare its matching color and normal views.',
     load: () => import('./three/detail-textures.js'),
+  },
+  {
+    id: 'three/spans', group: 'Three.js', title: 'Spans', icon: 'geometry',
+    description: 'Rebuild a truss with round braces and rectangular beams as you raise its ridge.',
+    load: () => import('./three/spans.js'),
+  },
+  {
+    id: 'three/assembly', group: 'Three.js', title: 'Assembly', icon: 'batches',
+    description: 'Build a stepped pavilion. Change the number of material references and see how many meshes survive the merge.',
+    load: () => import('./three/assembly.js'),
+  },
+  {
+    id: 'three/particle-instances', group: 'Three.js', title: 'Particle Instances', icon: 'layers',
+    description: 'Freeze a rotating burst of colored chips to inspect their transforms, spin and shrinking silhouettes.',
+    load: () => import('./three/particle-instances.js'),
   },
   {
     id: 'three/reshape', group: 'Three.js', title: 'Reshape', icon: 'geometry',

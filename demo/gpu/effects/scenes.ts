@@ -39,6 +39,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  viaduct: {
+    title: 'Glacier Express', start: 1.85,
+    dials: [
+      { label: 'Journey', value: 62, module: 'animation/travel' },
+      { label: 'Dwell', value: 42, module: 'animation/stop-cycle' },
+      { label: 'Grade', value: 72, module: 'geometry/path' },
+      { label: 'Sun', value: 60 },
+    ],
+    load: () => import('./viaduct.js'),
+  },
+  aether: {
+    title: 'The Cloud Clipper', start: 2.36,
+    dials: [
+      { label: 'Turn', value: 64, module: 'geometry/offset-curve' },
+      { label: 'Cabin', value: 61, module: 'geometry/chamfer' },
+      { label: 'Propellers', value: 67 },
+      { label: 'Clouds', value: 75 },
+    ],
+    load: () => import('./aether.js'),
+  },
+  firebird: {
+    title: 'Phoenix Rising', start: 2.15,
+    dials: [
+      { label: 'Wings', value: 78 },
+      { label: 'Embers', value: 78, module: 'animation/particles' },
+      { label: 'Flares', value: 65, module: 'geometry/billboards' },
+      { label: 'Eclipse', value: 66 },
+    ],
+    load: () => import('./firebird.js'),
+  },
   sunstag: {
     title: 'Crown of Dawn', start: 2.47,
     dials: [

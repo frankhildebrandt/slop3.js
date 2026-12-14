@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest'
+import { hull } from '../demo/gpu/effects/aether/hull.js'
+import { phoenix } from '../demo/gpu/effects/firebird/plumage.js'
 import { panel } from '../demo/gpu/effects/filigree/panel.js'
 import { stag } from '../demo/gpu/effects/sunstag/sculpt.js'
 
 test('each scene uploads complete triangles with finite positions and one material per face', () => {
-  for (const data of [panel(), stag()]) {
+  for (const data of [panel(), stag(), hull(), phoenix()]) {
     expect(data.length % 12).toBe(0)
     expect(data.every(Number.isFinite)).toBe(true)
     for (let i = 0; i < data.length; i += 12) {

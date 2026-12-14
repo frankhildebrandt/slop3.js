@@ -8,7 +8,7 @@ const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
   'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets',
-  'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
+  'three/spans', 'three/particle-instances', 'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
 async function measure(path, symbols, excludedFunctions = []) {
@@ -40,6 +40,10 @@ async function measure(path, symbols, excludedFunctions = []) {
   }
   if (publicThree.has(subpath)) {
     assert.deepEqual(chunk.imports, ['three'])
+    assert.deepEqual(files, [subpath + '.js'])
+  }
+  if (subpath === 'three/assembly') {
+    assert.deepEqual(chunk.imports.toSorted(), ['three', 'three/addons/utils/BufferGeometryUtils.js'])
     assert.deepEqual(files, [subpath + '.js'])
   }
   if (subpath === 'three/screen-pass' || subpath === 'three/temporal-value') {
@@ -95,6 +99,7 @@ for (const item of modules) {
   if (effect === 'point-lights') assert.deepEqual(files.sort(), ['webgpu/identifier.js', 'webgpu/point-lights.js'])
   const path = item.import.slice('slop3.js/'.length)
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
+    'geometry/chamfer', 'geometry/billboards', 'animation/particles', 'animation/travel',
     'geometry/clip', 'geometry/subdivide', 'geometry/silhouette', 'animation/quadruped', 'animation/rowing',
     'geometry/cavity', 'geometry/sculpt', 'animation/drape', 'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
     assert.deepEqual(files, [path + '.js'])
@@ -128,6 +133,12 @@ for (const item of modules) {
   if (item.import === 'slop3.js/animation/spring') assert.deepEqual(files, ['animation/spring.js'])
   if (item.import === 'slop3.js/geometry/rounded-box') assert.deepEqual(files, ['geometry/rounded-box.js'])
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
+  if (path === 'geometry/path' || path === 'animation/stop-cycle') {
+    assert.deepEqual(files.toSorted(), [path + '.js', 'period.js'])
+  }
+  if (path === 'geometry/offset-curve') {
+    assert.deepEqual(files.toSorted(), ['geometry/offset-curve.js', 'geometry/section-frame.js'])
+  }
   if (path === 'geometry/sweep' || path === 'geometry/tube') {
     assert.deepEqual(files.toSorted(), ['geometry/section-frame.js', 'geometry/sections.js', path + '.js'])
   }
