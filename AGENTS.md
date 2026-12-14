@@ -19,6 +19,12 @@ Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --p
 
 Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU and WebGL 2. See the README for setup.
 
+## Stream a heightfield
+
+Use `terrain/mesh` for an indexed draw or `terrain/surface-map` for aligned color and height samples. Mesh span counts two-step tiles. For `terrain/edges` use world units and keep the vertex lookup from the mesh. Sample in local XZ coordinates. Use `terrain/detail` to select cells, `terrain/ring` to identify neighbours, `terrain/blend` to interpolate and `terrain/skirts` to fill vertical gaps. Invalidate changed edges. Queue two cells around coverage edits in `terrain/tiles` and flush until caught up. See the terrain guide in README.md.
+
+Use `three/regions` and `three/coverage` only with Three.js. Dispose grouped geometries together, keep the shared material alive as needed and upload coverage after batches of edits. Both adapters work without a renderer.
+
 ## Choose a light query
 
 Use `voxel/ray` for a straight segment, `voxel/reach` for an incremental six-neighbour search and `lighting/visibility` for a bounded search for visible light spill. Reuse the latter two only while the origin and layout are stable. Keep gameplay inputs in the consumer.
@@ -61,7 +67,7 @@ Start with `slop3 show render/backend`. Keep the scene and quality settings comm
 
 For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL, GLSL or pass order.
 
-All 51 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
+All 54 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
 
 Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
 

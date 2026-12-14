@@ -39,6 +39,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  sakura: {
+    title: 'Petals on the Peak', start: 3.6,
+    dials: [
+      { label: 'Uplift', value: 63, module: 'terrain/mesh' },
+      { label: 'Snow', value: 62, module: 'terrain/surface-map' },
+      { label: 'Blossom', value: 74 },
+      { label: 'Orbit', value: 53 },
+    ],
+    load: () => import('./sakura.js'),
+  },
+  ravine: {
+    title: 'The Silk Falls', start: 2.5,
+    dials: [
+      { label: 'Drop', value: 64, module: 'terrain/skirts' },
+      { label: 'Summits', value: 57, module: 'terrain/edges' },
+      { label: 'Foothills', value: 58, module: 'terrain/blend' },
+      { label: 'Mist', value: 65 },
+    ],
+    load: () => import('./ravine.js'),
+  },
+  sonar: {
+    title: 'Abyss Survey', start: 1.72,
+    dials: [
+      { label: 'Dive', value: 54, module: 'terrain/tiles' },
+      { label: 'Range', value: 62, module: 'terrain/detail' },
+      { label: 'Rim', value: 70, module: 'terrain/ring' },
+      { label: 'Echo', value: 69 },
+    ],
+    load: () => import('./sonar.js'),
+  },
   orrery: {
     title: 'The Astral Vault', start: 2.7,
     dials: [

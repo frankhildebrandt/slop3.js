@@ -5,7 +5,7 @@ import catalog from '../agents.json' with { type: 'json' }
 
 export interface Entry {
   id: string
-  group: 'Core' | 'Materials' | 'Voxel' | 'WebGPU' | 'WebGL 2' | 'Three.js'
+  group: 'Core' | 'Materials' | 'Voxel' | 'Terrain' | 'WebGPU' | 'WebGL 2' | 'Three.js'
   title: string
   controlsTitle?: string
   icon: Icon
@@ -204,6 +204,46 @@ export const demos: Entry[] = [
     id: 'materials/cache', group: 'Materials', title: 'Texture Cache', icon: 'reuse',
     description: 'Replay requests and inspect which finished images fit the memory budget.',
     load: () => import('./materials/cache.js'),
+  },
+  {
+    id: 'terrain/mesh', group: 'Terrain', title: moduleTitle('terrain/mesh'), icon: 'relief',
+    description: 'Change the relief threshold to refine steep faces and inspect the joins between draw regions.',
+    load: () => import('./terrain/mesh.js'),
+  },
+  {
+    id: 'terrain/edges', group: 'Terrain', title: moduleTitle('terrain/edges'), icon: 'sections',
+    description: 'Move the survey marker across a missing sample. The line follows the triangles the camera actually sees.',
+    load: () => import('./terrain/edges.js'),
+  },
+  {
+    id: 'terrain/surface-map', group: 'Terrain', title: moduleTitle('terrain/surface-map'), icon: 'layers',
+    description: 'Compare the sampled color and height at different spacings. Raise the water to test the submerged area.',
+    load: () => import('./terrain/surface-map.js'),
+  },
+  {
+    id: 'terrain/ring', group: 'Terrain', title: moduleTitle('terrain/ring'), icon: 'cells',
+    description: 'Move the loaded area across a grid and find the uncovered cells that need an edge or a corner.',
+    load: () => import('./terrain/ring.js'),
+  },
+  {
+    id: 'terrain/blend', group: 'Terrain', title: moduleTitle('terrain/blend'), icon: 'geometry',
+    description: 'See how a corner or an entire resident side pulls the height toward the detailed grid.',
+    load: () => import('./terrain/blend.js'),
+  },
+  {
+    id: 'terrain/skirts', group: 'Terrain', title: moduleTitle('terrain/skirts'), icon: 'sections',
+    description: 'Adjust a ledge over a staircase. The side walls close gaps while edited cells stay open.',
+    load: () => import('./terrain/skirts.js'),
+  },
+  {
+    id: 'terrain/tiles', group: 'Terrain', title: moduleTitle('terrain/tiles'), icon: 'pipelines',
+    description: 'Spend a limited number of operations per frame. Watch updates gather into tiles before they appear.',
+    load: () => import('./terrain/tiles.js'),
+  },
+  {
+    id: 'terrain/detail', group: 'Terrain', title: moduleTitle('terrain/detail'), icon: 'optics',
+    description: 'Move the eye and change its radius. Dark cells stay distant and amber cells touch the sphere.',
+    load: () => import('./terrain/detail.js'),
   },
   {
     id: 'voxel/surfaces', group: 'Voxel', title: 'Voxel Surfaces', icon: 'surfaces',
@@ -720,6 +760,16 @@ export const demos: Entry[] = [
     id: 'three/particle-instances', group: 'Three.js', title: 'Particle Instances', icon: 'layers',
     description: 'Freeze a rotating burst of colored chips to inspect their transforms, spin and shrinking silhouettes.',
     load: () => import('./three/particle-instances.js'),
+  },
+  {
+    id: 'three/regions', group: 'Three.js', title: moduleTitle('three/regions'), icon: 'sections',
+    description: 'Split the terrain into separate draw ranges and expand each box to allow for vertical displacement.',
+    load: () => import('./three/regions.js'),
+  },
+  {
+    id: 'three/coverage', group: 'Three.js', title: moduleTitle('three/coverage'), icon: 'layers',
+    description: 'Compare a hard mask, its filtered edge and the subset that covers water. Change the radius and band width.',
+    load: () => import('./three/coverage.js'),
   },
   {
     id: 'three/shadow-focus', group: 'Three.js', title: 'Shadow Focus', icon: 'shadow',

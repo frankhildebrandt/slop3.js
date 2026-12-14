@@ -1,6 +1,6 @@
 # slop3.js
 
-Small ES modules for building, animating and rendering 3D geometry, baking procedural materials and composing weather, lighting, water and camera effects. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
+Small ES modules for streaming terrain, building, animating and rendering 3D geometry, baking procedural materials and composing weather, lighting, water and camera effects. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
 
 [Website](https://frankhildebrandt.github.io/slop3.js/) · [WebGL 2 and WebGPU scenes](https://frankhildebrandt.github.io/slop3.js/#scenes) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
 
@@ -60,12 +60,15 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 51 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the seven family illustrations and all 54 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 166 modules in 51 compositions. The [29 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 174 modules in 54 compositions. The [32 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Petals on the Peak](https://frankhildebrandt.github.io/slop3.js/#scene-sakura) | Raise an island from its reflection and move the snow line while cherry petals drift across the lake. |
+| [The Silk Falls](https://frankhildebrandt.github.io/slop3.js/#scene-ravine) | Stretch the falls above a red suspension bridge. Change the distant peaks and see the blended foothills follow. |
+| [Abyss Survey](https://frankhildebrandt.github.io/slop3.js/#scene-sonar) | Pilot a submarine over a depth chart. Expand the survey radius and inspect the ring around the detailed soundings. |
 | [The Astral Vault](https://frankhildebrandt.github.io/slop3.js/#scene-orrery) | Sweep a golden beam through a suspended maze. Walls stop the beam. A separate flood follows open passages and powers the lamps. |
 | [Mooncap Grove](https://frankhildebrandt.github.io/slop3.js/#scene-mooncap) | Wake the fireflies. Each swarm starts on the moss, while a fixed set of lights illuminates the ground. |
 | [Electric Harbor](https://frankhildebrandt.github.io/slop3.js/#scene-neonport) | Move the train past the towers. Only blocks within reach pick up its warm reflection. The skyline groups distant rooftop beacons. |
@@ -136,6 +139,16 @@ Both commands return JSON and work offline. The second includes a complete, type
 
 | Task | Import | Example |
 | --- | --- | --- |
+| Build adaptive, indexed heightfield regions with shared border vertices | `slop3.js/terrain/mesh` | [terrainMesh](examples/terrain-mesh.ts) |
+| Interpolate the rendered outline across skipped height samples | `slop3.js/terrain/edges` | [edgeHeight](examples/terrain-edges.ts) |
+| Bake and sample aligned RG8 heights and RGBA8 colors | `slop3.js/terrain/surface-map` | [surfaceMap](examples/terrain-surface-map.ts) |
+| Cache the uncovered cells touching resident terrain, including corner neighbours | `slop3.js/terrain/ring` | [TerrainRing](examples/terrain-ring.ts) |
+| Blend detailed samples into a surrounding coarse mesh | `slop3.js/terrain/blend` | [blendGrid](examples/terrain-blend.ts) |
+| Bridge coarse slopes to individual cells with vertical quads | `slop3.js/terrain/skirts` | [stitchEdge](examples/terrain-skirts.ts) |
+| Budget patch rebuilds and grouped uploads across frames | `slop3.js/terrain/tiles` | [TileUpdates](examples/terrain-tiles.ts) |
+| Cull whole columns, layers and distant bounds around a camera | `slop3.js/terrain/detail` | [DetailSphere](examples/terrain-detail.ts) |
+| Split one indexed mesh into bounded Three.js draws without copying vertex data | `slop3.js/three/regions` | [regionGroup](examples/three-regions.ts) |
+| Upload exact, filtered and optional subset masks for Three.js | `slop3.js/three/coverage` | [CoverageTextures](examples/three-coverage.ts) |
 | Start WebGPU and switch to WebGL 2 after failure or on request | `slop3.js/render/backend` | [RendererSwitch](examples/render-backend.ts) |
 | Link GLSL and bind textures, samplers and uniform buffers | `slop3.js/webgl/program` | [glProgram](examples/webgl-program.ts) |
 | Batch WebGL 2 mesh ranges with optional multi-draw | `slop3.js/webgl/batches` | [GlMeshBatches](examples/webgl-batches.ts) |
@@ -370,6 +383,17 @@ if (span) {
 ```
 
 This works in Node and browsers. The package has no default aggregate import. A bundler can remove the other exports of the selected module.
+
+## Stream terrain at two resolutions
+
+Start with [a Y-up height grid](examples/terrain-mesh.ts). `side` and `rows` count samples, including the outer rim. Heights are signed 16-bit integers. The step and the optional vertical offset are in world units. A mesh tile spans **two** steps. The `refine` predicate sees the raw corner heights and center. Returning true inserts the center and edge midpoints. A coarse neighbour automatically shares those midpoints. Set a floor to clip the mesh and omit triangles entirely below it.
+
+- **Render the overview.** Supply an XZ origin for the positions. Keep the returned `vertices` lookup to extract [edge heights](examples/terrain-edges.ts). Here the span is a width in world units. Query in grid-local coordinates. [Surface maps](examples/terrain-surface-map.ts) store opaque RGBA8 color and low/high elevation bytes above an integer base. Their stride must preserve both endpoints on both axes.
+- **Close the seam.** Feed [TerrainRing](examples/terrain-ring.ts) one byte per cell. Mark detail cells with any nonzero value. Use [blendGrid](examples/terrain-blend.ts) on the surrounding cells, snap the far rim to the rendered edge, then [stitchEdge](examples/terrain-skirts.ts) to fill vertical gaps along detailed neighbours. The consumer chooses the attributes, winding and material of the double-sided skirt.
+- **Schedule changes.** Keep a ring and a [TileUpdates](examples/terrain-tiles.ts) queue per source. Queue a radius of two cells when coverage changes so the neighbours of the ring see the new signature. When a resident edge changes height, invalidate it and queue the adjoining cells. Reuse patch identities until the geometry changes. Call `flush` each frame and supply a budget predicate to defer remaining work. [DetailSphere](examples/terrain-detail.ts) can exclude entire columns before checking individual boxes.
+- **Adapt to Three.js.** [regionGroup](examples/three-regions.ts) shares attributes and index storage and bounds each draw separately. Lower the minimum bound by the maximum downward displacement in your shader. Dispose all geometries together. Keep the material under your ownership. Use [CoverageTextures](examples/three-coverage.ts) to batch edits to an exact mask, a filtered border and an optional subset. Bind the uniform slots once, call `update()` before drawing and dispose when finished.
+
+The [island](demo/gpu/effects/sakura/island.ts), [cliffs](demo/gpu/effects/ravine/cliffs.ts) and [survey](demo/gpu/effects/sonar/survey.ts) feed both renderers directly. None of the eight `terrain/` entries requires Three.js.
 
 ## Light a voxel scene
 
@@ -666,7 +690,7 @@ Read stdin with `-`. Entry points default to `vertex` and `fragment`. The comman
 
 Keep bindings in group 0 and check that the buffer layout matches std140. For generated intermediate textures use `--offscreen` to preserve WGSL row order. Canvas passes use the full drawing-buffer height. Supply known mip counts with `--levels sky=7`. The converter handles raw 2D depth loads with integer coordinates separately from comparison sampling. Keep these in separate shaders. Specialize override constants before conversion. Storage buffers, compute passes and render bundles require a renderer-specific implementation.
 
-The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 29 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
+The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 32 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
 
 [Light speed](demo/gpu/effects/velocity.ts) needs light above 1.6 for its heat distortion. On devices without float attachments it stores linear radiance divided by 8 and exposure divided by 2 in RGB10_A2 targets. Pass 8 as the final argument to `adaptScaled` and `heatHazeScaled` to recover the original scene units. Decode the old exposure before metering and encode the new value again. For floating-point textures use 1 for both scales. The original `adapt` and `heatHaze` functions still expect linear HDR input.
 
@@ -824,7 +848,7 @@ Use [rodBetween or beamBetween](examples/three-spans.ts) to connect endpoints. P
 
 Build a [skin](examples/three-skin-geometry.ts) with four influences per vertex, then [bind a skeleton](examples/three-skeleton.ts) to the new mesh. List parents before children and pass absolute joint centers. Meshes can share the geometry. Give each independent pose its own skeleton. On same-frame pool reuse, `refreshSkeleton` preserves bones while replacing the owned matrix palette. Dispose the final skeleton for each mesh, then release shared geometry and materials after the last user.
 
-The box culling, surface geometry, geometry views, sky harmonics, planar reflection and temporal camera modules use public Three.js APIs and need no renderer to run. Use `new SurfaceGeometry(surface)` to share the typed arrays returned by `SurfaceBuffer.pack()`. When sharing packed geometry between WebGL and WebGPU, keep the original for WebGL and call `views.get(original)` for WebGPU. The cache tracks source disposal. Keep converted attributes immutable and dispose the cache at teardown.
+The terrain [regions and coverage adapters](#stream-terrain-at-two-resolutions), box culling, surface geometry, geometry views, sky harmonics, planar reflection and temporal camera modules use public Three.js APIs and need no renderer to run. Use `new SurfaceGeometry(surface)` to share the typed arrays returned by `SurfaceBuffer.pack()`. When sharing packed geometry between WebGL and WebGPU, keep the original for WebGL and call `views.get(original)` for WebGPU. The cache tracks source disposal. Keep converted attributes immutable and dispose the cache at teardown.
 
 Pass a world-space plane with a unit normal facing the visible side to [PlanarReflection](examples/three-planar-reflection.ts). The mirror camera keeps its own layers. Exclude the reflecting surface and call `update(source)` before each pass. With standard forward-depth WebGPU, `clipWebGPU(bias)` rebuilds the projection from the lens and places the near plane at the mirror. A small positive bias in world units keeps a strip behind the surface. Skip the pass if it returns false. With WebGL, set the renderer's clipping planes instead.
 

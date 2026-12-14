@@ -8,7 +8,7 @@ const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
   'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets',
-  'three/shadow-focus', 'three/spans', 'three/particle-instances',
+  'three/regions', 'three/coverage', 'three/shadow-focus', 'three/spans', 'three/particle-instances',
   'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
@@ -105,6 +105,11 @@ for (const item of modules) {
   }
   if (effect === 'point-lights') assert.deepEqual(files.sort(), ['webgpu/identifier.js', 'webgpu/point-lights.js'])
   const path = item.import.slice('slop3.js/'.length)
+  if (path.startsWith('terrain/')) {
+    const expected = [path + '.js']
+    if (!['terrain/ring', 'terrain/detail', 'terrain/tiles'].includes(path)) expected.push('terrain/grid.js')
+    assert.deepEqual(files.toSorted(), expected.sort())
+  }
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
     'voxel/ray', 'voxel/reach', 'voxel/scatter', 'lighting/visibility', 'lighting/palette', 'lighting/columns',
     'geometry/chamfer', 'geometry/billboards', 'animation/particles', 'animation/travel',
@@ -203,6 +208,10 @@ assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureCache'])).s
   ['materials/cache-bytes.js', 'materials/cache.js'])
 assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureStore'])).sort(),
   ['materials/cache-bytes.js', 'materials/texture-store.js'])
+
+for (const [path, name] of [['edges', 'edgeHeight'], ['surface-map', 'sampleSurface'], ['surface-map', 'belowSurface']]) {
+  assert.deepEqual(await measure('slop3.js/terrain/' + path, [name]), ['terrain/' + path + '.js'])
+}
 
 await measure('slop3.js/three/capture', ['CaptureSchedule'])
 await measure('slop3.js/three/capture', ['captureSize'])

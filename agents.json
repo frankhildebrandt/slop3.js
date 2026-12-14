@@ -1282,6 +1282,22 @@
       "example": "examples/three-particle-instances.ts"
     },
     {
+      "import": "slop3.js/three/regions",
+      "exports": ["regionGroup"],
+      "task": "Split one indexed mesh into bounded Three.js draws without copying vertex data.",
+      "requires": ["three r183"],
+      "contract": "Supply half-open triangle index ranges with local bounds, matching buffer attributes and a shared material. Positions have three components. The optional drop pads the lower Y bound for vertex displacement. Keep the shared buffers immutable. Remove all meshes and dispose their geometries together. The caller owns the material.",
+      "example": "examples/three-regions.ts"
+    },
+    {
+      "import": "slop3.js/three/coverage",
+      "exports": ["CoverageTextures"],
+      "task": "Upload exact, filtered and optional subset masks for Three.js.",
+      "requires": ["three r183"],
+      "contract": "Bind a voxel/coverage grid and use set on this adapter for all edits. Pass true to bind for a secondary nearest-filtered subset. Call update before drawing. A subset-only upload returns false because primary coverage is unchanged. Rebinding preserves uniform slots and disposes the old textures. Dispose on teardown.",
+      "example": "examples/three-coverage.ts"
+    },
+    {
       "import": "slop3.js/three/shadow-focus",
       "exports": ["ShadowFocus"],
       "task": "Snap an orthographic shadow target and schedule redraws.",
@@ -1456,6 +1472,70 @@
       "requires": [],
       "contract": "Use CoverageMask(width, rows, band) with zero-based indices. Call set(x,z,covered) and update() after a batch. Upload the stable mask bytes with nearest filtering and the edge bytes with linear filtering. Only read the arrays. For one-off masks call coverageBand with separate input and output Uint8Arrays. Distances use four neighbors and saturate at the band width.",
       "example": "examples/voxel-coverage.ts"
+    },
+    {
+      "import": "slop3.js/terrain/mesh",
+      "exports": ["terrainMesh"],
+      "task": "Build adaptive, indexed heightfield regions with shared border vertices.",
+      "requires": [],
+      "contract": "Pass an odd side and rows of at least three, positive integer step and row-major Int16 heights. Values are Y-up. Set offsetY before floor clipping. origin is XZ. span counts two-step tiles per draw region. refine receives four raw heights in row order and the center. vertices maps each sample to a vertex or -1. Index ranges are half-open.",
+      "example": "examples/terrain-mesh.ts"
+    },
+    {
+      "import": "slop3.js/terrain/edges",
+      "exports": ["edgeHeight", "terrainEdges"],
+      "task": "Interpolate the rendered outline across skipped height samples.",
+      "requires": [],
+      "contract": "Use the same grid and vertex IDs as terrain/mesh. span is a positive tile width in world units divisible by step. Supply a lower height bound and keep adjusted heights in [-32767, 32767]. Call edgeHeight on grid-local XZ coordinates along stored lines. Missing end points use the floor.",
+      "example": "examples/terrain-edges.ts"
+    },
+    {
+      "import": "slop3.js/terrain/surface-map",
+      "exports": ["surfaceMap", "sampleSurface", "belowSurface"],
+      "task": "Bake and sample aligned RG8 heights and RGBA8 colors.",
+      "requires": [],
+      "contract": "Pass row-major Int16 heights, positive integer step and an integer base. The optional offsetY is applied before encoding. Heights above base must fit in 16 bits. Choose an integer stride dividing both sample counts minus one. Write RGB bytes at the supplied offset. sampleSurface returns height and RGB bytes at local XZ in world units. belowSurface checks an aligned square including its rim.",
+      "example": "examples/terrain-surface-map.ts"
+    },
+    {
+      "import": "slop3.js/terrain/ring",
+      "exports": ["TerrainRing"],
+      "task": "Cache the uncovered cells touching resident terrain, including corner neighbours.",
+      "requires": [],
+      "contract": "Use one TerrainRing per width, row count and height source. Supply a row-major byte mask with nonzero resident cells. The builder reads near, blend or far at offsets from -1 to 1. Treat returned patches as immutable. Call invalidate on a changed resident edge. Query at or visit the full ring with an optional complete list of active indices.",
+      "example": "examples/terrain-ring.ts"
+    },
+    {
+      "import": "slop3.js/terrain/blend",
+      "exports": ["blendGrid"],
+      "task": "Blend detailed samples into a surrounding coarse mesh.",
+      "requires": [],
+      "contract": "Use an integer span divisible by step. Resolve neighbour offsets in [-1,1] to near, blend or far. The center is blend. Sample in row order, including both endpoints. Weight is zero at detail and one at distance. Use the rendered outline at rim points to avoid cracks.",
+      "example": "examples/terrain-blend.ts"
+    },
+    {
+      "import": "slop3.js/terrain/skirts",
+      "exports": ["stitchEdge"],
+      "task": "Bridge coarse slopes to individual cells with vertical quads.",
+      "requires": [],
+      "contract": "Supply ordered XYZ points with optional extra attributes, a positive integer span in cells and an integer step dividing it. Set start and stride to walk a row or column. Return a finite height or undefined for a hole. Render emitted quads double-sided. Gaps below 0.001 at both ends are ignored.",
+      "example": "examples/terrain-skirts.ts"
+    },
+    {
+      "import": "slop3.js/terrain/tiles",
+      "exports": ["TileUpdates"],
+      "task": "Budget patch rebuilds and grouped uploads across frames.",
+      "requires": [],
+      "contract": "Construct with positive integer cell dimensions and a square tile size. Queue a cell and its neighbourhood. Pass an optional residency mask to skip newly covered cells without old patches. flush resumes uploads first and pauses when ready returns false. Reuse the same patch object until it changes. forTile reports the grid index, local slot and current patch.",
+      "example": "examples/terrain-tiles.ts"
+    },
+    {
+      "import": "slop3.js/terrain/detail",
+      "exports": ["DetailSphere"],
+      "task": "Cull whole columns, layers and distant bounds around a camera.",
+      "requires": [],
+      "contract": "Use a positive cell size. Call update with XYZ, a nonnegative radius and optional activation. It reports possible visibility changes. Intersections include tangencies. containsInterior takes a box and a strict inner radius. Disabling the sphere keeps detail and backdrop visible.",
+      "example": "examples/terrain-detail.ts"
     },
     {
       "import": "slop3.js/voxel/ray",

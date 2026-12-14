@@ -4,6 +4,7 @@ import { sweep } from 'slop3.js/geometry/sweep'
 import { roundedBox } from 'slop3.js/geometry/rounded-box'
 import { partition } from '../../../demo/voxel/partition.js'
 import { trefoil } from '../../../examples/geometry-sweep.js'
+import { mountains } from './terrain.js'
 import { finish, Model, smooth } from './mesh.js'
 
 function sphere(radius: number, sides: number) {
@@ -107,6 +108,7 @@ export const families = {
   core: { build: knot, pose: { yaw: .06, pitch: .25, height: 3.66, spacing: 0 } },
   materials: { build: stone, pose: { yaw: .6, pitch: .26, height: 2.29, spacing: 0 } },
   voxel: { build: village, pose: { yaw: .58, pitch: .56, height: 35, spacing: 0 } },
+  terrain: { build: mountains, pose: { yaw: .51, pitch: .48, height: 2.94, spacing: 0 } },
   webgpu: { build: processor, pose: { yaw: .55, pitch: .53, height: 3.6, spacing: .62 } },
   webgl: { build: display, pose: { yaw: .42, pitch: .22, height: 2.98, spacing: .4 } },
   three: { build: geodesic, pose: { yaw: .65, pitch: .37, height: 2.34, spacing: 0 } },

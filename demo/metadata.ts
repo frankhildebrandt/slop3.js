@@ -9,7 +9,14 @@ export function hasRendererChoice(recipe: { requires: readonly string[], exports
   return runtimeName(recipe.requires) === 'WebGPU' || recipe.exports.some(name => name.endsWith('Glsl'))
 }
 
+const titles: Record<string, string> = {
+  'terrain/tiles': 'Tile Updates', 'terrain/detail': 'Detail Sphere',
+  'three/regions': 'Draw Regions', 'three/coverage': 'Coverage Textures',
+}
+
 export function moduleTitle(id: string) {
-  const name = id === 'lighting/slots' ? id.replace('/', '-') : id.split('/').at(-1)!
+  if (Object.hasOwn(titles, id)) return titles[id]
+  const prefix = id === 'lighting/slots' || id.startsWith('terrain/') && id !== 'terrain/surface-map'
+  const name = prefix ? id.replace('/', '-') : id.split('/').at(-1)!
   return name.split('-').map(word => word === 'of' ? word : word[0].toUpperCase() + word.slice(1)).join(' ')
 }

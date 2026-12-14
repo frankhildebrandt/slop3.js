@@ -6,6 +6,9 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'sakura', control: 0, color: '#ffa9bf', alt: 'Cherry petals drift past a snowcapped mountain on an island. The red sun hangs low over the water.' },
+  { id: 'ravine', control: 0, color: '#83ffda', alt: 'A red suspension bridge spans a turquoise river. Tall waterfalls pour from green cliffs into the mist behind it.' },
+  { id: 'sonar', control: 0, color: '#70f6ff', alt: 'An amber submarine scans a blue seabed. A glowing survey ring reveals fine contours around its hull.' },
   { id: 'orrery', control: 0, color: '#ffcb73', alt: 'A golden orrery floats over a maze suspended between blue peaks. A beam sweeps the stone passages and lights the walls.' },
   { id: 'mooncap', control: 0, color: '#baff82', alt: 'Fireflies drift among luminous coral mushrooms and ferns in a violet forest. Bright clusters light the moss beneath them.' },
   { id: 'neonport', control: 0, color: '#ff91bd', alt: 'A high train of light runs through a skyline of glass towers. Cyan and tangerine windows shimmer in rippling water.' },
@@ -67,12 +70,12 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Scroll to sweep a beam through a floating maze, wake a colony of fireflies or light a city as a train passes. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
+    <p>Scroll to lift a mountain, stretch a waterfall or trace the ocean floor in a yellow submarine. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
     const scene = scenes[id]
-    const follow = scene.language === 'glsl' || ['orrery', 'mooncap', 'neonport', 'viaduct', 'aether', 'firebird', 'sunstag', 'skiff', 'filigree', 'standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
+    const follow = scene.language === 'glsl' || ['sakura', 'ravine', 'sonar', 'orrery', 'mooncap', 'neonport', 'viaduct', 'aether', 'firebird', 'sunstag', 'skiff', 'filigree', 'standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
       'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const dial = scene.dials[control]
     const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === modulePath(d.module!))!] : [])
