@@ -17,6 +17,7 @@ export interface ScreenProgram {
   fragment: string
   post?: string
   historySeconds?: number
+  volume?: 'cloud' | 'light'
 }
 
 export interface GlslScene extends SceneBase {
@@ -38,6 +39,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  windfish: {
+    language: 'glsl', title: 'Wind carp', start: 2.45,
+    dials: [
+      { label: 'Cloud cover', value: 64, module: 'webgl/volumetric-clouds' },
+      { label: 'Pearl sky', value: 68, module: 'webgl/sky-veils' },
+      { label: 'Tail wind', value: 57 },
+      { label: 'Sun height', value: 52 },
+    ],
+    load: () => import('../../gl/windfish.js'),
+  },
+  icebreaker: {
+    language: 'glsl', title: 'Icebreaker', start: 4.8,
+    dials: [
+      { label: 'Snowfall', value: 48, module: 'webgl/weather-particles' },
+      { label: 'Swell', value: 64, module: 'webgl/ocean-grid' },
+      { label: 'Twilight', value: 61 },
+      { label: 'Searchlight', value: 77 },
+    ],
+    load: () => import('../../gl/icebreaker.js'),
+  },
+  pagoda: {
+    language: 'glsl', title: 'Ember shrine', start: 2.9,
+    dials: [
+      { label: 'Embers', value: 84, module: 'webgl/emissive-tiles' },
+      { label: 'Lantern glow', value: 71, module: 'webgl/light-volume' },
+      { label: 'Rock detail', value: 72, module: 'webgl/terrain-blend' },
+      { label: 'Moonrise', value: 58 },
+    ],
+    load: () => import('../../gl/pagoda.js'),
+  },
   ridge: {
     language: 'glsl', title: 'Alpenglow', start: 3.5,
     dials: [

@@ -1,4 +1,4 @@
-export { cloudNoise } from './cloud-noise.js'
+export { cloudNoise } from '../cloud-noise.js'
 
 /** Sample the noise volume in a bounded cloud layer or an oriented cloud bank. */
 export const cloudDensityWgsl = /* wgsl */ `

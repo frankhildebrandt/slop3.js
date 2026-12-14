@@ -23,7 +23,7 @@ npm run dev
 
 Open the local URL printed by Vite. Each module has an interactive demo with live counts, controls and a copyable TypeScript example. Start with **Voxel Surfaces** and turn off **Cull hidden faces** to see how the triangle count changes. Use the sidebar or the left and right arrow keys to switch demos. Append a module path such as `#three/batches` to the URL to open it directly.
 
-The badge names the API used by the recipe. The status beside the mode selector names the renderer running the preview. CPU examples use Canvas 2D. All 60 GLSL effects have a WebGPU preview. The four examples for WebGL programs, multisampling, batches and voxel sections use WebGL 2 directly. WebGPU needs a secure context such as localhost or HTTPS.
+The badge names the API used by the recipe. The status beside the mode selector names the renderer running the preview. CPU examples use Canvas 2D. All 67 GLSL effects have a WebGPU preview. The WebGL program, multisampling, batch and voxel section examples use WebGL 2 directly. So do the Three.js material patch, screen pass and temporal meter. WebGPU needs a secure context such as localhost or HTTPS.
 
 **Performance** starts with WebGPU at full quality and switches to WebGL 2 if the adapter, device or drawing surface fails. **Fallback** uses WebGL 2 directly. The website remembers the choice locally when possible. **WebGL 2 · Auto** means Performance is still selected. Press Performance again to retry. If neither API starts, the website keeps its still images and example code available.
 
@@ -60,12 +60,15 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 36 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All 36 scenes share one WebGPU device with the hero and models in Performance mode. All 36 run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the six family illustrations and all 39 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All 39 scenes share one WebGPU device with the hero and models in Performance mode. All 39 run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 130 modules in 36 compositions. The [19 WGSL compositions](demo/gpu/effects/) and [17 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 137 modules in 39 compositions. The [19 WGSL compositions](demo/gpu/effects/) and [20 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Wind carp](https://frankhildebrandt.github.io/slop3.js/#scene-windfish) | Lift three carp streamers over rolling clouds. Move the sun through a pearl veil. |
+| [Icebreaker](https://frankhildebrandt.github.io/slop3.js/#scene-icebreaker) | Build up a snowstorm and sweep the searchlight over the ice. |
+| [Ember shrine](https://frankhildebrandt.github.io/slop3.js/#scene-pagoda) | Light the stone stairs and the glowing windows of a hilltop shrine. |
 | [Alpenglow](https://frankhildebrandt.github.io/slop3.js/#scene-ridge) | Fly past a snow line at sunrise. Move the sun to see shadows cross the valley. |
 | [True north](https://frankhildebrandt.github.io/slop3.js/#scene-compass) | Change the enamel and follow the glint across the engraved compass rose. |
 | [Night bloom](https://frankhildebrandt.github.io/slop3.js/#scene-lotus) | Follow a swarm across a misty pond and open the lotus petals. |
@@ -108,7 +111,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 WGSL examples together and 52 GLSL source lists independently. It checks 38 WebGPU and 184 WebGL 2 numeric probes, including a 3D noise texture and unquantized floating-point colors. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 WGSL examples together and 69 GLSL source lists independently. It checks 38 WebGPU and 283 WebGL 2 numeric probes, including a 3D noise texture and unquantized floating-point colors. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
 
 ## Find a recipe
 
@@ -276,6 +279,16 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Integrate low fog above a local floor | `slop3.js/webgl/ground-mist` | [groundMistGlsl](examples/webgl-ground-mist.ts) |
 | Keep firefly orbits beneath a canopy | `slop3.js/webgl/firefly-motion` | [fireflyMotionGlsl](examples/webgl-firefly-motion.ts) |
 | Cast synchronized light from nearby swarms | `slop3.js/webgl/firefly-light` | [fireflyLightGlsl](examples/webgl-firefly-light.ts) |
+| Trace cloud banks and read their depth | `slop3.js/webgl/volumetric-clouds` | [cloudMarchGlsl](examples/webgl-volumetric-clouds.ts) |
+| Light the sky with six animated cloud bands | `slop3.js/webgl/sky-veils` | [skyVeilsGlsl](examples/webgl-sky-veils.ts) |
+| Animate rain, snow, ash, hail and petals | `slop3.js/webgl/weather-particles` | [precipitationMotionGlsl](examples/webgl-weather-particles.ts) |
+| Snap a displaced ocean grid to the camera | `slop3.js/webgl/ocean-grid` | [oceanGridGlsl](examples/webgl-ocean-grid.ts) |
+| Light flowing tiles and flickering embers | `slop3.js/webgl/emissive-tiles` | [flowEmissionGlsl](examples/webgl-emissive-tiles.ts) |
+| Blend terrain at detail and streaming boundaries | `slop3.js/webgl/terrain-blend` | [terrainBlendGlsl](examples/webgl-terrain-blend.ts) |
+| Sample colored voxel lighting in a 3D texture | `slop3.js/webgl/light-volume` | [lightSampleGlsl](examples/webgl-light-volume.ts) |
+| Toggle a GLSL material patch without replacing previous hooks | `slop3.js/three/shader-feature` | [ShaderFeature](examples/three-shader-feature.ts) |
+| Draw a full-screen triangle with a Three.js WebGLRenderer | `slop3.js/three/screen-pass` | [ScreenPainter](examples/three-screen-pass.ts) |
+| Smooth a GPU measurement without reading pixels on the CPU | `slop3.js/three/temporal-value` | [TemporalValue](examples/three-temporal-value.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -513,6 +526,7 @@ The [build script](tools/build-shaders.mjs) compiles the hero, model, texture an
 Open [Photon run](https://frankhildebrandt.github.io/slop3.js/snippets/webgl/temporal-resolve/) and select **Performance**. When the status reads WebGPU, choose **Download WGSL passes**. The JSON contains the complete `fragment` program and optional `post` program, each with entry points `vertex` and `main`. Draw one triangle with three vertices per pass.
 
 - Bind a 64-byte uniform at group 0, binding 0. The [frame writer](demo/gpu/effects/playback.ts) packs the drawing-buffer size, seconds and camera travel into the first four floats. The next four hold the two look offsets, focus and padding. Floats 8–11 hold the four controls scaled to 0–1. Reserve the last four for frame history.
+- For a first pass with `volume`, bind its 3D texture at 1 and its linear sampler at 2. Use `r8unorm` and repeat for cloud noise or `rgba8unorm` and clamp for a light field. The [volume setup](demo/gl/volume.ts) shares the same bytes between WebGPU and WebGL 2.
 - With a post pass, draw the first pass into a full-size `rgba8unorm` texture. Bind that texture at 1 and a linear clamp sampler at 2. Preserve alpha when it carries depth. The final pass already converts screen coordinates.
 - If `historySeconds` is present, draw the first pass again at `time - historySeconds` with a separate uniform buffer. Bind that texture at 3. This gives the same shutter interval after pausing or seeking.
 
@@ -528,7 +542,7 @@ The [gallery compiler](tools/compile-wgsl.mjs) handles the fullscreen GLSL sourc
 
 ## Use WebGL 2 fragment shaders
 
-The 60 shader modules under `webgl/` provide GLSL ES 3.00. Most exports are source strings. Call `surfaceDetailGlsl(layout)` once to specialize the lookup for your atlas. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
+The 67 shader modules under `webgl/` provide GLSL ES 3.00. Most exports are source strings. Call `surfaceDetailGlsl(layout)` once to specialize the lookup for your atlas. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
 
 ```ts
 import { skyNoiseGlsl, auroraGlsl } from 'slop3.js/webgl/aurora'
@@ -572,10 +586,21 @@ Start with a linear color target and its perspective depth attachment. Use the s
 * Meter weighted log luminance and its weight together in a floating-point target. Reduce both channels to 1×1 for whole-frame exposure. Smooth the multiplier or focus distance with `s3Adapt` and separate rise and fall rates. Feed the first valid value directly after a cut.
 * Set `s3FocusLens` to a maximum blur radius in buffer pixels, reach in view units and foreground multiplier. Define `S3_FOCUS_LENS` before inclusion to bind an existing expression. For a cheaper gather set `S3_FOCUS_SAMPLES` to a positive integer before `depthOfFieldGlsl`. The default is 32.
 
+### Compose a cloud bank, particles and terrain
+
+Use [clouds](examples/webgl-volumetric-clouds.ts) with a 64³, single-level R8 noise field. Give `s3MarchCloud` a normalized view ray and 1–12 steps. A hit contains straight color, the distance to the first significant sample and the entry distance into the volume. Choose whether to mix in haze, composite over the sky or discard an empty hit before writing projected depth. For [sky veils](examples/webgl-sky-veils.ts) include the noise and star functions once.
+
+For [weather](examples/webgl-weather-particles.ts), compute motion and wrap seeds in the vertex stage. Supply local quad coordinates to the fragment mask. The app supplies precipitation ceilings. Use [ocean grid](examples/webgl-ocean-grid.ts) for a centered grid with normalized coordinates from −0.5 to 0.5. Share the eye, grid dimensions and wave phases with its reflection.
+
+For [terrain transitions](examples/webgl-terrain-blend.ts), read a filtered coverage mask and compare both meshes against the same per-pixel grain. Pass cell-centered coordinates to [light volume](examples/webgl-light-volume.ts). Apply [emission](examples/webgl-emissive-tiles.ts) in linear space using the tile origin and the width inside the gutter.
+
 ### Build a WebGL 2 scene
 
 | Try it | Inputs and render order |
 | --- | --- |
+| [Wind carp](https://frankhildebrandt.github.io/slop3.js/#scene-windfish) · [source](demo/gl/windfish.ts) | Trace a bank from above through repeating 3D noise. Project a pearl veil onto the same sky before drawing the streamers. |
+| [Icebreaker](https://frankhildebrandt.github.io/slop3.js/#scene-icebreaker) · [source](demo/gl/icebreaker.ts) | Wrap drifting seeds around the eye and shade snow crystals. Interpolate four displaced grid corners for the waves below the bow. |
+| [Ember shrine](https://frankhildebrandt.github.io/slop3.js/#scene-pagoda) · [source](demo/gl/pagoda.ts) | Blend rock detail into the distant slopes, shade the steps from a voxel light field and animate the panes with two emissive tiles. |
 | [Alpenglow](https://frankhildebrandt.github.io/slop3.js/#scene-ridge) · [source](demo/gl/ridge.ts) | Pack the mountain heights into RG. Trace the view and the light against the same field, then apply snow to the exposed slopes. |
 | [True north](https://frankhildebrandt.github.io/slop3.js/#scene-compass) · [source](demo/gl/compass.ts) | Draw the dial and its relief into one texture. Trace the engraving from alpha and use the original coordinates for the patina and tangent frame. |
 | [Night bloom](https://frankhildebrandt.github.io/slop3.js/#scene-lotus) · [source](demo/gl/lotus.ts) | Use a drifting red noise field for mist. Share a clock between a swarm and the pool of light it casts. |
@@ -651,6 +676,12 @@ The box culling, surface geometry, geometry views, sky harmonics, planar reflect
 Pass a world-space plane with a unit normal facing the visible side to [PlanarReflection](examples/three-planar-reflection.ts). The mirror camera keeps its own layers. Exclude the reflecting surface and call `update(source)` before each pass. With standard forward-depth WebGPU, `clipWebGPU(bias)` rebuilds the projection from the lens and places the near plane at the mirror. A small positive bias in world units keeps a strip behind the surface. Skip the pass if it returns false. With WebGL, set the renderer's clipping planes instead.
 
 Use one [CameraHistory](examples/three-temporal-camera.ts) per view. Start each frame with an unmodified perspective projection, then call `jitterProjection(camera, width, height, frame)` with pixel dimensions and a zero-based frame number. Update the world matrices and call `history.update(camera, reprojection)` once. When it returns true, use the matrix to map current clip coordinates into the previous view. For a shader that starts from world coordinates, use `history.previousViewProjection` directly. Restore the camera projection after drawing and call `history.reset()` on cuts and resizes.
+
+For an existing Three.js r183 WebGLRenderer, choose the smallest adapter that fits the pass.
+
+- [ShaderFeature](examples/three-shader-feature.ts) chains a material patch and its program cache key. Give each feature a stable name. Apply it to the material and toggle it with `set`. Reapply after disposing and reusing a material.
+- [ScreenPainter](examples/three-screen-pass.ts) draws to a separate texture or to the canvas. It restores `autoClear` and leaves the output bound. Dispose the painter, materials and render targets you create.
+- [TemporalValue](examples/three-temporal-value.ts) adapts a scalar with two 1×1 half-float targets. Call `update(renderer, seconds)`, rebind `texture` and sample red. Reset on camera cuts. The meter settles immediately after a pause or a reset. The renderer must support half-float color attachments.
 
 These three modules use the public WebGPURenderer and TSL APIs in `three@0.183.2`. The demos run with either renderer backend. Multisampled WebGPU depth resolution remains specific to WebGPU.
 

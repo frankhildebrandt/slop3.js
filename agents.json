@@ -922,6 +922,62 @@
       "example": "examples/webgl-firefly-light.ts"
     },
     {
+      "import": "slop3.js/webgl/emissive-tiles",
+      "exports": ["flowEmissionGlsl", "flickerEmissionGlsl"],
+      "task": "Animate selected emissive atlas tiles with flowing heat or flickering coals.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00. Supply the lower-left UV and positive width of a square excluding its gutter as vec3. Pass linear RGB emission to s3FlowEmission or multiply it by s3FlickerEmission. Use seconds and warmth in [0, 1]. Outside the tile emission stays unchanged.",
+      "example": "examples/webgl-emissive-tiles.ts"
+    },
+    {
+      "import": "slop3.js/webgl/ocean-grid",
+      "exports": ["oceanGridGlsl", "swellFadeGlsl"],
+      "task": "Anchor ocean vertices to unit cells near the viewer and stretch the edges to the horizon.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00. In the vertex shader pass world XZ, local cell coordinates in [-.5,.5], eye XZ, patch center, full positive span and an even segment count. The outer ring stays at the patch edges. Apply s3SwellFade to displacement using four increasing world distances.",
+      "example": "examples/webgl-ocean-grid.ts"
+    },
+    {
+      "import": "slop3.js/webgl/light-volume",
+      "exports": ["lightSampleGlsl", "lightVolumeGlsl"],
+      "task": "Blend a 3D light field with local lamps without counting the same light twice.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00. Use linear RGBA 3D data with filtered RGB and modulation in alpha. Coordinates and extent are in cells, centers at .5. Pass sky exposure and direct lamp coverage in [0,1]. Multiply direct light by 1 - weights.y. Set cover to one to disable outdoor fill. lightVolumeGlsl also works with a custom field sampler.",
+      "example": "examples/webgl-light-volume.ts"
+    },
+    {
+      "import": "slop3.js/webgl/sky-veils",
+      "exports": ["skyNoiseGlsl", "starfieldGlsl", "skyVeilsGlsl"],
+      "task": "Layer six animated bands of glowing and iridescent clouds in a Y-up sky.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00. Include skyNoiseGlsl and starfieldGlsl once before skyVeilsGlsl. Pass a unit ray, ray.xz / (1 + abs(ray.y)), unit XZ heading, seconds, a seed in [0,1] and detail 0–2. Kinds 0–5 select spectral, pearl, spores, sulfur, ember and noctilucent bands. Other kinds return black.",
+      "example": "examples/webgl-sky-veils.ts"
+    },
+    {
+      "import": "slop3.js/webgl/terrain-blend",
+      "exports": ["terrainEdgeGlsl", "terrainGrainGlsl", "terrainBlendGlsl"],
+      "task": "Dither detailed geometry into a coarse terrain survey at moving streaming boundaries.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00. Use layer 1 for ground, .5 for tinted objects, .25 for cutouts and 0 to preserve. Supply absolute height difference and camera distance in grid units, then distance fade, combined edge and stream edge in [0,1]. The result holds ground weight, relief fade and discard probability. Sample derivative-dependent textures before discard. Use the same pixel threshold on both meshes.",
+      "example": "examples/webgl-terrain-blend.ts"
+    },
+    {
+      "import": "slop3.js/webgl/weather-particles",
+      "exports": ["weatherWrapGlsl", "precipitationMotionGlsl", "precipitationShapeGlsl", "flurryMotionGlsl", "flurrySpriteGlsl", "flurryShapeGlsl"],
+      "task": "Wrap rain, snow, ash, hail, petals and sparkling dust around a moving camera.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00. Supply XYZ seeds in [0,1], integrated XZ drift, seconds and full positive spans. Use precipitation kinds 0–2 for rain, snow and ash with detail 0–2. Flurry kinds 0–3 are hail, petals, glimmer and diamond dust. Pass s3FallRate(seed.x, snowFlag, ashFlag) or s3RainRate(seed.x, amount) to s3Precipitation for XYZ displacement. s3FlurryMotion also returns speed in W. Wrap to eye-relative XYZ, then optionally bounce hail in world space. Use half-spans for edge fade and local quad coordinates in [-1,1]. Shape alpha is unpremultiplied.",
+      "example": "examples/webgl-weather-particles.ts"
+    },
+    {
+      "import": "slop3.js/webgl/volumetric-clouds",
+      "exports": ["cloudNoise", "cloudProfileGlsl", "cloudDensityGlsl", "cloudFieldGlsl", "cloudMarchGlsl"],
+      "task": "Trace drifting cloud layers or oriented banks with self-shadowing, backlight and depth.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00. Supply 64³ R8 repeating linear noise from cloudNoise((x,y,z) => value) with samples in [0,1). Include profile, density, field and march in order. Use a unit XZ axis, positive half-size, world-space drift, normalized cover and 1–12 steps. Use a unit ray and sun direction. The hit has straight RGBA, first significant depth and entry distance in world units. For haze, pass the hit, linear fog RGB and strength to s3CloudHaze. A miss returns zeros.",
+      "example": "examples/webgl-volumetric-clouds.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",
@@ -1016,6 +1072,30 @@
       "requires": ["three r183"],
       "contract": "Use zero-based frame numbers, positive integer pixel sizes and an unjittered projection. Restore it with camera.updateProjectionMatrix(). Keep one CameraHistory per view. Update world matrices before history.update(camera, optionalReprojection). Use the outputs only if it returns true. Reset after resizes or camera cuts. halton accepts a nonnegative index and an integer base of at least two.",
       "example": "examples/three-temporal-camera.ts"
+    },
+    {
+      "import": "slop3.js/three/shader-feature",
+      "exports": ["ShaderFeature", "patchChunk"],
+      "task": "Toggle a material shader patch across a group without losing earlier patches or cached variants.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Subclass ShaderFeature and implement patch(shader). Give each shader variant a unique stable name. Call apply(material) once per material and set(enabled) to invalidate active materials only on changes. A disposed material stops receiving updates until reapplied. patchChunk replaces the first literal match of each pair in order and throws if missing. Dispose materials yourself.",
+      "example": "examples/three-shader-feature.ts"
+    },
+    {
+      "import": "slop3.js/three/screen-pass",
+      "exports": ["ScreenPainter", "screenMaterial", "hdrTarget", "textureSlot"],
+      "task": "Draw an unlit WebGL fullscreen effect to an HDR target or the canvas with Three.js.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Create a painter per view. screenMaterial provides vUv. Supply textureSlot() for changing inputs. Draw to a different output target or null for the canvas. draw restores autoClear and leaves the output bound. hdrTarget needs half-float color attachments. Dispose the painter, materials and targets separately.",
+      "example": "examples/three-screen-pass.ts"
+    },
+    {
+      "import": "slop3.js/three/temporal-value",
+      "exports": ["TemporalValue"],
+      "task": "Adapt a scalar such as exposure or focus using two GPU pixels and no CPU readback.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Use a WebGLRenderer with half-float color attachments. Provide float measureTarget() and positive rise and fall rates per second. Call update(renderer, seconds) before sampling .texture.r, rebinding the returned texture each frame. Leaves the one-pixel target bound. reset() snaps on the next draw, as do clock jumps above half a second. dispose() releases only owned resources.",
+      "example": "examples/three-temporal-value.ts"
     },
     {
       "import": "slop3.js/three/uniform-uploads",

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import catalog from '../../agents.json' with { type: 'json' }
 
+const threeGl = ['three/shader-feature', 'three/screen-pass', 'three/temporal-value']
+
 async function checkControl(page, id) {
   const image = () => page.locator('#viewport').screenshot()
   const before = await image()
@@ -74,7 +76,7 @@ export async function checkExamples(browser, url, observeDevice) {
   await page.goto(url)
   const effects = await page.locator('[data-chapter] .modules a').evaluateAll(links =>
     links.map(link => link.pathname.split('/snippets/')[1].slice(0, -1)))
-  assert.equal(new Set(effects).size, 130)
+  assert.equal(new Set(effects).size, 137)
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
     console.log('Testing', id)
@@ -89,21 +91,30 @@ export async function checkExamples(browser, url, observeDevice) {
       assert.equal(await canvas.getAttribute('data-backend'), 'webgpu', id)
       assert.ok(await canvas.evaluate(el => !!el.getContext('webgpu')), id)
     }
-    if (effects.includes(id) || id === 'voxel/surfaces') await checkControl(page, id)
+    if (threeGl.includes(id)) {
+      assert.equal(await canvas.getAttribute('data-backend'), 'webgl2', id)
+      assert.equal(await canvas.evaluate(el => el.getContext('webgl2').getError()), 0, id)
+      if (id === 'three/shader-feature') {
+        const before = await canvas.screenshot()
+        await page.getByRole('switch', { name: 'Enamel stripes' }).click()
+        assert.ok(!before.equals(await canvas.screenshot()), 'Shader toggle changed no pixels')
+      }
+    }
+    if (effects.includes(id) || threeGl.includes(id) || id === 'voxel/surfaces') await checkControl(page, id)
     await page.setViewportSize({ width: 320, height: 740 })
     await page.waitForFunction(() => document.getElementById('viewport').clientWidth < 320)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, id + ' overflows a phone')
     assert.deepEqual(await page.evaluate(() => window.gpuErrors), [], id)
     assert.deepEqual(errors, [], id)
   }
-  for (const id of ['webgl/program', 'webgl/multisample', 'webgl/batches', 'voxel/webgl-sections']) {
+  for (const id of ['webgl/program', 'webgl/multisample', 'webgl/batches', 'voxel/webgl-sections', ...threeGl]) {
     await page.goto(url + 'snippets/' + id + '/')
     await page.waitForSelector('#viewport[data-ready]')
     await restore(page)
     await page.locator('#reset').click()
     await page.waitForSelector('#viewport[data-ready]')
   }
-  for (const id of ['webgpu/aurora', 'webgl/temporal-resolve']) {
+  for (const id of ['webgpu/aurora', 'webgl/temporal-resolve', 'webgl/volumetric-clouds', 'webgl/light-volume']) {
     await page.goto(url + 'snippets/' + id + '/')
     await page.waitForSelector('#viewport[data-ready]')
     const dial = page.getByRole('slider').first()

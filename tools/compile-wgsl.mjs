@@ -22,11 +22,14 @@ layout(set=0, binding=2) uniform sampler brush;
 const history = 'layout(set=0, binding=3) uniform texture2D previous;\n'
 
 /** Keep GL texture coordinates in the offscreen image. Flip Y and its derivative at presentation. */
-function fragment(source, { screen, post, previous }) {
+function fragment(source, { screen, post, previous, volume }) {
   if (screen) {
     source = source.replace(/\bgl_FragCoord\b/g, 'vec4(gl_FragCoord.x, size.y - gl_FragCoord.y, gl_FragCoord.zw)')
       .replace(/\bdFdy\(/g, '-dFdy(')
   }
+  if (volume) return header + inputs.replace('texture2D source', 'texture3D volume') + source
+    .replace(/\b(?:highp\s+)?sampler3D\b/g, 'texture3D')
+    .replace(/\b(texture|textureLod|textureSize)\(\s*(\w+)\s*,/g, '$1(sampler3D($2, brush),')
   if (!post) return header + source
   return header + inputs + (previous ? history : '') + source
     .replace(/\b(?:highp\s+)?sampler2D\b/g, 'texture2D')
@@ -34,7 +37,7 @@ function fragment(source, { screen, post, previous }) {
 }
 
 /** Translate only the gallery's fullscreen GLSL dialect, during the build. */
-export function compileWgsl(vertex, { fragment: base, post, historySeconds }) {
+export function compileWgsl(vertex, { fragment: base, post, historySeconds, volume }) {
   function pass(source, options) {
     const module = parseGlsl(fragment(source, options), { stage: 'fragment' })
     let info
@@ -48,7 +51,8 @@ export function compileWgsl(vertex, { fragment: base, post, historySeconds }) {
   }
 
   return {
-    fragment: pass(base, { screen: !post }),
+    volume,
+    fragment: pass(base, { screen: !post, volume }),
     post: post && pass(post, { screen: true, post: true, previous: !!historySeconds }),
     historySeconds,
   }

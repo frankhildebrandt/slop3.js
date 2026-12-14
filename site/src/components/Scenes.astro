@@ -6,6 +6,9 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'windfish', control: 0, color: '#ff9577', alt: 'Red, indigo and gold carp streamers ripple in the wind above a bank of sunlit clouds.' },
+  { id: 'icebreaker', control: 0, color: '#8ee5ff', alt: 'An orange icebreaker shines a searchlight into falling snow between blue ice cliffs.' },
+  { id: 'pagoda', control: 1, color: '#ffad65', alt: 'Lit windows and lanterns climb a stone stair to a many-tiered shrine below a golden moon.' },
   { id: 'ridge', control: 2, color: '#ffb477', alt: 'A vermilion paraglider banks over snow-covered ridges in the first light of day.' },
   { id: 'compass', control: 1, color: '#edc781', alt: 'A red needle sweeps above a raised brass compass rose set into deep blue enamel.' },
   { id: 'lotus', control: 1, color: '#b7ff81', alt: 'Fireflies circle a pink lotus and cast green reflections on lily pads above a misty pond.' },
@@ -52,7 +55,7 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Scroll to cover the peaks in snow, raise the brass on a compass or send fireflies across a pond. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
+    <p>Scroll to lift carp streamers through clouds, steer a ship into the snow or light a path up to a shrine. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {

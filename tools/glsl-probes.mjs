@@ -1,8 +1,10 @@
+import { atmosphere } from './glsl-atmosphere-probes.mjs'
 import { terrain } from './glsl-terrain-probes.mjs'
 
 // Expressions return RGB in the fixture's coordinate system. Compare linear floats before display conversion.
 export const probes = [
   ...terrain,
+  ...atmosphere,
   ['vec3(s3Hash(vec2(0.)), s3Noise(vec2(0.)), s3CloudShape(vec2(0.), 0.))', [0, 0, null]],
   ['vec3(s3Noise(vec2(1., 0.)) - s3Hash(vec2(1., 0.)))', [0, 0, 0]],
   ['vec3(s3Star(vec2(0.), .75))', [0, 0, 0]],

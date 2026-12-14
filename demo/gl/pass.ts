@@ -15,6 +15,7 @@ uniform float time, travel;
 uniform vec4 dial;
 uniform sampler2D source;
 uniform highp sampler2D previous;
+uniform highp sampler3D volume;
 out vec4 pixel;
 `
 
@@ -23,10 +24,10 @@ export function pass(gl: WebGL2RenderingContext, fragment: string) {
   const { program, dispose } = glProgram(gl, { vertex, fragment: header + fragment })
   const at = (name: string) => gl.getUniformLocation(program, name)
   const previous = at('previous')
-  if (previous) {
-    gl.useProgram(program)
-    gl.uniform1i(previous, 1)
-  }
+  const volume = at('volume')
+  gl.useProgram(program)
+  gl.uniform1i(previous, 1)
+  gl.uniform1i(volume, 2)
   const size = at('size'), look = at('look'), time = at('time'), travel = at('travel'), dial = at('dial')
   return {
     draw(frame: Frame, seconds = frame.time) {

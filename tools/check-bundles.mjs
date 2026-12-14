@@ -7,7 +7,7 @@ const { modules } = JSON.parse(readFileSync('agents.json', 'utf8'))
 const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
-  'three/surface-geometry', 'three/temporal-camera'])
+  'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
 async function measure(path, symbols, excludedFunctions = []) {
@@ -41,6 +41,12 @@ async function measure(path, symbols, excludedFunctions = []) {
     assert.deepEqual(chunk.imports, ['three'])
     assert.deepEqual(files, [subpath + '.js'])
   }
+  if (subpath === 'three/screen-pass' || subpath === 'three/temporal-value') {
+    assert.deepEqual(chunk.imports.toSorted(), ['three', 'three/addons/postprocessing/Pass.js'])
+    const expected = ['three/screen-pass.js']
+    if (subpath === 'three/temporal-value') expected.push('three/temporal-value.js', 'webgl/auto-exposure.js')
+    assert.deepEqual(files.toSorted(), expected)
+  }
   if (!path.startsWith('slop3.js/three/')) {
     assert.deepEqual(chunk.imports, [])
     assert.ok(files.every(file => !file.startsWith('three/')))
@@ -64,6 +70,9 @@ for (const item of modules) {
     if (item.exports.includes('surfaceDetailGlsl')) expected.push('tile-layout.js')
     if (item.exports.includes('swarmCellsGlsl')) expected.push('webgl/firefly-motion.js')
     if (item.exports.includes('heightfieldGlsl')) expected.push('webgl/heightfield.js')
+    if (item.exports.includes('flurryShapeGlsl')) expected.push('webgl/flurry.js')
+    if (item.exports.includes('cloudMarchGlsl')) expected.push('cloud-noise.js', 'webgl/cloud-density.js')
+    if (item.exports.includes('skyVeilsGlsl')) expected.push('webgl/starfield.js')
     if (item.exports.includes('skyNoiseGlsl')) expected.push('webgl/sky-noise.js')
     if (item.exports.includes('lensHashGlsl')) expected.push('webgl/lens-drops.js')
     assert.deepEqual(files.toSorted(), [...new Set(expected)].sort())
@@ -111,7 +120,7 @@ for (const item of modules) {
     assert.deepEqual(files, ['webgpu/' + effect + '.js'])
   }
   if (effect === 'volumetric-clouds') {
-    assert.deepEqual(files.sort(), ['webgpu/cloud-noise.js', 'webgpu/volumetric-clouds.js'])
+    assert.deepEqual(files.sort(), ['cloud-noise.js', 'webgpu/volumetric-clouds.js'])
   }
   if (effect === 'ocean-waves') assert.deepEqual(files.sort(), ['webgpu/ocean-waves.js', 'webgpu/swell.js'])
   if (item.import === 'slop3.js/animation/spring') assert.deepEqual(files, ['animation/spring.js'])
@@ -142,7 +151,7 @@ assert.deepEqual(await measure('slop3.js/webgpu/ocean-grid', ['swellVisibility']
 assert.deepEqual(await measure('slop3.js/webgpu/sky-veils', ['skyVeilsWgsl']), ['webgpu/sky-veils.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/weather-particles', ['weatherShapeWgsl']), ['webgpu/weather-shape.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/atlas-tiles', ['tileTintWgsl']), ['webgpu/atlas-tiles.js'])
-assert.deepEqual(await measure('slop3.js/webgpu/volumetric-clouds', ['cloudNoise']), ['webgpu/cloud-noise.js'])
+assert.deepEqual(await measure('slop3.js/webgpu/volumetric-clouds', ['cloudNoise']), ['cloud-noise.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/ocean-waves', ['swellSampler']), ['webgpu/swell.js'])
 assert.deepEqual(await measure('slop3.js/webgpu/aurora', ['auroraWgsl']), ['webgpu/aurora.js'])
 assert.deepEqual(await measure('slop3.js/ranges', ['RangePool']), ['ranges/range-pool.js'])
@@ -195,6 +204,12 @@ for (const [effect, symbol, excluded] of [
 }
 
 for (const [effect, first, second, firstFn, secondFn] of [
+  ['emissive-tiles', 'flowEmissionGlsl', 'flickerEmissionGlsl', 's3FlowEmission', 's3FlickerEmission'],
+  ['light-volume', 'lightSampleGlsl', 'lightVolumeGlsl', 's3LightSample', 's3VolumeLight'],
+  ['ocean-grid', 'oceanGridGlsl', 'swellFadeGlsl', 's3OceanGrid', 's3SwellFade'],
+  ['terrain-blend', 'terrainEdgeGlsl', 'terrainBlendGlsl', 's3TerrainEdge', 's3TerrainBlend'],
+  ['volumetric-clouds', 'cloudFieldGlsl', 'cloudMarchGlsl', 'float s3CloudField', 's3MarchCloud'],
+  ['weather-particles', 'precipitationMotionGlsl', 'precipitationShapeGlsl', 's3Precipitation', 's3PrecipitationShape'],
   ['atlas-tiles', 'atlasTilesGlsl', 'tileTintGlsl', 's3AtlasTile', 's3TileTint'],
   ['ground-snow', 'groundSnowGlsl', 'snowExposureGlsl', 's3Snow', 's3SnowExposure'],
   ['heightfield', 'heightfieldGlsl', 'heightNormalGlsl', 's3Height', 's3HeightNormal'],
@@ -218,3 +233,10 @@ for (const [effect, first, second, firstFn, secondFn] of [
   assert.deepEqual(await measure('slop3.js/' + path, [first], [secondFn]), [path + '.js'])
   assert.deepEqual(await measure('slop3.js/' + path, [second], [firstFn]), [path + '.js'])
 }
+
+assert.deepEqual(await measure('slop3.js/webgl/sky-veils', ['skyVeilsGlsl'], ['s3Hash', 's3Starfield']),
+  ['webgl/sky-veils.js'])
+assert.deepEqual(await measure('slop3.js/webgl/volumetric-clouds', ['cloudNoise'], ['s3MarchCloud']),
+  ['cloud-noise.js'])
+assert.deepEqual(await measure('slop3.js/webgl/weather-particles', ['flurryMotionGlsl'], ['s3FlurryTint']),
+  ['webgl/flurry.js'])

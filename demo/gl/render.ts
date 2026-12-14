@@ -2,14 +2,20 @@ import type { Frame } from '../gpu/effects/render.js'
 import type { ScreenProgram, GlslScene } from '../gpu/effects/scenes.js'
 import { pass, target } from './pass.js'
 
-function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds }: ScreenProgram) {
+async function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds, volume }: ScreenProgram,
+  signal?: AbortSignal) {
+  const fields = volume && await import('./volume.js')
+  signal?.throwIfAborted()
+  let releaseField: (() => void) | undefined
   const base = pass(gl, fragment)
   let finish: ReturnType<typeof pass> | undefined
   let color: ReturnType<typeof target> | undefined
   let previous: ReturnType<typeof target> | undefined
   try {
+    if (fields && volume) releaseField = fields.bindVolume(gl, fields.volumeData(volume))
     if (post) finish = pass(gl, post)
   } catch (error) {
+    releaseField?.()
     base.dispose()
     throw error
   }
@@ -57,6 +63,7 @@ function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds }:
     gl.useProgram(null)
     base.dispose()
     finish?.dispose()
+    releaseField?.()
   }
   return { draw, dispose, release }
 }
@@ -67,7 +74,7 @@ export async function glView(canvas: HTMLCanvasElement, scene: GlslScene, signal
   signal?.throwIfAborted()
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
   if (!gl) throw new Error('WebGL 2 unavailable. Enable graphics acceleration to run this example.')
-  const view = compose(gl, program)
+  const view = await compose(gl, program, signal)
   return {
     ...view,
     destroy() {
