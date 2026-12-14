@@ -12,9 +12,15 @@ interface SceneBase {
   dials: Dial[]
 }
 
+export interface GlProgram {
+  fragment: string
+  post?: string
+  historySeconds?: number
+}
+
 export interface GlScene extends SceneBase {
   api: 'webgl2'
-  load(): Promise<{ default: { fragment: string, post?: string } }>
+  load(): Promise<{ default: GlProgram }>
 }
 
 export interface GpuScene extends SceneBase {
@@ -32,6 +38,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  morpho: {
+    api: 'webgl2', title: 'Blue morpho', start: 2.4,
+    dials: [
+      { label: 'Focus point', value: 52, module: 'webgl/autofocus' },
+      { label: 'Aperture', value: 74, module: 'webgl/depth-of-field' },
+      { label: 'Exposure', value: 55, module: 'webgl/auto-exposure' },
+      { label: 'Wingbeat', value: 54 },
+    ],
+    load: () => import('../../gl/morpho.js'),
+  },
+  rush: {
+    api: 'webgl2', title: 'Photon run', start: 3.1,
+    dials: [
+      { label: 'Camera depth', value: 54, module: 'webgl/view-depth' },
+      { label: 'Shutter', value: 63, module: 'webgl/motion-blur' },
+      { label: 'History', value: 68, module: 'webgl/temporal-resolve' },
+      { label: 'Thrust', value: 62 },
+    ],
+    load: () => import('../../gl/rush.js'),
+  },
+  vault: {
+    api: 'webgl2', title: 'Sun vault', start: 4.2,
+    dials: [
+      { label: 'Stone relief', value: 67, module: 'webgl/depth-normals' },
+      { label: 'Contact shadows', value: 90, module: 'webgl/contact-shadows' },
+      { label: 'Color bounce', value: 80, module: 'webgl/indirect-light' },
+      { label: 'Sunbeams', value: 71, module: 'webgl/volumetric-light' },
+    ],
+    load: () => import('../../gl/vault.js'),
+  },
   mantas: {
     api: 'webgl2', title: 'Manta passage', start: 3.7,
     dials: [
@@ -374,6 +410,16 @@ export const previewValues: Record<string, Record<number, number>> = {
   'webgl/water-glint': { 3: 100 },
   'webgl/solar-disc': { 0: 100, 1: 0 },
   'webgl/solar-eclipse': { 1: 90 },
+  'webgl/autofocus': { 1: 96 },
+  'webgl/depth-of-field': { 1: 98 },
+  'webgl/auto-exposure': { 2: 76 },
+  'webgl/view-depth': { 0: 85, 1: 25 },
+  'webgl/motion-blur': { 1: 95, 3: 88 },
+  'webgl/temporal-resolve': { 1: 5, 2: 100 },
+  'webgl/depth-normals': { 0: 100, 3: 32 },
+  'webgl/contact-shadows': { 1: 100, 2: 30, 3: 22 },
+  'webgl/indirect-light': { 2: 100, 3: 25 },
+  'webgl/volumetric-light': { 3: 100 },
   'webgl/lens-ghosts': { 1: 0, 2: 100, 3: 25 },
   'webgl/anamorphic-streak': { 1: 0, 2: 20, 3: 100 },
   'webgl/aerial-perspective': { 0: 90, 2: 28 },

@@ -57,6 +57,7 @@ for (const item of modules) {
   const files = await measure(item.import, item.exports)
   if (item.import.startsWith('slop3.js/webgl/')) {
     const expected = [item.import.slice('slop3.js/'.length) + '.js']
+    if (item.exports.includes('viewDepthGlsl')) expected.push('webgl/view-depth.js')
     if (item.exports.includes('skyNoiseGlsl')) expected.push('webgl/sky-noise.js')
     if (item.exports.includes('lensHashGlsl')) expected.push('webgl/lens-drops.js')
     assert.deepEqual(files.toSorted(), [...new Set(expected)].sort())
@@ -168,7 +169,21 @@ assert.deepEqual(await measure('slop3.js/webgl/ocean-waves', ['seaPhasesGlsl'], 
 assert.deepEqual(await measure('slop3.js/webgl/rain-impacts', ['skyNoiseGlsl'],
   ['s3RainImpact', 's3FilmDrops', 's3WetGround', 's3WetSheen']), ['webgl/sky-noise.js'])
 
+for (const [effect, symbol, excluded] of [
+  ['contact-shadows', 'screenNoiseGlsl', 's3ContactShadow'],
+  ['depth-of-field', 'circleOfConfusionGlsl', 's3DepthOfField'],
+  ['depth-normals', 'depthNormalsGlsl', 's3NormalAt'],
+  ['volumetric-light', 'volumePhaseGlsl', 's3VolumeMarch'],
+]) {
+  const path = 'webgl/' + effect
+  assert.deepEqual(await measure('slop3.js/' + path, [symbol], [excluded, 's3DepthAt']), [path + '.js'])
+}
+
 for (const [effect, first, second, firstFn, secondFn] of [
+  ['view-depth', 'viewDepthGlsl', 'reprojectionGlsl', 's3ViewPosition', 's3PreviousUv'],
+  ['motion-blur', 'shutterTravelGlsl', 'motionBlurGlsl', 's3ShutterTravel', 's3MotionBlur'],
+  ['auto-exposure', 'meteringGlsl', 'adaptationGlsl', 's3Exposure', 's3Adapt'],
+  ['indirect-light', 'indirectLightGlsl', 'bounceCompositeGlsl', 's3GatherLight', 's3BounceComposite'],
   ['lens-ghosts', 'flareBrightGlsl', 'lensGhostsGlsl', 's3FlareBright', 's3LensGhosts'],
   ['light-shafts', 'shaftMaskGlsl', 'lightShaftsGlsl', 's3ShaftMask', 's3LightShafts'],
   ['torch-flame', 'torchGlowGlsl', 'torchFlameGlsl', 's3TorchGlow', 's3TorchFlame'],

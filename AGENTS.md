@@ -33,6 +33,10 @@ Choose `webgl/planar-reflection` for a separate reflected camera and `webgl/scre
 
 Some examples export separate arrays for different passes. For `webgl/light-shafts`, render `occlusion` into a separate mask and sample it with `rays`. For `webgl/lens-ghosts`, feed `highlights` to `reflections` or the streak pass. For `webgl/fire-particles`, use `fireParticleGlsl` for motion and `fireColorGlsl` for a point sprite. The library creates no render targets.
 
+For perspective depth, include `viewDepthGlsl` once. Share the current projection and inverse. Sample red by default or set `S3_DEPTH_ALPHA` before inclusion. Pair `webgl/depth-normals` with `contact-shadows` or `indirect-light`. For `volumetric-light`, supply a visibility function before the march when shadows matter. See `demo/gl/vault.ts`.
+
+For antialiasing use `webgl/temporal-resolve` with separate current and previous targets, then `motion-blur`. Invalidate history after a cut or resize. Use `previousViewProjection * cameraWorld` for reprojection. See `demo/gl/rush.ts`. For a lens, combine `autofocus`, `depth-of-field` and `auto-exposure` as in `demo/gl/morpho.ts`. Keep the focal distance positive. Reduce both metering channels in floating point before adaptation.
+
 Keep derivative calls in uniform fragment control flow. Feed continuous coordinates to the wave and rain functions. Read and write separate images for filtered lens effects and sharpening. Use linear RGB for white balance and dim-light vision, display RGB for film stock and grain. Verify control changes after a resize and a context restore. The site test compiles all GLSL examples and reads GPU results before display quantization.
 
 ## Compose WebGPU effects

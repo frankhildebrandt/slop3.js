@@ -722,6 +722,86 @@
       "example": "examples/webgl-screen-reflections.ts"
     },
     {
+      "import": "slop3.js/webgl/view-depth",
+      "exports": ["viewDepthGlsl", "reprojectionGlsl"],
+      "task": "Reconstruct view positions, project them and find their previous screen coordinates.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Sample standard WebGL depth in [0,1] from red with s3DepthAt. Define S3_DEPTH_ALPHA before viewDepthGlsl for a packed color target. Supply positive near and far distances in that order. Use the projection and inverse projection of the depth pass. For reprojection pass previousViewProjection * cameraWorld. Discard UVs outside [0,1], including the (-1,-1) result for points behind the previous camera.",
+      "example": "examples/webgl-view-depth.ts"
+    },
+    {
+      "import": "slop3.js/webgl/motion-blur",
+      "exports": ["shutterTravelGlsl", "motionBlurGlsl"],
+      "task": "Limit camera streaks in screen space and sample motion with a jittered shutter.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. s3ShutterTravel takes current and previous UV, positive viewport size and shutter fraction. It returns displacement in xy and length in viewport heights in z. Skip invalid history, cuts and near-zero motion. Limit the displacement before passing it to s3MotionBlur with a separate linear clamp-to-edge RGB image and jitter in [0,1). Copy alpha from the center.",
+      "example": "examples/webgl-motion-blur.ts"
+    },
+    {
+      "import": "slop3.js/webgl/temporal-resolve",
+      "exports": ["temporalResolveGlsl"],
+      "task": "Accumulate subpixel samples without trailing bright colors across moving edges.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass current color, previous resolved color, current UV, reprojected UV, viewport in pixels and a validity flag. Use linear RGB and clamp-to-edge sampling. Write the result to a separate target. Alternate history textures and set validity to zero on first use, after a cut or a resize. Reject out-of-bounds history. Clip it to 1.1 standard deviations of the current 3 by 3 neighborhood and reduce its weight with motion.",
+      "example": "examples/webgl-temporal-resolve.ts"
+    },
+    {
+      "import": "slop3.js/webgl/autofocus",
+      "exports": ["viewDepthGlsl", "autofocusGlsl"],
+      "task": "Focus a lens on a movable patch of perspective depth while ignoring sky and held objects.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include viewDepthGlsl once before autofocusGlsl. Pass UV center and grid spacing, near/far planes, minimum visible distance and positive focus bounds. The 3×3 harmonic mean uses view units and falls back to the upper bound for an empty patch.",
+      "example": "examples/webgl-autofocus.ts"
+    },
+    {
+      "import": "slop3.js/webgl/depth-of-field",
+      "exports": ["viewDepthGlsl", "circleOfConfusionGlsl", "depthOfFieldGlsl"],
+      "task": "Defocus a perspective image with a depth-aware golden-angle disk and independent foreground strength.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include viewDepthGlsl once and circleOfConfusionGlsl before depthOfFieldGlsl. Set uniform vec3 s3FocusLens (max pixel radius, reach, foreground factor) or define S3_FOCUS_LENS as a vec3 expression before inclusion. Use clamped color and depth, resolution in pixels, near/far planes, positive focus, near cutoff and rotation in turns. Define S3_FOCUS_SAMPLES as a positive integer before inclusion to override 32. Preserves center alpha.",
+      "example": "examples/webgl-depth-of-field.ts"
+    },
+    {
+      "import": "slop3.js/webgl/auto-exposure",
+      "exports": ["meteringGlsl", "adaptationGlsl"],
+      "task": "Meter a linear HDR scene and follow the target exposure with independent rise and fall rates.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Average both channels from s3Meter together in floating point, e.g. with a mip chain. s3Exposure takes the resulting pair, a positive luminance reference, compensation exponent and output bounds. s3Adapt takes the previous scalar, target, elapsed seconds and rates per second, with at least one finite measurement.",
+      "example": "examples/webgl-auto-exposure.ts"
+    },
+    {
+      "import": "slop3.js/webgl/depth-normals",
+      "exports": ["viewDepthGlsl", "depthNormalsGlsl", "depthNormalAtGlsl"],
+      "task": "Recover a view-space face normal from derivatives or from the nearest sides of a depth discontinuity.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Call s3FaceNormal before divergent branches. For s3DepthNormal supply view positions in center, right, left, up, down order. For s3NormalAt include viewDepthGlsl and depthNormalsGlsl before depthNormalAtGlsl, pass UV step, center view position and inverse projection. Degenerate normals point along +Z.",
+      "example": "examples/webgl-depth-normals.ts"
+    },
+    {
+      "import": "slop3.js/webgl/contact-shadows",
+      "exports": ["viewDepthGlsl", "screenNoiseGlsl", "contactShadowsGlsl"],
+      "task": "Trace a short view-space sun ray against the depth image to tighten contact at creases.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include viewDepthGlsl and screenNoiseGlsl once first. Supply position in meters and unit normal and sun direction in view space, strength 0–1, near/far, projection and a frame index for the noise (zero for a steady pattern). Multiply the lit surface by the returned visibility. Skip sky pixels.",
+      "example": "examples/webgl-contact-shadows.ts"
+    },
+    {
+      "import": "slop3.js/webgl/indirect-light",
+      "exports": ["viewDepthGlsl", "indirectLightGlsl", "bounceCompositeGlsl"],
+      "task": "Gather one diffuse bounce from nearby lit pixels and tint the receiving surface.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Include viewDepthGlsl before indirectLightGlsl. Use linear RGB and perspective depth, view position and unit normal, full pixel resolution, inverse projection, projection[1][1], radius in meters and two jitter values in [0,1). Supply the visible surface fraction separately to s3BounceComposite and skip the sky.",
+      "example": "examples/webgl-indirect-light.ts"
+    },
+    {
+      "import": "slop3.js/webgl/volumetric-light",
+      "exports": ["volumePhaseGlsl", "volumeMarchGlsl"],
+      "task": "Integrate sunlight through homogeneous haze with optional shadow-map or procedural visibility.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pass origin, unit ray, segment length, density per unit and jitter in [0,1) to s3VolumeMarch. Weight the result by s3VolumePhase with ray–sun cosine and asymmetry strictly between −1 and 1. For shadows define S3_VOLUME_VISIBILITY to the name of a preceding float function of vec3 position returning 0–1. Multiply the scalar by linear sun color.",
+      "example": "examples/webgl-volumetric-light.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",

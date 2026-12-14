@@ -58,12 +58,15 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the six family illustrations and all 30 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the eleven WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the six family illustrations and all 33 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. The 19 WebGPU scenes share the landing page device. Each of the fourteen WebGL 2 scenes has its own context and can recover after a context loss. Scrolling farther away releases its render targets.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 110 modules in 30 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 120 modules in 33 compositions. The [WebGPU scenes](demo/gpu/effects/) and [WebGL 2 scenes](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Blue morpho](https://frankhildebrandt.github.io/slop3.js/#scene-morpho) | Scroll from the forest to the scales on the butterfly’s wings and the pollen below. |
+| [Photon run](https://frankhildebrandt.github.io/slop3.js/#scene-rush) | Accelerate through the gates. Change the shutter and history controls in the examples to isolate the two filters. |
+| [Sun vault](https://frankhildebrandt.github.io/slop3.js/#scene-vault) | Turn the brass rings in a shaft of sunlight. Follow the light from the rose window to the tiles. |
 | [Deep sky](https://frankhildebrandt.github.io/slop3.js/#scene-observatory) | Watch the aurora unfold and change the phase of the moon above the observatory. |
 | [First ascent](https://frankhildebrandt.github.io/slop3.js/#scene-highpass) | Bring the cable car into focus as the viewpoint moves past the ridge. |
 | [Totality](https://frankhildebrandt.github.io/slop3.js/#scene-solstice) | Scroll from clear sunlight to totality above the sand dunes. |
@@ -100,7 +103,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 WGSL examples together and 42 GLSL source lists independently. It checks 38 WebGPU and 141 WebGL 2 numeric probes, including a 3D noise texture and unquantized floating-point colors. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 WGSL examples together and 52 GLSL source lists independently. It checks 38 WebGPU and 184 WebGL 2 numeric probes, including a 3D noise texture and unquantized floating-point colors. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
 
 ## Find a recipe
 
@@ -243,6 +246,16 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Pool rain on level ground and darken damp surfaces with a grazing sheen | `slop3.js/webgl/wet-ground` | [skyNoiseGlsl, wetGroundGlsl, wetSheenGlsl](examples/webgl-wet-ground.ts) |
 | Animate filtered impact rings and splashes on wet ground | `slop3.js/webgl/rain-impacts` | [skyNoiseGlsl, rainImpactGlsl, filmDropsGlsl](examples/webgl-rain-impacts.ts) |
 | Trace and refine glossy reflections in a color and depth buffer | `slop3.js/webgl/screen-reflections` | [screenReflectionsGlsl](examples/webgl-screen-reflections.ts) |
+| Reconstruct view positions, project them and find their previous screen coordinates | `slop3.js/webgl/view-depth` | [viewDepthGlsl](examples/webgl-view-depth.ts) |
+| Limit camera streaks in screen space and sample motion with a jittered shutter | `slop3.js/webgl/motion-blur` | [motionBlurGlsl](examples/webgl-motion-blur.ts) |
+| Accumulate subpixel samples without trailing bright colors across moving edges | `slop3.js/webgl/temporal-resolve` | [temporalResolveGlsl](examples/webgl-temporal-resolve.ts) |
+| Focus a lens on a movable patch of perspective depth while ignoring sky and held objects | `slop3.js/webgl/autofocus` | [autofocusGlsl](examples/webgl-autofocus.ts) |
+| Defocus a perspective image with a depth-aware golden-angle disk and independent foreground strength | `slop3.js/webgl/depth-of-field` | [depthOfFieldGlsl](examples/webgl-depth-of-field.ts) |
+| Meter a linear HDR scene and follow the target exposure with independent rise and fall rates | `slop3.js/webgl/auto-exposure` | [meteringGlsl](examples/webgl-auto-exposure.ts) |
+| Recover a view-space face normal from derivatives or from the nearest sides of a depth discontinuity | `slop3.js/webgl/depth-normals` | [depthNormalsGlsl](examples/webgl-depth-normals.ts) |
+| Trace a short view-space sun ray against the depth image to tighten contact at creases | `slop3.js/webgl/contact-shadows` | [contactShadowsGlsl](examples/webgl-contact-shadows.ts) |
+| Gather one diffuse bounce from nearby lit pixels and tint the receiving surface | `slop3.js/webgl/indirect-light` | [indirectLightGlsl](examples/webgl-indirect-light.ts) |
+| Integrate sunlight through homogeneous haze with optional shadow-map or procedural visibility | `slop3.js/webgl/volumetric-light` | [volumeMarchGlsl](examples/webgl-volumetric-light.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -441,7 +454,7 @@ Replace the clearance callback with your world query. The [cable car](demo/gpu/e
 
 ## Use WebGL 2 fragment shaders
 
-The 40 `webgl/` modules export GLSL ES 3.00 source strings. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
+The 50 `webgl/` modules export GLSL ES 3.00 source strings. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
 
 ```ts
 import { skyNoiseGlsl, auroraGlsl } from 'slop3.js/webgl/aurora'
@@ -468,10 +481,23 @@ Pass the drawing buffer size in pixels and time in seconds. Evaluate derivatives
 
 Each [checked example](examples/webgl-aurora.ts) exports one or more ordered lists of source strings. Use a separate list for each shader stage or render pass. Include `skyNoiseGlsl` once before sky, wet ground or rain impact functions and `lensHashGlsl` once before lens drops and frost. The [observatory](demo/gl/observatory.ts) and [balloon valley](demo/gl/aerostat.ts) use [a small join helper](demo/gl/source.ts) to keep the first copy of each string. Pick individual exports for independent effects, such as `sheetGlowGlsl` without bolts or `analogFilmGlsl` without other film stocks.
 
+### Combine depth, lighting and camera effects
+
+Start with a linear color target and its perspective depth attachment. Use the same projection for reconstruction and rendering. The snippets expect near at zero, far at one and UVs measured from the bottom left. Define `S3_DEPTH_ALPHA` before the first `viewDepthGlsl` to read packed depth from alpha. The small demos pack into RGBA8. Use a dedicated depth texture when accuracy matters.
+
+* Compute `s3FaceNormal` before divergent branches or use `s3NormalAt` for the closest depth neighbor on each axis. Skip far pixels for contact shadows and indirect light. A half-resolution gather uses a step of two full-resolution texels. Composite in linear light before exposure.
+* For light shafts, define a function taking a world position and returning visibility in [0, 1]. Define `S3_VOLUME_VISIBILITY` as its name before `volumeMarchGlsl`. Without a visibility function the full path receives light. Keep the camera, ray and sun in the same space.
+* Reproject using `previousViewProjection * cameraWorld`. Resolve into a fresh target, swap history after the draw and invalidate it on a cut or resize. Skip the shutter for an invalid previous UV. Account for elapsed time when converting a shutter speed into a fraction of a frame.
+* Meter weighted log luminance and its weight together in a floating-point target. Reduce both channels to 1×1 for whole-frame exposure. Smooth the multiplier or focus distance with `s3Adapt` and separate rise and fall rates. Feed the first valid value directly after a cut.
+* Set `s3FocusLens` to a maximum blur radius in buffer pixels, reach in view units and foreground multiplier. Define `S3_FOCUS_LENS` before inclusion to bind an existing expression. For a cheaper gather set `S3_FOCUS_SAMPLES` to a positive integer before `depthOfFieldGlsl`. The default is 32.
+
 ### Build a WebGL 2 scene
 
 | Try it | Inputs and render order |
 | --- | --- |
+| [Blue morpho](https://frankhildebrandt.github.io/slop3.js/#scene-morpho) · [source](demo/gl/morpho.ts) | Measure three focus patches in diopters, then gather a golden-angle disk using the packed depth. Meter the light around the subject. |
+| [Photon run](https://frankhildebrandt.github.io/slop3.js/#scene-rush) · [source](demo/gl/rush.ts) | Draw two jittered views 1/60 s apart so paused frames are reproducible. Reproject the older image, clip its color to the local variance and limit streaks in viewport heights. |
+| [Sun vault](https://frankhildebrandt.github.io/slop3.js/#scene-vault) · [source](demo/gl/vault.ts) | Reconstruct stone normals, trace contact shadows and gather reflected color. Sample the same window pattern along the light path. |
 | [Manta passage](https://frankhildebrandt.github.io/slop3.js/#scene-mantas) · [source](demo/gl/mantas.ts) | Render the reef to a separate texture. Filter the crossing swells before branching. Use the same slopes to distort the mirror and the view through Snell’s window. |
 | [Midnight tram](https://frankhildebrandt.github.io/slop3.js/#scene-metro) · [source](demo/gl/metro.ts) | Store linear light in RGB and positive view distance in alpha. Reflect the street once per pixel. Combine the result with wet pavement and rain splashes. The scene fits in one view unit. For greater distances use a floating-point texture. |
 | [Jade atoll](https://frankhildebrandt.github.io/slop3.js/#scene-tides) · [source](demo/gl/tides.ts) | Read the depth chart in the red channel, attenuate the seabed using the round trip through the water, then add breaking waves and sun glints. |

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { probes } from './glsl-probes.mjs'
+import { probes, configured } from './glsl-probes.mjs'
 
 /** Check that all public snippets coexist and compare their results without 8-bit color conversion. */
 export async function checkGlsl(page) {
@@ -17,15 +17,26 @@ export async function checkGlsl(page) {
     }
     for (const symbol of recipe.exports) if (typeof source[symbol] === 'string') libraries.push(source[symbol])
   }
-  await checkSamples(page, libraries, examples)
+  await checkSamples(page, libraries, examples, probes)
+  const { viewDepthGlsl, circleOfConfusionGlsl, depthOfFieldGlsl } = await import('slop3.js/webgl/depth-of-field')
+  const { volumeMarchGlsl } = await import('slop3.js/webgl/volumetric-light')
+  await checkSamples(page, [`
+    #define S3_DEPTH_ALPHA
+    #define S3_FOCUS_LENS vec3(8., 2., .5)
+    #define S3_FOCUS_SAMPLES 12
+    float shutter(vec3 p) { return p.z > -14. ? .5 : 0.; }
+    #define S3_VOLUME_VISIBILITY shutter
+  `, viewDepthGlsl, circleOfConfusionGlsl, depthOfFieldGlsl, volumeMarchGlsl], [], configured)
+  console.log('Compiled', examples.length, 'standalone GLSL source lists and verified',
+    probes.length + configured.length, 'WebGL 2 probes.')
 }
 
-async function checkSamples(page, libraries, examples) {
+async function checkSamples(page, libraries, examples, tests) {
   const values = await page.evaluate(measure, {
     sources: [...new Set(libraries)].join('\n'), examples,
-    expressions: probes.map(([expression]) => expression),
+    expressions: tests.map(([expression]) => expression),
   })
-  for (const [i, [expression, expected]] of probes.entries()) {
+  for (const [i, [expression, expected]] of tests.entries()) {
     for (const [slot, target] of expected.entries()) {
       const actual = values[i][slot]
       assert.ok(Number.isFinite(actual), expression)
@@ -33,7 +44,6 @@ async function checkSamples(page, libraries, examples) {
         expression + ' expected ' + expected + ', got ' + values[i])
     }
   }
-  console.log('Compiled', examples.length, 'standalone GLSL source lists and verified', probes.length, 'WebGL 2 probes.')
 }
 
 function measure({ sources, expressions, examples }) {
@@ -56,6 +66,7 @@ function measure({ sources, expressions, examples }) {
   const strip = gl.createTexture()
   const emission = gl.createTexture()
   const field = gl.createTexture()
+  const depths = gl.createTexture()
   const frame = gl.createFramebuffer()
   const target = gl.createRenderbuffer()
   try {
@@ -77,6 +88,7 @@ function measure({ sources, expressions, examples }) {
       uniform int probe;
       uniform highp sampler3D field;
       uniform highp sampler2D strip;
+      uniform highp sampler2D depths;
       uniform highp sampler2D emission;
       out uvec4 result;
       ${sources}
@@ -88,6 +100,7 @@ function measure({ sources, expressions, examples }) {
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program))
     gl.useProgram(program)
+    gl.uniform3f(gl.getUniformLocation(program, 's3FocusLens'), 5, 3, .2)
     gl.uniformMatrix4fv(gl.getUniformLocation(program, 's3ReflectionMatrix'), false,
       [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0])
     gl.bindTexture(gl.TEXTURE_3D, field)
@@ -109,6 +122,14 @@ function measure({ sources, expressions, examples }) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 1, 2, 0, gl.RGBA, gl.FLOAT,
       new Float32Array([4, 1, 0, 1, 0, 0, 0, 1]))
     gl.uniform1i(gl.getUniformLocation(program, 'emission'), 2)
+    gl.activeTexture(gl.TEXTURE3)
+    gl.bindTexture(gl.TEXTURE_2D, depths)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 3, 1, 0, gl.RED, gl.FLOAT, new Float32Array([0, .5, 1]))
+    gl.uniform1i(gl.getUniformLocation(program, 'depths'), 3)
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
     gl.bindRenderbuffer(gl.RENDERBUFFER, target)
     gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA32UI, 2, 2)
@@ -126,6 +147,7 @@ function measure({ sources, expressions, examples }) {
       return [r, g, b]
     })
   } finally {
+    gl.deleteTexture(depths)
     gl.deleteTexture(emission)
     gl.deleteTexture(strip)
     gl.deleteTexture(field)

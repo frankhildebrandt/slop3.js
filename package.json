@@ -1,6 +1,6 @@
 {
   "name": "slop3.js",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Composable 3D rendering modules for WebGPU and WebGL 2, with optional Three.js adapters and offline agent recipes.",
   "license": "MIT",
   "repository": "github:frankhildebrandt/slop3.js",
@@ -155,6 +155,16 @@
     "./webgl/wet-ground": "./dist/webgl/wet-ground.js",
     "./webgl/rain-impacts": "./dist/webgl/rain-impacts.js",
     "./webgl/screen-reflections": "./dist/webgl/screen-reflections.js",
+    "./webgl/view-depth": "./dist/webgl/view-depth.js",
+    "./webgl/motion-blur": "./dist/webgl/motion-blur.js",
+    "./webgl/temporal-resolve": "./dist/webgl/temporal-resolve.js",
+    "./webgl/autofocus": "./dist/webgl/autofocus.js",
+    "./webgl/depth-of-field": "./dist/webgl/depth-of-field.js",
+    "./webgl/auto-exposure": "./dist/webgl/auto-exposure.js",
+    "./webgl/depth-normals": "./dist/webgl/depth-normals.js",
+    "./webgl/contact-shadows": "./dist/webgl/contact-shadows.js",
+    "./webgl/indirect-light": "./dist/webgl/indirect-light.js",
+    "./webgl/volumetric-light": "./dist/webgl/volumetric-light.js",
     "./agents.json": "./agents.json"
   },
   "scripts": {

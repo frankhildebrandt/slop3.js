@@ -41,13 +41,18 @@ export function pass(gl: WebGL2RenderingContext, fragment: string) {
     throw reason
   }
   const at = (name: string) => gl.getUniformLocation(program, name)
+  const previous = at('previous')
+  if (previous) {
+    gl.useProgram(program)
+    gl.uniform1i(previous, 1)
+  }
   const size = at('size'), look = at('look'), time = at('time'), travel = at('travel'), dial = at('dial')
   return {
-    draw(frame: Frame) {
+    draw(frame: Frame, seconds = frame.time) {
       gl.useProgram(program)
       gl.uniform2f(size, gl.drawingBufferWidth, gl.drawingBufferHeight)
       gl.uniform2f(look, frame.look[0], frame.look[1])
-      gl.uniform1f(time, frame.time)
+      gl.uniform1f(time, seconds)
       gl.uniform1f(travel, frame.travel)
       const [a, b, c, d] = frame.values
       gl.uniform4f(dial, a * .01, b * .01, c * .01, d * .01)
