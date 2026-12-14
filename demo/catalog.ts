@@ -372,6 +372,106 @@ export const demos: Entry[] = [
     load: () => import('./gpu/effects/demo.js').then(m => m.effect('porcelain', 'probe-gloss')),
   },
   {
+    id: 'camera/tracking', group: 'Core', title: 'Tracking', icon: 'camera',
+    description: 'Follow a moving subject through the shortest turn and ease the camera zoom.',
+    load: () => import('./core/tracking.js'),
+  },
+  {
+    id: 'camera/boom', group: 'Core', title: 'Boom', icon: 'frustum',
+    description: 'Retract a chase camera before it hits scenery and ease it back out.',
+    load: () => import('./core/boom.js'),
+  },
+  {
+    id: 'camera/shake', group: 'Core', title: 'Shake', icon: 'wave',
+    description: 'Apply a short camera impulse that weakens with distance.',
+    load: () => import('./core/shake.js'),
+  },
+  {
+    id: 'camera/landmark', group: 'Core', title: 'Landmark', icon: 'levels',
+    description: 'Find a camera target by scoring and refining samples of a height field.',
+    load: () => import('./core/landmark.js'),
+  },
+  {
+    id: 'animation/stride', group: 'Core', title: 'Stride', icon: 'steps',
+    description: 'Turn a cycle phase into heel strike, foot support, lift and toe pitch.',
+    load: () => import('./core/stride.js'),
+  },
+  {
+    id: 'animation/two-bone', group: 'Core', title: 'Two Bone', icon: 'nodes',
+    description: 'Solve a two-link limb in its bend plane and clamp unreachable targets.',
+    load: () => import('./core/two-bone.js'),
+  },
+  {
+    id: 'animation/blink', group: 'Core', title: 'Blink', icon: 'eye',
+    description: 'Close, hold and reopen eyelids on a repeatable animation track.',
+    load: () => import('./core/blink.js'),
+  },
+  {
+    id: 'animation/slider-crank', group: 'Core', title: 'Slider Crank', icon: 'reuse',
+    description: 'Drive a piston with a rotating pin and a fixed-length connecting rod.',
+    load: () => import('./core/slider-crank.js'),
+  },
+  {
+    id: 'webgpu/film-stock', group: 'WebGPU', title: 'Film Stock', icon: 'swatches',
+    description: 'Grade a film frame with analog, split-tone, bleach bypass or Nordic color.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('vinyl', 'film-stock')),
+  },
+  {
+    id: 'webgpu/color-balance', group: 'WebGPU', title: 'Color Balance', icon: 'ramp',
+    description: 'Balance scene color, simulate low-light vision and adjust the display contrast.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('vinyl', 'color-balance')),
+  },
+  {
+    id: 'webgpu/sharpen', group: 'WebGPU', title: 'Sharpen', icon: 'relief',
+    description: 'Recover fine edges with a contrast-adaptive five-tap filter.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('vinyl', 'sharpen')),
+  },
+  {
+    id: 'webgpu/film-grain', group: 'WebGPU', title: 'Film Grain', icon: 'texture',
+    description: 'Add time-varying film grain with more texture in the midtones.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('vinyl', 'film-grain')),
+  },
+  {
+    id: 'webgpu/lens-drops', group: 'WebGPU', title: 'Lens Drops', icon: 'waves',
+    description: 'Scatter sliding drops and wet trails across a camera lens.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('jetstream', 'lens-drops')),
+  },
+  {
+    id: 'webgpu/lens-frost', group: 'WebGPU', title: 'Lens Frost', icon: 'stars',
+    description: 'Grow a crystalline frost mask inward from the edges of glass.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('jetstream', 'lens-frost')),
+  },
+  {
+    id: 'webgpu/radial-lens', group: 'WebGPU', title: 'Radial Lens', icon: 'optics',
+    description: 'Separate color channels toward the edge of a lens and darken the corners.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('jetstream', 'radial-lens')),
+  },
+  {
+    id: 'webgpu/solar-disc', group: 'WebGPU', title: 'Solar Disc', icon: 'sun',
+    description: 'Light a sky gradient with a bright solar disc and halo.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('jetstream', 'solar-disc')),
+  },
+  {
+    id: 'webgpu/water-absorption', group: 'WebGPU', title: 'Water Absorption', icon: 'volume',
+    description: 'Tint and fade shallow water as the optical path grows.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('tidepool', 'water-absorption')),
+  },
+  {
+    id: 'webgpu/water-glint', group: 'WebGPU', title: 'Water Glint', icon: 'mirror',
+    description: 'Blend reflection and sunlight across a moving water surface.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('tidepool', 'water-glint')),
+  },
+  {
+    id: 'webgpu/shore-foam', group: 'WebGPU', title: 'Shore Foam', icon: 'wave',
+    description: 'Trace foam along a shore and vertical streaks down falling water.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('tidepool', 'shore-foam')),
+  },
+  {
+    id: 'webgpu/refraction-window', group: 'WebGPU', title: 'Refraction Window', icon: 'warp',
+    description: 'Reveal the sky through a refracted underwater window and distort submerged views.',
+    load: () => import('./gpu/effects/demo.js').then(m => m.effect('tidepool', 'refraction-window')),
+  },
+  {
     id: 'three/batches', group: 'Three.js', title: 'Indexed Batches', icon: 'batches',
     description: 'Combine translated meshes that share a Three.js material into batched draws.',
     load: () => import('./gpu/batches.js'),

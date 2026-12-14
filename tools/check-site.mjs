@@ -32,7 +32,7 @@ for (const id of Object.keys(scenes)) {
   assert.ok(home.includes(base + 'art/' + id + '.webp'), 'Missing scene poster: ' + id)
 }
 const effects = Object.values(scenes).flatMap(scene => scene.dials.flatMap(d => d.module ? [modulePath(d.module)] : []))
-assert.equal(new Set(effects).size, 50)
+assert.equal(new Set(effects).size, 70)
 for (const id of effects) {
   assert.ok(home.includes('href="' + base + 'snippets/' + id + '/"'), 'Missing scene recipe: ' + id)
 }

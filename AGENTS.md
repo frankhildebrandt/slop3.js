@@ -19,6 +19,10 @@ Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --p
 
 Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU. See the README for setup.
 
+## Animate a camera or character
+
+Use `camera/tracking` for a Y-up aim in radians and `camera/boom` with the caller's clearance test for a chase view. Keep each track and boom per camera. Apply `camera/shake` to the final view and keep the original pose. For repeated motion, `animation/stride` takes turns, `animation/blink` takes seconds and `animation/slider-crank` takes radians. Solve lengths in consistent units with `animation/two-bone`.
+
 ## Compose WebGPU effects
 
 Use the WGSL fragments from the smallest matching `webgpu/` recipe. Include `skyNoiseWgsl` once when combining aurora, moon, starfield or veils. The starfield source contains `skyCellsWgsl`, so add the latter only for veils without starfield. Keep cloud fields, samplers, depth and color textures under the caller's ownership. The scene compositions in `demo/gpu/effects/` use the same checked examples as the inline previews. For a single field use `swellSampler` from `slop3.js/webgpu/ocean-waves`. Use `animation/wind-frame` and `animation/buoyancy` for turning wind and mirrored water. Share the direction, phase and offsets with `webgpu/ocean-grid`.
@@ -28,6 +32,8 @@ For grass, fog and particles, match the grid dimensions and channel layout in th
 Use `lighting/voxel-field` for the CPU flood and `webgpu/light-volume` to sample its RGBA texture. Reuse the same field and replace its aligned buffer after a worker transfer. Batch residency changes with `voxel/coverage` and use the filtered edge channel in `webgpu/terrain-blend`. Evaluate implicit samples and `webgpu/tangent-normal` before calling a function that can discard.
 
 For screen-space passes, keep color linear, use single-sample WebGPU depth and supply matching camera matrices. Read the previous color and exposure from separate textures, swap after submission and reset both histories on camera cuts and resize. See `demo/gpu/effects/velocity.ts`. Choose the default standalone lens functions unless you already provide the shared variables for the inline forms.
+
+Choose individual exports from `webgpu/film-stock`. Apply white balance and night vision in linear space, then tone map before display grading, sharpening and grain. Use `webgpu/solar-disc` with an inner radius smaller than the outer radius. For different water materials, pass the specular lobe to `waterGlint` and use `glintTint` for the highlight color.
 
 ## Generate a material
 

@@ -7,10 +7,10 @@ import { scenes } from '../demo/gpu/effects/scenes.ts'
 /** Verify that independently selected fragments share a namespace and both lens modes compile. */
 export async function checkEffects(page) {
   const modules = ['meadow', 'caldera', 'district', 'atrium', 'velocity',
-    'solstice', 'regatta', 'geode', 'terraces', 'porcelain']
+    'solstice', 'regatta', 'geode', 'terraces', 'porcelain', 'vinyl', 'jetstream', 'tidepool']
     .flatMap(id => scenes[id].dials.map(dial => dial.module))
     .filter(name => name && !name.includes('/'))
-  assert.equal(modules.length, 34)
+  assert.equal(modules.length, 46)
   const examples = await Promise.all(modules.map(id => import('../examples/webgpu-' + id + '.ts')))
   const fragments = examples.flatMap(entry => Object.values(entry).flat()).filter(code => typeof code === 'string')
   const shader = [...new Set(fragments)].join('\n') + `

@@ -26,6 +26,6 @@ test('all scene controls point to public examples and every preview override has
     }
     expect(initial(scene)).toEqual(defaults)
   }
-  expect(linked.size).toEqual(50)
+  expect(linked.size).toEqual(70)
   for (const key of Object.keys(previewValues)) expect(controls.has(key), key).toBe(true)
 })

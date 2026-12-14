@@ -10,7 +10,7 @@ const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three
   'three/surface-geometry', 'three/temporal-camera'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
-async function measure(path, symbols) {
+async function measure(path, symbols, excludedFunctions = []) {
   const source = `import { ${symbols.join(', ')} } from '${path}'; globalThis.probe = [${symbols.join(', ')}];`
   const result = await build({
     configFile: false, publicDir: false, logLevel: 'error',
@@ -45,6 +45,7 @@ async function measure(path, symbols) {
     assert.deepEqual(chunk.imports, [])
     assert.ok(files.every(file => !file.startsWith('three/')))
   }
+  for (const name of excludedFunctions) assert.ok(!chunk.code.includes('fn ' + name + '('), path + ' included ' + name)
   const bytes = Buffer.byteLength(chunk.code)
   const gzip = gzipSync(chunk.code).length
   console.log(`${path} (${symbols.join(', ')})  ${bytes} B  ${gzip} B gzip`)
@@ -62,12 +63,15 @@ for (const item of modules) {
     assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/sky-cells.js', 'webgpu/sky-noise.js'].sort())
   }
   if (['solar-eclipse', 'sun-dogs', 'horizon-haze', 'light-volume', 'shadow-filter', 'tangent-normal',
-    'color-remap', 'face-markings', 'probe-gloss'].includes(effect)) {
+    'color-remap', 'face-markings', 'probe-gloss', 'film-stock', 'color-balance', 'sharpen', 'film-grain',
+    'lens-drops', 'lens-frost', 'radial-lens', 'solar-disc', 'water-absorption', 'water-glint', 'shore-foam',
+    'refraction-window'].includes(effect)) {
     assert.deepEqual(files, ['webgpu/' + effect + '.js'])
   }
   if (effect === 'point-lights') assert.deepEqual(files.sort(), ['webgpu/identifier.js', 'webgpu/point-lights.js'])
   const path = item.import.slice('slop3.js/'.length)
-  if (['animation/wind-frame', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
+  if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
+    'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
     assert.deepEqual(files, [path + '.js'])
   }
   if (path === 'materials/tile-noise') assert.deepEqual(files.sort(), ['materials/hash.js', 'materials/tile-noise.js'])
@@ -143,3 +147,7 @@ assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureCache'])).s
   ['materials/cache-bytes.js', 'materials/cache.js'])
 assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureStore'])).sort(),
   ['materials/cache-bytes.js', 'materials/texture-store.js'])
+
+await measure('slop3.js/webgpu/film-stock', ['analogFilmWgsl'], ['tealOrange', 'bleachBypass', 'nordicFilm'])
+await measure('slop3.js/webgpu/refraction-window', ['lensRippleWgsl'], ['waterIndex', 'airWindow', 'waterTransmission'])
+await measure('slop3.js/webgpu/solar-disc', ['skyGradientWgsl'], ['solarDisc'])

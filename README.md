@@ -25,6 +25,8 @@ Open the local URL printed by Vite. Each module has an interactive demo with liv
 
 Demos marked CPU use Canvas 2D. Demos marked WebGPU require a WebGPU device and a secure context such as localhost or HTTPS.
 
+- In **Boom** (`#camera/boom`), slide the wall toward the camera, then pull it away to see the arm recover.
+- In **Two Bone** (`#animation/two-bone`), shorten the links until the end can no longer reach the red target.
 - In **Spring** (`#animation/spring`), change the damping while the target alternates. At critical damping the block settles without oscillating.
 - In **Rounded Box** (`#geometry/rounded-box`), drag the radius from zero to half the edge length to turn a cube into a sphere. Toggle the wireframe to inspect the bevel geometry.
 - In **Geometry** (`#geometry`), enable **Box UVs** to project a checkerboard onto the wave. In **Loft** (`#geometry/loft`), toggle **Contours** to compare open rings with a closed solid.
@@ -56,20 +58,25 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all fourteen scenes. Reduced motion starts paused. Each scene loads on approach, shares the landing page device and stops drawing outside the viewport. Scrolling farther away releases its render targets.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. Pause controls cover the cube, the five family illustrations and all nineteen scenes. Reduced motion starts paused. Each scene loads on approach, shares the landing page device and stops drawing outside the viewport. Scrolling farther away releases its render targets.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects fifty modules in fourteen compositions. The [scene shaders](demo/gpu/effects/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. WebGPU examples put the selected control first. CPU previews isolate the inputs so you can inspect a mask, volume or boat motion without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects seventy modules in nineteen compositions. The [scene shaders](demo/gpu/effects/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. WebGPU examples put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [First ascent](https://frankhildebrandt.github.io/slop3.js/#scene-highpass) | Bring the cable car into focus as the viewpoint moves past the ridge. |
 | [Totality](https://frankhildebrandt.github.io/slop3.js/#scene-solstice) | Scroll from clear sunlight to totality above the sand dunes. |
 | [Glow meadow](https://frankhildebrandt.github.io/slop3.js/#scene-meadow) | Dim the fireflies to see their glow leave the grass. |
+| [Brass & cobalt](https://frankhildebrandt.github.io/slop3.js/#scene-clockwork) | Change the knee lift and watch the connecting rods turn with each step. |
 | [Inside the geode](https://frankhildebrandt.github.io/slop3.js/#scene-geode) | Move the lantern boundary through the cavern and its reflected crystals. |
 | [Polar night](https://frankhildebrandt.github.io/slop3.js/#scene-polar) | Change the violet tint in the aurora and its reflection. |
+| [Side B](https://frankhildebrandt.github.io/slop3.js/#scene-vinyl) | Scroll between four film stocks and compare the grooves on the record. |
 | [Trade winds](https://frankhildebrandt.github.io/slop3.js/#scene-regatta) | Change the swell and follow the roll of the boats above the reef. |
 | [Caldera](https://frankhildebrandt.github.io/slop3.js/#scene-caldera) | Scroll to move the sun across a height field lit by lava. |
 | [Heart of fire](https://frankhildebrandt.github.io/slop3.js/#scene-forge) | Lower the flame and inspect the stone relief in the brazier. |
+| [Above the storm](https://frankhildebrandt.github.io/slop3.js/#scene-jetstream) | Raise the sun over the cloud layer and change the ice on the window. |
 | [Living atlas](https://frankhildebrandt.github.io/slop3.js/#scene-terraces) | Expand the survey circle and watch the topographic map gain trees and relief. |
+| [Beneath the lilies](https://frankhildebrandt.github.io/slop3.js/#scene-tidepool) | Follow the koi as refraction shifts their apparent position. |
 | [After midnight](https://frankhildebrandt.github.io/slop3.js/#scene-district) | Let the pavement dry and watch the neon reflections recede. |
 | [After the storm](https://frankhildebrandt.github.io/slop3.js/#scene-ocean) | Scroll from a halo around the sun to the double rainbow opposite it. |
 | [Sunken city](https://frankhildebrandt.github.io/slop3.js/#scene-ruins) | Dive below a stone arch and change the underwater caustics. |
@@ -88,7 +95,7 @@ npm run check:site
 npm run test:site
 ```
 
-The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 34 shader examples together. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
+The last command exercises the built site in Chromium and reports the selected adapter. It checks all inline previews, scroll and input controls, device loss, mobile layout and still frames. It compiles 46 shader examples together and checks 38 numeric probes for film, lens, sky and water effects. A compute pass compares 1,024 wave heights and 1,024 grid vertices to their CPU equivalents, including a mirrored field, a coastal chart and distance fades.
 
 ## Find a recipe
 
@@ -102,6 +109,14 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Task | Import | Example |
 | --- | --- | --- |
 | Animate a value and keep its velocity across target changes | `slop3.js/animation/spring` | [Exploded view](examples/animation-spring.ts) |
+| Follow a moving subject through the shortest turn and ease the camera zoom | `slop3.js/camera/tracking` | [FocusTrack](examples/camera-tracking.ts) |
+| Retract a chase camera before it hits scenery and ease it back out | `slop3.js/camera/boom` | [CameraBoom](examples/camera-boom.ts) |
+| Apply a short camera impulse that weakens with distance | `slop3.js/camera/shake` | [CameraShake](examples/camera-shake.ts) |
+| Find a camera target by scoring and refining samples of a height field | `slop3.js/camera/landmark` | [pickLandmark](examples/camera-landmark.ts) |
+| Turn a cycle phase into heel strike, foot support, lift and toe pitch | `slop3.js/animation/stride` | [strideAt](examples/animation-stride.ts) |
+| Solve a two-link limb in its bend plane and clamp unreachable targets | `slop3.js/animation/two-bone` | [twoBone](examples/animation-two-bone.ts) |
+| Close, hold and reopen eyelids on a repeatable animation track | `slop3.js/animation/blink` | [blinkClosure](examples/animation-blink.ts) |
+| Drive a piston with a rotating pin and a fixed-length connecting rod | `slop3.js/animation/slider-crank` | [sliderCrank](examples/animation-slider-crank.ts) |
 | Cull translated boxes with a WebGPU projection | `slop3.js/frustum` | [Frustum](examples/frustum.ts) |
 | Compute bounds, area-weighted normals and box UVs | `slop3.js/geometry` | [Indexed triangles](examples/geometry.ts) |
 | Connect elliptical rings or convex outlines | `slop3.js/geometry/loft` | [Vase and bevel](examples/geometry-loft.ts) |
@@ -171,6 +186,18 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Recolor a shaded swatch while preserving its painted lightness | `slop3.js/webgpu/color-remap` | [recolorWgsl](examples/webgpu-color-remap.ts) |
 | Project seven procedural markings onto normalized face coordinates | `slop3.js/webgpu/face-markings` | [markingsWgsl](examples/webgpu-face-markings.ts) |
 | Sample a filtered environment cube with roughness and a grazing Fresnel highlight | `slop3.js/webgpu/probe-gloss` | [probeGlossWgsl](examples/webgpu-probe-gloss.ts) |
+| Grade a film frame with analog, split-tone, bleach bypass or Nordic color | `slop3.js/webgpu/film-stock` | [analogFilmWgsl](examples/webgpu-film-stock.ts) |
+| Balance scene color, simulate low-light vision and adjust the display contrast | `slop3.js/webgpu/color-balance` | [whiteBalanceWgsl](examples/webgpu-color-balance.ts) |
+| Recover fine edges with a contrast-adaptive five-tap filter | `slop3.js/webgpu/sharpen` | [sharpenWgsl](examples/webgpu-sharpen.ts) |
+| Add time-varying film grain with more texture in the midtones | `slop3.js/webgpu/film-grain` | [filmGrainWgsl](examples/webgpu-film-grain.ts) |
+| Scatter sliding drops and wet trails across a camera lens | `slop3.js/webgpu/lens-drops` | [lensDropsWgsl](examples/webgpu-lens-drops.ts) |
+| Grow a crystalline frost mask inward from the edges of glass | `slop3.js/webgpu/lens-frost` | [lensFrostWgsl](examples/webgpu-lens-frost.ts) |
+| Separate color channels toward the edge of a lens and darken the corners | `slop3.js/webgpu/radial-lens` | [lensShiftWgsl](examples/webgpu-radial-lens.ts) |
+| Light a sky gradient with a bright solar disc and halo | `slop3.js/webgpu/solar-disc` | [solarDiscWgsl](examples/webgpu-solar-disc.ts) |
+| Tint and fade shallow water as the optical path grows | `slop3.js/webgpu/water-absorption` | [waterTravelWgsl](examples/webgpu-water-absorption.ts) |
+| Blend reflection and sunlight across a moving water surface | `slop3.js/webgpu/water-glint` | [waterFresnelWgsl](examples/webgpu-water-glint.ts) |
+| Trace foam along a shore and vertical streaks down falling water | `slop3.js/webgpu/shore-foam` | [shoreFoamWgsl](examples/webgpu-shore-foam.ts) |
+| Reveal the sky through a refracted underwater window and distort submerged views | `slop3.js/webgpu/refraction-window` | [waterIndexWgsl](examples/webgpu-refraction-window.ts) |
 | Batch compatible Three.js meshes | `slop3.js/three/batches` | [IndexedPass](examples/three-batches.ts) |
 | Refine Three.js visibility tests using cached world-space bounding boxes | `slop3.js/three/box-culling` | [BoxCulling](examples/three-box-culling.ts) |
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
@@ -348,6 +375,25 @@ For a world made of opaque sections, [VoxelSections](examples/voxel-sections.ts)
 
 An optional fixed uniform buffer takes binding 0 and is visible in both shader stages. Supply its WGSL declaration yourself. The group index defaults to 0. Updating texture contents reuses the last bind group. Changing an input identity rebuilds the group and reuses unchanged views. Use `clear()` to drop cached references. The application owns all buffers and textures.
 
+## Guide a camera or animate a rig
+
+The camera and animation entries work on plain numbers and XYZ tuples. With Y up, a yaw and pitch of zero look down negative Z. Keep stateful tracks per camera. Feed them elapsed seconds and keep the unshaken pose for the next update.
+
+```ts
+import { CameraBoom } from 'slop3.js/camera/boom'
+import { FocusTrack } from 'slop3.js/camera/tracking'
+
+const boom = new CameraBoom({ distance: 4, step: .08, lift: .5, minimum: .3 })
+const aim = { yaw: 0, pitch: 0 }
+const focus = new FocusTrack(1.25, 4)
+const eye = [0, 1.6, 0] as const
+const dt = 1 / 60
+const camera = boom.position(eye, [0, 0, -1], aim.yaw, dt, point => point[2] < 3) ?? eye
+focus.step(dt, aim, camera, [1, 1.9, -3])
+```
+
+Replace the clearance callback with your world query. The [cable car](demo/gpu/effects/highpass/ride.ts) combines a surveyed target with an offset camera. For a walking rig, sample `strideAt` half a turn apart, scale the foot targets, then solve each knee with `twoBone`. The [clockwork rig](demo/gpu/effects/clockwork/rig.ts) also drives a slider and a blink track on the CPU.
+
 ## Compose weather and surface effects
 
 The effect modules provide WGSL source strings and typed factories. The caller creates the pipeline and owns its textures. Include the shared sky functions once even when several effects use them.
@@ -371,6 +417,12 @@ For boats or physics, `swellSampler(settings)` works on the CPU alone. Use the s
 - **Lighting.** Rebuild [VoxelLightField](examples/lighting-voxel-field.ts) only when the volume or emitters change. Upload the result to a linear RGBA8 3D texture. In [the geode](demo/gpu/effects/geode.ts), direct light, a four-tap depth comparison and the light volume share one set of bindings. Use the returned alpha to attenuate the direct term.
 - **Terrain.** [CoverageMask](examples/voxel-coverage.ts) separates exact occupancy from a filterable distance band. Batch changed cells before calling `update()`. The [atlas](demo/gpu/effects/terraces.ts) uses the band to vary vegetation and blends detailed surfaces into a height survey. Evaluate tangent-space derivatives before any conditional discard.
 - **Materials.** Bake [tileable noise](examples/materials-tile-noise.ts) as R8 or [staged paths](examples/materials-stroke-mask.ts) as RGBA8. Keep masks linear. [Gilded porcelain](demo/gpu/effects/porcelain.ts) changes the stage through a uniform and reuses one mask, plus a cubemap with prefiltered mip levels.
+
+### Work with light and glass
+
+The [record player](demo/gpu/effects/vinyl.ts) applies white balance to linear light, then maps to display RGB. A second pass reads that image, sharpens the grooves, applies a film stock and adds grain. Each film stock has a separate export. For an individual look, import just `analogFilmWgsl` or another stock and call its WGSL function.
+
+The [window](demo/gpu/effects/jetstream/window.ts) composes wet trails, ice and radial distortion before tone mapping. Pass the inner and outer sun radii explicitly to control the edge width. The [pool](demo/gpu/effects/tidepool/water.ts) keeps the specular lobe separate from sunlight visibility and tint. This lets a material supply its own roughness response.
 
 ## Combine surface and camera passes
 

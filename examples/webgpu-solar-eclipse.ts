@@ -1,7 +1,7 @@
 import { eclipseWgsl } from 'slop3.js/webgpu/solar-eclipse'
 
 export const totality = [eclipseWgsl, /* wgsl */ `
-  fn solarDisc(sky: vec3f, ray: vec3f, sun: vec3f, cover: f32) -> vec3f {
+  fn eclipsedSun(sky: vec3f, ray: vec3f, sun: vec3f, cover: f32) -> vec3f {
     let r = distance(ray, sun);
     let light = sky + vec3f(1., .67, .34) * (1. - smoothstep(.023, .026, r)) * 3.;
     let occulted = eclipse(light, ray, sun, smoothstep(.45, 1., cover));

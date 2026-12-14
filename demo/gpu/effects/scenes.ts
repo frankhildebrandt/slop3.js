@@ -160,6 +160,56 @@ export const scenes: Record<string, Scene> = {
     ],
     load: () => import('./porcelain.js'),
   },
+  highpass: {
+    title: 'First ascent', start: 4.2,
+    dials: [
+      { label: 'Focus', value: 58, module: 'camera/tracking' },
+      { label: 'Boom length', value: 56, module: 'camera/boom' },
+      { label: 'Gusts', value: 34, module: 'camera/shake' },
+      { label: 'Peak bias', value: 71, module: 'camera/landmark' },
+    ],
+    load: () => import('./highpass.js'),
+  },
+  clockwork: {
+    title: 'Brass & cobalt', start: 2.9,
+    dials: [
+      { label: 'Stride', value: 57, module: 'animation/stride' },
+      { label: 'Knee lift', value: 46, module: 'animation/two-bone' },
+      { label: 'Blink', value: 62, module: 'animation/blink' },
+      { label: 'Crank radius', value: 67, module: 'animation/slider-crank' },
+    ],
+    load: () => import('./clockwork.js'),
+  },
+  vinyl: {
+    title: 'Side B', start: 1.65,
+    dials: [
+      { label: 'Film stock', value: 62, module: 'film-stock' },
+      { label: 'Warmth', value: 62, module: 'color-balance' },
+      { label: 'Sharpness', value: 64, module: 'sharpen' },
+      { label: 'Film grain', value: 42, module: 'film-grain' },
+    ],
+    load: () => import('./vinyl.js'),
+  },
+  jetstream: {
+    title: 'Above the storm', start: 5.3,
+    dials: [
+      { label: 'Rain', value: 46, module: 'lens-drops' },
+      { label: 'Frost', value: 48, module: 'lens-frost' },
+      { label: 'Lens edges', value: 58, module: 'radial-lens' },
+      { label: 'Sunrise', value: 69, module: 'solar-disc' },
+    ],
+    load: () => import('./jetstream.js'),
+  },
+  tidepool: {
+    title: 'Beneath the lilies', start: 3.25,
+    dials: [
+      { label: 'Depth', value: 53, module: 'water-absorption' },
+      { label: 'Sun glints', value: 81, module: 'water-glint' },
+      { label: 'Whitewater', value: 75, module: 'shore-foam' },
+      { label: 'Refraction', value: 53, module: 'refraction-window' },
+    ],
+    load: () => import('./tidepool.js'),
+  },
 }
 
 export function modulePath(name: string) {
@@ -196,6 +246,18 @@ export const previewValues: Record<string, Record<number, number>> = {
   'color-remap': { 1: 19 },
   'face-markings': { 0: 15, 2: 100 },
   'probe-gloss': { 3: 100 },
+  'film-stock': { 0: 77 },
+  'color-balance': { 1: 88 },
+  'sharpen': { 2: 100, 3: 0 },
+  'film-grain': { 3: 97 },
+  'lens-drops': { 0: 93, 1: 15 },
+  'lens-frost': { 0: 20, 1: 95 },
+  'radial-lens': { 2: 95 },
+  'solar-disc': { 1: 15, 3: 82 },
+  'water-absorption': { 0: 78 },
+  'water-glint': { 1: 100 },
+  'shore-foam': { 2: 100 },
+  'refraction-window': { 3: 93 },
 }
 
 export function initial(scene: Scene, focus = '') {

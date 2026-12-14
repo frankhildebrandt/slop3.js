@@ -672,6 +672,166 @@
       "requires": ["WebGPU device"],
       "contract": "Use a direction from surface to eye, a unit world normal, linear roughness and exposure, a cubemap and filtering sampler. Supply minimum mip, mip span and X sign for the probe convention. Add the returned linear highlight to the lit surface before tone mapping.",
       "example": "examples/webgpu-probe-gloss.ts"
+    },
+    {
+      "import": "slop3.js/camera/tracking",
+      "exports": ["FocusTrack", "gazeAt", "mixAngle"],
+      "task": "Follow a moving subject through the shortest turn and ease the camera zoom.",
+      "requires": [],
+      "contract": "Use Y up and a view down negative Z at zero yaw and pitch. gazeAt returns radians and mixAngle uses the shorter arc. Keep a FocusTrack(magnification, rate) per view. Call step(seconds, aim, eye, target) to update aim in place and read zoom. Omit the target to release zoom without changing aim.",
+      "example": "examples/camera-tracking.ts"
+    },
+    {
+      "import": "slop3.js/camera/boom",
+      "exports": ["CameraBoom"],
+      "task": "Retract a chase camera before it hits scenery and ease it back out.",
+      "requires": [],
+      "contract": "Construct a CameraBoom with distance and a positive sample step in world units. Pass the pivot, unit forward vector, yaw in radians, elapsed seconds and a clearance callback to position. It returns a new XYZ position or null below minimum reach. Recovery measures full extensions per second. Reset after a cut.",
+      "example": "examples/camera-boom.ts"
+    },
+    {
+      "import": "slop3.js/camera/shake",
+      "exports": ["CameraShake", "shakeAt"],
+      "task": "Apply a short camera impulse that weakens with distance.",
+      "requires": [],
+      "contract": "Compute an amplitude with shakeAt(distance, reach, maximum). Keep one CameraShake per view. kick keeps the strongest impulse up to maximum. Add offset(elapsedSeconds) to the unshaken XYZ position each frame. Decay is the fraction left after one second and rates are radians per second.",
+      "example": "examples/camera-shake.ts"
+    },
+    {
+      "import": "slop3.js/camera/landmark",
+      "exports": ["pickLandmark"],
+      "task": "Find a camera target by scoring and refining samples of a height field.",
+      "requires": [],
+      "contract": "Give pickLandmark inclusive integer XZ bounds, positive integer steps, height(x, z) and score(x, y, z). Higher scores win and negative infinity rejects a sample. The best coarse sample or optional XZ hint seeds a finer search. Returns an XYZ tuple or undefined if no candidate qualifies.",
+      "example": "examples/camera-landmark.ts"
+    },
+    {
+      "import": "slop3.js/animation/stride",
+      "exports": ["strideAt"],
+      "task": "Turn a cycle phase into heel strike, foot support, lift and toe pitch.",
+      "requires": [],
+      "contract": "Pass phase in turns and a support fraction strictly between zero and one to strideAt. Negative phases wrap. Scale travel from +1 to -1 by half a step and rise from 0 to 1 by foot clearance. Optional landing and push-off angles and the returned pitch use radians.",
+      "example": "examples/animation-stride.ts"
+    },
+    {
+      "import": "slop3.js/animation/two-bone",
+      "exports": ["twoBone"],
+      "task": "Solve a two-link limb in its bend plane and clamp unreachable targets.",
+      "requires": [],
+      "contract": "Call twoBone(upper, lower, reach, margin) in consistent length units. The optional margin shortens the reachable interval at each end. Rotate the first link by offset from the target direction, then turn back by bend at the joint. Both angles are radians. Use distance for the clamped reach.",
+      "example": "examples/animation-two-bone.ts"
+    },
+    {
+      "import": "slop3.js/animation/blink",
+      "exports": ["blinkClosure", "blinkTrack"],
+      "task": "Close, hold and reopen eyelids on a repeatable animation track.",
+      "requires": [],
+      "contract": "blinkClosure samples a single event with closing, hold and opening durations in seconds. blinkTrack(period, starts, timing) returns a reusable sampler of absolute seconds. Closure runs from 0 for open to 1 for shut. Events wrap across the period and overlapping events use maximum closure.",
+      "example": "examples/animation-blink.ts"
+    },
+    {
+      "import": "slop3.js/animation/slider-crank",
+      "exports": ["sliderCrank"],
+      "task": "Drive a piston with a rotating pin and a fixed-length connecting rod.",
+      "requires": [],
+      "contract": "Create a sampler with sliderCrank(radius, length) using positive lengths and a rod longer than the radius. Pass the crank angle in radians. The pin is at (reach, lift) and the slider is at (0, height). Tilt is measured in radians from vertical.",
+      "example": "examples/animation-slider-crank.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/film-stock",
+      "exports": ["analogFilmWgsl", "tealOrangeWgsl", "bleachBypassWgsl", "nordicFilmWgsl"],
+      "task": "Grade a film frame with analog, split-tone, bleach bypass or Nordic color.",
+      "requires": ["WebGPU device"],
+      "contract": "Import only the desired WGSL functions. analogFilm, tealOrange, bleachBypass and nordicFilm each take a display RGB triplet in [0, 1]. Mix their results for transitions and clamp after grading. Preserve alpha separately.",
+      "example": "examples/webgpu-film-stock.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/color-balance",
+      "exports": ["whiteBalanceWgsl", "nightVisionWgsl", "displayGradeWgsl"],
+      "task": "Balance scene color, simulate low-light vision and adjust the display contrast.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass nonnegative linear RGB and signed warmth in [-1, 1] to whiteBalance. Use nightVision on linear light before tone mapping. After tone mapping call displayGrade(rgb, saturation, contrast) with 1 for neutral saturation and contrast.",
+      "example": "examples/webgpu-color-balance.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/sharpen",
+      "exports": ["sharpenWgsl"],
+      "task": "Recover fine edges with a contrast-adaptive five-tap filter.",
+      "requires": ["WebGPU device"],
+      "contract": "Call sharpen with display RGB for the center, north, south, east and west texels and a width greater than 4. Smaller values sharpen more. Clamp sample coordinates at the edges. The result is clamped to [0, 1].",
+      "example": "examples/webgpu-sharpen.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/film-grain",
+      "exports": ["filmGrainWgsl"],
+      "task": "Add time-varying film grain with more texture in the midtones.",
+      "requires": ["WebGPU device"],
+      "contract": "Call filmGrain(color, pixel, time, grain) with display RGB, pixel coordinates, seconds and a small amplitude. Supply a fixed time for stills. Clamp after adding grain. Zero amplitude leaves the image unchanged.",
+      "example": "examples/webgpu-film-grain.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/lens-drops",
+      "exports": ["lensDropsWgsl"],
+      "task": "Scatter sliding drops and wet trails across a camera lens.",
+      "requires": ["WebGPU device"],
+      "contract": "Call lensDrops with continuous grid coordinates growing downward, time and rain coverage from 0 to 1. The result packs a signed XY distortion vector and a Z wetness mask. Scale XY into a UV shift and clamp UV before sampling.",
+      "example": "examples/webgpu-lens-drops.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/lens-frost",
+      "exports": ["lensFrostWgsl"],
+      "task": "Grow a crystalline frost mask inward from the edges of glass.",
+      "requires": ["WebGPU device"],
+      "contract": "Pass normalized UV, width divided by height, cold strength, cloud noise, two crystal samples and a jitter pair to lensFrost. All noise inputs and strength are in [0, 1]. Add XY to the sampling UV and use Z to blend ice.",
+      "example": "examples/webgpu-lens-frost.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/radial-lens",
+      "exports": ["lensShiftWgsl", "vignetteWgsl"],
+      "task": "Separate color channels toward the edge of a lens and darken the corners.",
+      "requires": ["WebGPU device"],
+      "contract": "Call lensShift(uv, amount) for a signed offset in normalized UV. Read red and blue on opposite sides of green. Multiply RGB by vignette(uv, aspect, strength) with width divided by height and strength in [0, 1].",
+      "example": "examples/webgpu-radial-lens.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/solar-disc",
+      "exports": ["solarDiscWgsl", "skyGradientWgsl"],
+      "task": "Light a sky gradient with a bright solar disc and halo.",
+      "requires": ["WebGPU device"],
+      "contract": "Use skyGradient with the Y component of a unit ray and linear horizon and zenith colors. Add solarDisc(ray, sun, inner, outer, daylight, visible) before tone mapping. Supply unit directions, increasing inner and outer chord radii on the unit sphere and daylight and visibility from 0 to 1.",
+      "example": "examples/webgpu-solar-disc.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/water-absorption",
+      "exports": ["waterTravelWgsl", "waterBodyWgsl", "waterOpacityWgsl"],
+      "task": "Tint and fade shallow water as the optical path grows.",
+      "requires": ["WebGPU device"],
+      "contract": "Evaluate waterTravel(column, facing) with depth in scene units and the absolute view-normal dot product. Pass the path to waterBody with linear shallow color, ocean and storm weights and daylight. waterOpacity returns alpha for that path, Fresnel weight and foam coverage.",
+      "example": "examples/webgpu-water-absorption.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/water-glint",
+      "exports": ["waterFresnelWgsl", "waterGlintWgsl", "glintTintWgsl"],
+      "task": "Blend reflection and sunlight across a moving water surface.",
+      "requires": ["WebGPU device"],
+      "contract": "Use waterFresnel with absolute view-normal cosine and signed eye height above water. Pass your specular lobe, unit sun direction Y and visibility to waterGlint. Multiply its weight by glintTint(sun.y) for warm sunsets. Add the linear highlight before tone mapping.",
+      "example": "examples/webgpu-water-glint.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/shore-foam",
+      "exports": ["shoreFoamWgsl", "fallStreakWgsl"],
+      "task": "Trace foam along a shore and vertical streaks down falling water.",
+      "requires": ["WebGPU device"],
+      "contract": "Call shoreFoam with drifting XZ, seconds, depth, sea mask, signed flow and existing crest coverage. The returned coverage is clamped. For vertical faces use fallStreak with the same coordinates, surface height and time.",
+      "example": "examples/webgpu-shore-foam.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/refraction-window",
+      "exports": ["waterIndexWgsl", "airWindowWgsl", "waterTransmissionWgsl", "lensRippleWgsl"],
+      "task": "Reveal the sky through a refracted underwater window and distort submerged views.",
+      "requires": ["WebGPU device"],
+      "contract": "Use waterIndex with submerged depth. Pass that index and the view-normal cosine to airWindow. Scale the result by waterTransmission for the distance to the surface. Add lensRipple(uv, seconds, immersion) to normalized UV for immersion in [0, 1].",
+      "example": "examples/webgpu-refraction-window.ts"
     }
   ]
 }

@@ -26,7 +26,7 @@ export const sky = [...totality, ...ice, ...ribbons, /* wgsl */ `
     let stars = skyStars(p * 177., .978) + .45 * skyStars(p * 391., .974);
     sky += vec3f(1., .9, .79) * stars * smoothstep(.13, .55, ray.y) * phase;
     let dir = normalize(light + vec3f(local.x, local.y * light.z, -local.y * light.y) * .211);
-    let color = solarDisc(sky, dir, light, cover);
+    let color = eclipsedSun(sky, dir, light, cover);
     let glint = local - vec2f(-.119, .018);
     let sparkle = exp(-length(glint) * 60.) + .35 * exp(-abs(glint.y + glint.x * .12) * 835. - abs(glint.x) * 39.);
     return color + vec3f(1., .66, .26) * sparkle * 4. * sin(cover * 3.14159);

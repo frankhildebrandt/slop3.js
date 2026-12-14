@@ -2,7 +2,7 @@ import catalog from '../../agents.json' with { type: 'json' }
 
 const examples = import.meta.glob<string>('../../examples/*.ts', { eager: true, query: '?raw', import: 'default' })
 const families = [
-  { slug: 'core', roots: ['animation', 'geometry', 'frustum', 'lighting', 'ranges'], title: 'Core', detail: 'Geometry, motion & light' },
+  { slug: 'core', roots: ['animation', 'camera', 'geometry', 'frustum', 'lighting', 'ranges'], title: 'Core', detail: 'Cameras, geometry & motion' },
   { slug: 'materials', roots: ['materials'], title: 'Materials', detail: 'Procedural textures & PBR' },
   { slug: 'voxel', roots: ['voxel'], title: 'Voxel', detail: 'Surfaces & sections' },
   { slug: 'webgpu', roots: ['webgpu'], title: 'WebGPU', detail: 'Render passes & effects' },

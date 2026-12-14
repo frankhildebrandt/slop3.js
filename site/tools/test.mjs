@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { checkEffects } from '../../tools/check-effects.mjs'
+import { checkOptics } from '../../tools/check-optics.mjs'
 import { checkSwell } from '../../tools/check-swell.mjs'
 import { checkExamples } from './test-examples.mjs'
 import { checkLandscapes } from './test-landscapes.mjs'
@@ -93,6 +94,7 @@ await withBrowser('preview', async (browser, url) => {
   page.on('response', response => { if (!response.ok() && response.status() >= 400) errors.push(response.url()) })
   await checkAnimation(page, url)
   await checkSwell(page)
+  await checkOptics(page)
   await checkEffects(page)
   await page.setViewportSize({ width: 320, height: 760 })
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }))
