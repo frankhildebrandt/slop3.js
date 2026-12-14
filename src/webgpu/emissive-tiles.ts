@@ -1,4 +1,4 @@
-import { tileUv, type TileRect } from './tile-layout.js'
+import { tileUv, type TileRect } from '../tile-layout.js'
 
 /** Compare the normalized edges at shader precision so adjacent tiles can share a boundary. */
 function overlaps(a: TileRect, b: TileRect, axis: 0 | 1) {

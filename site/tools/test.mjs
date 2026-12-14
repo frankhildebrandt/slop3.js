@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkDetail } from '../../tools/check-detail.mjs'
 import { checkEffects } from '../../tools/check-effects.mjs'
 import { checkGlsl } from '../../tools/check-glsl.mjs'
 import { checkOptics } from '../../tools/check-optics.mjs'
@@ -174,6 +175,7 @@ await withBrowser('preview', async (browser, url) => {
   }
   await checkSwell(page)
   await checkOptics(page)
+  await checkDetail(page)
   await checkGlsl(page)
   await checkEffects(page)
   await page.setViewportSize({ width: 320, height: 760 })

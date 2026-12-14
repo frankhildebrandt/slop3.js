@@ -30,7 +30,7 @@ function fragment(source, { screen, post, previous }) {
   if (!post) return header + source
   return header + inputs + (previous ? history : '') + source
     .replace(/\b(?:highp\s+)?sampler2D\b/g, 'texture2D')
-    .replace(/\b(texture|textureLod|textureSize)\(\s*(\w+)\s*,/g, '$1(sampler2D($2, brush),')
+    .replace(/\b(texture|textureLod|textureSize|textureGrad|texelFetch)\(\s*(\w+)\s*,/g, '$1(sampler2D($2, brush),')
 }
 
 /** Translate only the gallery's fullscreen GLSL dialect, during the build. */

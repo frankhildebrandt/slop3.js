@@ -1,4 +1,4 @@
-import { dimensions, type TileLayout } from './tile-layout.js'
+import { dimensions, type TileLayout } from '../tile-layout.js'
 
 /** Retain luminance variations when recoloring a material with a per-tile palette. */
 export const tileTintWgsl = /* wgsl */ `

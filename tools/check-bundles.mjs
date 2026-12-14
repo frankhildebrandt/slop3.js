@@ -60,6 +60,10 @@ for (const item of modules) {
     const expected = [item.import.slice('slop3.js/'.length) + '.js']
     if (item.import === 'slop3.js/webgl/batches') expected.push(...storage)
     if (item.exports.includes('viewDepthGlsl')) expected.push('webgl/view-depth.js')
+    if (item.exports.includes('tangentFrameGlsl')) expected.push('webgl/tangent-normal.js')
+    if (item.exports.includes('surfaceDetailGlsl')) expected.push('tile-layout.js')
+    if (item.exports.includes('swarmCellsGlsl')) expected.push('webgl/firefly-motion.js')
+    if (item.exports.includes('heightfieldGlsl')) expected.push('webgl/heightfield.js')
     if (item.exports.includes('skyNoiseGlsl')) expected.push('webgl/sky-noise.js')
     if (item.exports.includes('lensHashGlsl')) expected.push('webgl/lens-drops.js')
     assert.deepEqual(files.toSorted(), [...new Set(expected)].sort())
@@ -97,10 +101,10 @@ for (const item of modules) {
     assert.deepEqual(files.sort(), ['webgpu/field-layout.js', 'webgpu/weather-particles.js', 'webgpu/weather-shape.js'])
   }
   if (['emissive-tiles', 'atlas-tiles', 'surface-detail'].includes(effect)) {
-    assert.deepEqual(files.sort(), ['webgpu/' + effect + '.js', 'webgpu/tile-layout.js'].sort())
+    assert.deepEqual(files.sort(), ['tile-layout.js', 'webgpu/' + effect + '.js'])
   }
   if (effect === 'surface-weather') {
-    assert.deepEqual(files.sort(), ['webgpu/field-layout.js', 'webgpu/surface-weather.js', 'webgpu/tile-layout.js'])
+    assert.deepEqual(files.sort(), ['tile-layout.js', 'webgpu/field-layout.js', 'webgpu/surface-weather.js'])
   }
   if (['fire-particles', 'auto-exposure', 'heat-haze', 'depth-of-field', 'motion-blur', 'screen-reflections',
     'screen-light', 'bilateral-upsample', 'temporal-resolve', 'volumetric-light'].includes(effect)) {
@@ -178,6 +182,10 @@ assert.deepEqual(await measure('slop3.js/webgl/rain-impacts', ['skyNoiseGlsl'],
 
 for (const [effect, symbol, excluded] of [
   ['contact-shadows', 'screenNoiseGlsl', 's3ContactShadow'],
+  ['surface-detail', 'microDetailGlsl', 's3SurfaceDetail'],
+  ['heightfield', 'heightSlopeGlsl', 's3HeightNormal'],
+  ['firefly-light', 'fireflyGlowGlsl', 's3FireflyLight'],
+  ['firefly-motion', 'fireflyMotionGlsl', 's3SwarmCell'],
   ['depth-of-field', 'circleOfConfusionGlsl', 's3DepthOfField'],
   ['depth-normals', 'depthNormalsGlsl', 's3NormalAt'],
   ['volumetric-light', 'volumePhaseGlsl', 's3VolumeMarch'],
@@ -187,6 +195,10 @@ for (const [effect, symbol, excluded] of [
 }
 
 for (const [effect, first, second, firstFn, secondFn] of [
+  ['atlas-tiles', 'atlasTilesGlsl', 'tileTintGlsl', 's3AtlasTile', 's3TileTint'],
+  ['ground-snow', 'groundSnowGlsl', 'snowExposureGlsl', 's3Snow', 's3SnowExposure'],
+  ['heightfield', 'heightfieldGlsl', 'heightNormalGlsl', 's3Height', 's3HeightNormal'],
+  ['tangent-normal', 'tangentFrameGlsl', 'tangentNormalGlsl', 's3TangentFrame', 's3TangentNormal'],
   ['view-depth', 'viewDepthGlsl', 'reprojectionGlsl', 's3ViewPosition', 's3PreviousUv'],
   ['motion-blur', 'shutterTravelGlsl', 'motionBlurGlsl', 's3ShutterTravel', 's3MotionBlur'],
   ['auto-exposure', 'meteringGlsl', 'adaptationGlsl', 's3Exposure', 's3Adapt'],

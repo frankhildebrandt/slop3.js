@@ -17,6 +17,8 @@ export async function checkGlsl(page) {
     }
     for (const symbol of recipe.exports) if (typeof source[symbol] === 'string') libraries.push(source[symbol])
   }
+  const { surfaceDetailGlsl } = await import('slop3.js/webgl/surface-detail')
+  libraries.push(surfaceDetailGlsl({ columns: 1, tile: 4, gutter: 0, slots: 2 }))
   await checkSamples(page, libraries, examples, probes)
   const { viewDepthGlsl, circleOfConfusionGlsl, depthOfFieldGlsl } = await import('slop3.js/webgl/depth-of-field')
   const { volumeMarchGlsl } = await import('slop3.js/webgl/volumetric-light')
@@ -67,6 +69,7 @@ function measure({ sources, expressions, examples }) {
   const emission = gl.createTexture()
   const field = gl.createTexture()
   const depths = gl.createTexture()
+  const material = gl.createTexture()
   const frame = gl.createFramebuffer()
   const target = gl.createRenderbuffer()
   try {
@@ -89,6 +92,7 @@ function measure({ sources, expressions, examples }) {
       uniform highp sampler3D field;
       uniform highp sampler2D strip;
       uniform highp sampler2D depths;
+      uniform highp sampler2D material;
       uniform highp sampler2D emission;
       out uvec4 result;
       ${sources}
@@ -130,6 +134,15 @@ function measure({ sources, expressions, examples }) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, 3, 1, 0, gl.RED, gl.FLOAT, new Float32Array([0, .5, 1]))
     gl.uniform1i(gl.getUniformLocation(program, 'depths'), 3)
+    gl.activeTexture(gl.TEXTURE4)
+    gl.bindTexture(gl.TEXTURE_2D, material)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    const surface = new Float32Array(4 * 4 * 4)
+    for (let i = 0; i < surface.length; i += 4) surface.set([192 / 255, 128 / 255, 64 / 255, .5], i)
+    surface[3] = surface[7] = 1 / 255
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, 4, 0, gl.RGBA, gl.FLOAT, surface)
+    gl.uniform1i(gl.getUniformLocation(program, 'material'), 4)
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame)
     gl.bindRenderbuffer(gl.RENDERBUFFER, target)
     gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA32UI, 2, 2)
@@ -147,6 +160,7 @@ function measure({ sources, expressions, examples }) {
       return [r, g, b]
     })
   } finally {
+    gl.deleteTexture(material)
     gl.deleteTexture(depths)
     gl.deleteTexture(emission)
     gl.deleteTexture(strip)

@@ -1,20 +1,8 @@
-import { dimensions, type TileLayout } from './tile-layout.js'
-
-interface DetailLayout extends TileLayout {
-  /** Slots per side of the detail texture, including the reserved lookup slot. */
-  slots?: number
-  /** Border as a fraction of an unpadded detail tile. */
-  padding?: number
-}
+import { detailDimensions, type DetailLayout } from '../tile-layout.js'
 
 /** Return brightness, two normal slope offsets and dry roughness for the selected material. */
-export function surfaceGrainWgsl({ slots = 4, padding = 1 / 32, ...atlas }: DetailLayout) {
-  const { size, tile, gutter, stride, columns } = dimensions(atlas)
-  if (!Number.isInteger(slots) || slots < 2 || slots > 16 || !Number.isFinite(padding) ||
-    Math.fround(padding / 4) <= 0 || padding > .5) {
-    throw new RangeError('Expected 2 to 16 slots per side and padding in (0, 0.5].')
-  }
-  const scale = 1 / (slots * (1 + 2 * padding))
+export function surfaceGrainWgsl(layout: DetailLayout) {
+  const { size, tile, gutter, stride, columns, slots, padding, scale } = detailDimensions(layout)
   return /* wgsl */ `
   fn surfaceGrain(coords: vec2f, size: f32, roughness: f32, detail: texture_2d<f32>, linear: sampler) -> vec4f {
     let unchanged = vec4f(0., 0., 0., roughness);
@@ -23,11 +11,14 @@ export function surfaceGrainWgsl({ slots = 4, padding = 1 / 32, ...atlas }: Deta
     let dx = dpdx(atlas) * ${(size / tile).toFixed(3)};
     let dy = dpdy(atlas) * ${(size / tile).toFixed(3)};
     let span = max(length(dx), length(dy));
-    let hires = f32(textureDimensions(detail, 0).x) > size;
+    let extent = vec2f(textureDimensions(detail, 0));
+    let hires = extent.x > size;
     let weight = 1. - select(smoothstep(.009, .045, span),
       smoothstep(${padding / 4}, ${padding / 2}, span), hires);
     if (weight <= 0.) { return unchanged; }
     let tile = floor(atlas * ${columns}.);
+    let limit = min(extent, vec2f(${columns}.));
+    if (any(tile < vec2f(0.)) || any(tile >= limit)) { return unchanged; }
     let slot = i32(textureLoad(detail, vec2i(tile), 0).a * 255. + .5);
     if (slot <= 0 || slot >= ${slots ** 2}) { return unchanged; }
     let local = (atlas * ${size}. - tile * ${stride}. - ${gutter}.) / ${tile}.;

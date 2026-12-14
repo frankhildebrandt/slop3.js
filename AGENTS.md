@@ -29,13 +29,15 @@ Start with `slop3 show render/backend`. Keep the scene and quality settings comm
 
 For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL, GLSL or pass order.
 
-All 33 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
+All 36 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
 
 Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
 
 ## Compose WebGL 2 effects
 
 Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions, bolt, wet ground or rain impacts, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
+
+For a height map, include `heightfieldGlsl` once before slopes or terrain shadows. Append `heightNormalGlsl` to `heightSlopeGlsl` for unit normals. Pass the same base and spacing to both. See `demo/gl/ridge.ts` for snow. For atlas relief, share `tangentFrameGlsl` between parallax and normals. Keep the unshifted UV for derivatives. Compose `microDetailGlsl` before `surfaceDetailGlsl(layout)`. See `demo/gl/compass.ts`. For fireflies, share the swarm positions, pulse and clock between motion and lighting, as in `demo/gl/lotus.ts`.
 
 For crossing swells, use the same `seaPhasesGlsl` and wave parameters in both stages. Append `seaSlopeGlsl` only in fragments. Keep depth in world units. Use positive immersion for the underwater view, the distance along the ray for transmission and a vertical water column for absorption. `demo/gl/mantas.ts` shows the view from below and `demo/gl/tides.ts` uses a red depth chart.
 

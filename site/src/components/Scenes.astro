@@ -6,6 +6,9 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'ridge', control: 2, color: '#ffb477', alt: 'A vermilion paraglider banks over snow-covered ridges in the first light of day.' },
+  { id: 'compass', control: 1, color: '#edc781', alt: 'A red needle sweeps above a raised brass compass rose set into deep blue enamel.' },
+  { id: 'lotus', control: 1, color: '#b7ff81', alt: 'Fireflies circle a pink lotus and cast green reflections on lily pads above a misty pond.' },
   { id: 'morpho', control: 0, color: '#70eeff', alt: 'An electric blue butterfly opens its wings over coral petals and golden pollen in a sunlit forest.' },
   { id: 'rush', control: 3, color: '#ff987f', alt: 'Twin blue engines light up a banked racing circuit between skyscrapers at sunset.' },
   { id: 'vault', control: 3, color: '#ffcb76', alt: 'Sunlight cuts through a stained glass rose window and catches a brass armillary sphere in a vaulted hall.' },
@@ -49,7 +52,7 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Scroll to shift focus across a butterfly’s wings or race through the city. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
+    <p>Scroll to cover the peaks in snow, raise the brass on a compass or send fireflies across a pond. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {

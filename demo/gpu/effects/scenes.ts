@@ -38,6 +38,36 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  ridge: {
+    language: 'glsl', title: 'Alpenglow', start: 3.5,
+    dials: [
+      { label: 'Ridge height', value: 72, module: 'webgl/heightfield' },
+      { label: 'Sun angle', value: 32, module: 'webgl/terrain-shadows' },
+      { label: 'Snow cover', value: 73, module: 'webgl/ground-snow' },
+      { label: 'Bank', value: 60 },
+    ],
+    load: () => import('../../gl/ridge.js'),
+  },
+  compass: {
+    language: 'glsl', title: 'True north', start: 1.6,
+    dials: [
+      { label: 'Enamel', value: 84, module: 'webgl/atlas-tiles' },
+      { label: 'Engraving', value: 74, module: 'webgl/parallax' },
+      { label: 'Bevel', value: 67, module: 'webgl/tangent-normal' },
+      { label: 'Patina', value: 64, module: 'webgl/surface-detail' },
+    ],
+    load: () => import('../../gl/compass.js'),
+  },
+  lotus: {
+    language: 'glsl', title: 'Night bloom', start: 2.3,
+    dials: [
+      { label: 'Mist', value: 60, module: 'webgl/ground-mist' },
+      { label: 'Flight', value: 67, module: 'webgl/firefly-motion' },
+      { label: 'Glow', value: 80, module: 'webgl/firefly-light' },
+      { label: 'Petals', value: 80 },
+    ],
+    load: () => import('../../gl/lotus.js'),
+  },
   morpho: {
     language: 'glsl', title: 'Blue morpho', start: 2.4,
     dials: [
@@ -417,6 +447,13 @@ export const previewValues: Record<string, Record<number, number>> = {
   'webgl/motion-blur': { 1: 95, 3: 88 },
   'webgl/temporal-resolve': { 1: 5, 2: 100 },
   'webgl/depth-normals': { 0: 100, 3: 32 },
+  'webgl/terrain-shadows': { 0: 88, 1: 20 },
+  'webgl/ground-snow': { 2: 86 },
+  'webgl/parallax': { 1: 94 },
+  'webgl/tangent-normal': { 2: 90 },
+  'webgl/surface-detail': { 3: 96 },
+  'webgl/ground-mist': { 0: 96 },
+  'webgl/firefly-light': { 0: 38, 2: 98 },
   'webgl/contact-shadows': { 1: 100, 2: 30, 3: 22 },
   'webgl/indirect-light': { 2: 100, 3: 25 },
   'webgl/volumetric-light': { 3: 100 },

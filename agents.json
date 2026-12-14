@@ -842,6 +842,86 @@
       "example": "examples/webgl-volumetric-light.ts"
     },
     {
+      "import": "slop3.js/webgl/heightfield",
+      "exports": ["heightfieldGlsl", "heightSlopeGlsl", "heightNormalGlsl"],
+      "task": "Read packed elevations and reconstruct smooth terrain normals across a height map.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float. Store unsigned elevations in a linear RG8 texture, low byte in red. Clamp at both edges. Pass the signed base height to s3Height. Include heightfieldGlsl before heightSlopeGlsl. Stop there for central differences or append heightNormalGlsl for a normal. Give s3HeightNormal the texture dimensions, positive world spacing and an orthonormal world-to-view basis or mat3(1.) for Y-up world space.",
+      "example": "examples/webgl-heightfield.ts"
+    },
+    {
+      "import": "slop3.js/webgl/terrain-shadows",
+      "exports": ["heightfieldGlsl", "terrainShadowsGlsl"],
+      "task": "Trace sunlight over a height map to cast soft shadows from distant ridges.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float. Include heightfieldGlsl first. Give s3TerrainSun the RG8 elevation map, Y-up point with local XZ, direction toward the sun, strength in [0,1], sample counts, world extent, positive spacing, height offset and highest point. Units are metres. Multiply direct sun only.",
+      "example": "examples/webgl-terrain-shadows.ts"
+    },
+    {
+      "import": "slop3.js/webgl/ground-snow",
+      "exports": ["snowExposureGlsl", "groundSnowGlsl"],
+      "task": "Settle windblown snow on exposed slopes, leaving steep sides and sheltered surfaces clear.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float. Use s3SnowExposure in either stage with a roof height texture, world point, grid origin, dimensions in unit cells and off-grid exposure. Multiply s3SnowSlope(normal.y) by exposure. Pass XZ, that mask, cover and detail in [0,1] and the largest XZ derivative length to s3Snow. Mix the returned linear RGB by its alpha. The two sources are independent.",
+      "example": "examples/webgl-ground-snow.ts"
+    },
+    {
+      "import": "slop3.js/webgl/atlas-tiles",
+      "exports": ["atlasTilesGlsl", "tileTintGlsl"],
+      "task": "Repeat padded atlas tiles on merged faces and preserve fine grain when tinting them.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment with highp float. For a square atlas pass vec3(columns, tilePixels, borderPixels). Number tiles left to right from the top row. Use continuous local UVs with Y up and compute both gradients before branching. Apply s3TileWeight to fade to the distant albedo. The independent s3TileTint expects linear target RGB and the source mean luminance in alpha.",
+      "example": "examples/webgl-atlas-tiles.ts"
+    },
+    {
+      "import": "slop3.js/webgl/tangent-normal",
+      "exports": ["tangentFrameGlsl", "tangentNormalGlsl"],
+      "task": "Build a tangent frame from screen derivatives and restore a packed two-channel normal.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float. Pass the X and Y derivatives of unwrapped UV and position plus the unit surface normal to s3TangentFrame. Degenerate input returns zero tangents. s3TangentNormal accepts unsigned RG, a signed slope offset and a positive blend to include it in the reconstructed Z. Normalize after transforming to the shading space.",
+      "example": "examples/webgl-tangent-normal.ts"
+    },
+    {
+      "import": "slop3.js/webgl/parallax",
+      "exports": ["tangentFrameGlsl", "parallaxGlsl"],
+      "task": "Trace a view ray through a height texture without crossing the padding of an atlas tile.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment with highp float. Include tangentFrameGlsl first. Call s3Parallax with a packed atlas (alpha 1 at the surface and 128/255 in the deepest groove), original UV, camera-relative position and unit normal in one space. Supply positive tile width, depth and a nonnegative shift limit in UV units. Leave two padding texels unused. Compute the tangent basis from the original UV.",
+      "example": "examples/webgl-parallax.ts"
+    },
+    {
+      "import": "slop3.js/webgl/surface-detail",
+      "exports": ["microDetailGlsl", "surfaceDetailGlsl"],
+      "task": "Blend close-range color grain, normal slopes and roughness from one detail texture.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment with highp float. Include microDetailGlsl first. Generate surfaceDetailGlsl once with square atlas dimensions and optional slots per side (2–16) and fractional padding. In the detail map, the alpha byte at each tile coordinate selects a slot. Zero disables it. Supply the unpadded resolution. Use a repeating RGB grain texture at that width or a larger padded texture with gain and signed slopes centered at byte 128, roughness in alpha. Keep slot zero free for the lookup table.",
+      "example": "examples/webgl-surface-detail.ts"
+    },
+    {
+      "import": "slop3.js/webgl/ground-mist",
+      "exports": ["groundMistGlsl"],
+      "task": "Integrate drifting low fog along a view ray while respecting the local floor.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float. Supply red-channel floor heights and a repeating red noise map, Y-up eye and surface positions in metres, floor origin and positive XZ extent, drift, pattern period, amount and 1–6 samples. Zero steps disables the effect. Mix by the returned opacity. Store a high floor to exclude sheltered areas.",
+      "example": "examples/webgl-ground-mist.ts"
+    },
+    {
+      "import": "slop3.js/webgl/firefly-motion",
+      "exports": ["swarmCellsGlsl", "fireflyPulseGlsl", "fireflyMotionGlsl"],
+      "task": "Animate fireflies around swarm centres with canopy clearance and synchronized light pulses.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 in a vertex or fragment shader with highp float and int. Optionally use s3SwarmCell to load a local column and row from a square grid. Two consecutive BA pairs hold XYZ and strength. Use a stable seed in [0,1]³, time in seconds, floor height and habitat quality in RG and a roof height. Combine s3FireflyLife with distance fading. Share s3FireflyPulse with local lighting.",
+      "example": "examples/webgl-firefly-motion.ts"
+    },
+    {
+      "import": "slop3.js/webgl/firefly-light",
+      "exports": ["swarmCellsGlsl", "fireflyPulseGlsl", "fireflyGlowGlsl", "fireflyLightGlsl"],
+      "task": "Light nearby surfaces with the same pulses that animate the firefly swarm.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float and int. For one XYZ-strength swarm, include fireflyPulseGlsl before fireflyGlowGlsl. For a grid, add swarmCellsGlsl and fireflyLightGlsl. Supply a unit normal, camera, horizontal and vertical fade distances, first cell in grid coordinates, cells per side, cell width, seconds and strength. Use cells at least 5.7 metres wide, with centres in their middle half. Add the linear light to indirect diffuse.",
+      "example": "examples/webgl-firefly-light.ts"
+    },
+    {
       "import": "slop3.js/three/batches",
       "exports": ["StaticGeometry", "IndexedPass", "PulledGeometry"],
       "task": "Batch translated indexed meshes in a Three.js WebGPU scene.",

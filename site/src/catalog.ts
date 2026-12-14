@@ -7,7 +7,7 @@ const families = [
   { slug: 'materials', roots: ['materials'], title: 'Materials', detail: 'Procedural textures & PBR' },
   { slug: 'voxel', roots: ['voxel'], title: 'Voxel', detail: 'Surfaces & sections' },
   { slug: 'webgpu', roots: ['webgpu'], title: 'WebGPU', detail: 'Render passes & effects' },
-  { slug: 'webgl', roots: ['webgl'], title: 'WebGL 2', detail: 'GLSL cameras, light & water' },
+  { slug: 'webgl', roots: ['webgl'], title: 'WebGL 2', detail: 'GLSL terrain, light & water' },
   { slug: 'three', roots: ['three'], title: 'Three.js', detail: 'Cameras, shadows & GPU passes' },
 ]
 

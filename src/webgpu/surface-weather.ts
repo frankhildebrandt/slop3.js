@@ -1,5 +1,5 @@
 import { fieldSize, level } from './field-layout.js'
-import { tileUv, type TileRect } from './tile-layout.js'
+import { tileUv, type TileRect } from '../tile-layout.js'
 
 interface WeatherField {
   grid: number
