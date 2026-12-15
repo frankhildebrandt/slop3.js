@@ -86,3 +86,15 @@ test('invalid budgets and time steps leave active slots unchanged', () => {
   expect(() => slots.fade(NaN)).toThrow(RangeError)
   expect(slots.at(0)).toEqual({ source: lamp('a'), weight: 1 })
 })
+
+test('active keys track assigned slots through overflow, fade-out and budget shrink', () => {
+  const slots = new LightSlots<{ key: string }>(2)
+  slots.assign([lamp('a'), lamp('b'), lamp('c')], 2, true)
+  expect(slots.isLit('c')).toBe(false)
+  slots.assign([lamp('b')], 2, false)
+  expect(slots.at(0)?.weight).toBe(1)
+  expect(slots.isLit('a')).toBe(false)
+  slots.assign([lamp('c')], 1, false)
+  expect(slots.isLit('b')).toBe(false)
+  expect(slots.isLit('c')).toBe(true)
+})

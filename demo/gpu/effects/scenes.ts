@@ -39,6 +39,56 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  courier: {
+    title: 'Cloud Courier', start: 2.8,
+    dials: [
+      { label: 'Bank', value: 58, module: 'three/volume-box' },
+      { label: 'Storm front', value: 34, module: 'animation/cloud-decks' },
+      { label: 'Clouds', value: 76, module: 'render/nearest' },
+      { label: 'Sun trail', value: 65, module: 'geometry/strip-distance' },
+    ],
+    load: () => import('./courier.js'),
+  },
+  puddles: {
+    title: 'Rain Check', start: 1.82,
+    dials: [
+      { label: 'Wind', value: 43, module: 'animation/drift' },
+      { label: 'Rainfall', value: 75, module: 'three/particle-quads' },
+      { label: 'Street', value: 52, module: 'render/sample-window' },
+      { label: 'Puddles', value: 67, module: 'terrain/weather-grid' },
+    ],
+    load: () => import('./puddles.js'),
+  },
+  breach: {
+    title: 'Whale Song', start: 2.26,
+    dials: [
+      { label: 'Leap', value: 69, module: 'voxel/submersion' },
+      { label: 'Swell', value: 67, module: 'animation/sea-state' },
+      { label: 'Glitter', value: 68, module: 'three/ocean-plane' },
+      { label: 'Horizon', value: 43, module: 'terrain/border-strips' },
+    ],
+    load: () => import('./breach.js'),
+  },
+  lamplight: {
+    title: 'Mothlight', start: 3.15,
+    dials: [
+      { label: 'Orbit', value: 57, module: 'lighting/emitters' },
+      { label: 'Sparks', value: 74, module: 'geometry/fire-motes' },
+      { label: 'Wings', value: 73, module: 'three/point-sprites' },
+      { label: 'Wick', value: 85, module: 'lighting/packed-lights' },
+    ],
+    load: () => import('./lamplight.js'),
+  },
+  driftmine: {
+    title: 'Amethyst Express', start: 3.3,
+    dials: [
+      { label: 'Journey', value: 51, module: 'render/exchange' },
+      { label: 'Crystal seam', value: 64, module: 'voxel/column-window' },
+      { label: 'Cavern', value: 72, module: 'render/residency' },
+      { label: 'Headlamp', value: 84, module: 'lighting/field-plan' },
+    ],
+    load: () => import('./driftmine.js'),
+  },
   orbiter: {
     title: 'Pocket Orbit', start: 2.1,
     dials: [

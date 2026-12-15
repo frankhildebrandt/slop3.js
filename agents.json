@@ -74,6 +74,38 @@
       "example": "examples/render-cache.ts"
     },
     {
+      "import": "slop3.js/render/sample-window",
+      "exports": ["SampleWindow"],
+      "task": "Schedule grid refreshes for a moving eye and reuse the overlap when the world is unchanged.",
+      "requires": [],
+      "contract": "Pass integer XZ origins, seconds, a stable source and a mode for each channel set. Change revision on every edit, load and eviction. Change band for height-dependent samples. Apply each returned area in order. Without a revision, due refreshes rescan everything.",
+      "example": "examples/render-sample-window.ts"
+    },
+    {
+      "import": "slop3.js/render/nearest",
+      "exports": ["Nearest"],
+      "task": "Keep the closest items in a small draw budget with stable ties.",
+      "requires": [],
+      "contract": "Pass a nonnegative integer capacity and a distance function. The optional range is exclusive and uses the same units as the measure. Read the selected entries before the next query overwrites them.",
+      "example": "examples/render-nearest.ts"
+    },
+    {
+      "import": "slop3.js/render/residency",
+      "exports": ["Residency", "applyResidency"],
+      "task": "Transfer changed snapshots and retire worker entries outside the active set.",
+      "requires": [],
+      "contract": "Use one sender and one Map per ordered channel. Supply unique keys with per-key revisions and transfer fresh buffers only. Apply every packet in order, even for discarded results. Clear the sender after failed delivery or worker replacement.",
+      "example": "examples/render-residency.ts"
+    },
+    {
+      "import": "slop3.js/render/exchange",
+      "exports": ["Exchange"],
+      "task": "Trade a spare byte buffer with a worker without detaching the visible one.",
+      "requires": [],
+      "contract": "Begin with a whole attached Uint8Array and non-null context. Transfer only the returned pixels. Keep one request in flight. Swap only if finish returns a context. Retry malformed replies when idle and reset on cancellation.",
+      "example": "examples/render-exchange.ts"
+    },
+    {
       "import": "slop3.js/render/snapshots",
       "exports": ["SnapshotSender", "SnapshotReceiver"],
       "task": "Transfer immutable tile revisions to a worker once and evict by recency and bytes.",
@@ -120,6 +152,22 @@
       "requires": [],
       "contract": "Supply finite coordinate pairs with positive total length. Path2 copies them and measures cumulative offsets. at clamps distance and returns x, y, segment index, fraction t and distance. Pass true to wrap, adding the first point again to close the loop. Consecutive repeated points are skipped.",
       "example": "examples/geometry-path.ts"
+    },
+    {
+      "import": "slop3.js/geometry/strip-distance",
+      "exports": ["stripDistance"],
+      "task": "Measure the shortest distance from an eye to a horizontal strip at any heading.",
+      "requires": [],
+      "contract": "Subtract the strip center from the eye. Supply a unit east/south axis, half length along that axis and half width across it. The Y difference contributes even above the interior.",
+      "example": "examples/geometry-strip-distance.ts"
+    },
+    {
+      "import": "slop3.js/geometry/fire-motes",
+      "exports": ["FireMotes"],
+      "task": "Write deterministic point attributes for fire, torches, mist and luminous trails.",
+      "requires": [],
+      "contract": "Size by fire sources and supply a deterministic XYZ and salt sampler returning [0,1). Add groups from far to near. Shape stores seed, heading, variant and style. Draw count points. Clear before rebuilding and keep the arrays attached.",
+      "example": "examples/geometry-fire-motes.ts"
     },
     {
       "import": "slop3.js/geometry/offset-curve",
@@ -320,6 +368,30 @@
       "requires": [],
       "contract": "Create one cache per immutable column, including a border for nearby profile lookups. Return linear exposure in [0, 1]. Direct light uses the exact height. Diffuse samples share a floored Y cell. Water corners use the cell immediately below the surface and average only wet sources.",
       "example": "examples/lighting-sky-cache.ts"
+    },
+    {
+      "import": "slop3.js/lighting/emitters",
+      "exports": ["EmitterList"],
+      "task": "Rank light coverage and visible particle sources with independent budgets.",
+      "requires": [],
+      "contract": "Give every source a location, reach and particle flag. The optional rank receives squared distance. Lower ranks win. Particle order uses distance alone. Consume the two arrays before the next selection.",
+      "example": "examples/lighting-emitters.ts"
+    },
+    {
+      "import": "slop3.js/lighting/packed-lights",
+      "exports": ["PackedLights"],
+      "task": "Pack active point lights and carried lights and skip unchanged GPU uploads.",
+      "requires": [],
+      "contract": "Supply world positions, linear color, intensity, range, common decay and weights indexed by source slot. Upload data on true. Always read count, carried and decay. Each lamp takes two vec4s and each carried light one. Keep data attached.",
+      "example": "examples/lighting-packed-lights.ts"
+    },
+    {
+      "import": "slop3.js/lighting/field-plan",
+      "exports": ["FieldPlan"],
+      "task": "Align a light volume to focus chunks and skip rebuilds with identical inputs.",
+      "requires": [],
+      "contract": "Use positive integer chunk and volume dimensions. Call follow before changed. Refresh on edits, then compare in-bounds integer cell/tone pairs and ordered reachable columns. Handle one build at a time and reset after failure or replacement.",
+      "example": "examples/lighting-field-plan.ts"
     },
     {
       "import": "slop3.js/ranges",
@@ -1370,6 +1442,38 @@
       "example": "examples/three-column.ts"
     },
     {
+      "import": "slop3.js/three/particle-quads",
+      "exports": ["particleQuads"],
+      "task": "Instance a seeded weather layer on a single camera-facing quad.",
+      "requires": ["three r183"],
+      "contract": "Supply a shared float XYZ array or a capacity and seed per scalar. Set instanceCount up to capacity. The clockwise corners expect an inverted view axis. Dispose geometry after its last draw.",
+      "example": "examples/three-particle-quads.ts"
+    },
+    {
+      "import": "slop3.js/three/volume-box",
+      "exports": ["VolumeBox"],
+      "task": "Keep an oriented volume mesh and its ray-march uniforms in sync.",
+      "requires": ["three r183"],
+      "contract": "Supply a centered two-unit cube under an identity parent. Use world XZ, base Y, full height, horizontal half extents and a unit east/south axis. Bind the live vectors once. The caller owns the mesh.",
+      "example": "examples/three-volume-box.ts"
+    },
+    {
+      "import": "slop3.js/three/ocean-plane",
+      "exports": ["oceanPlane"],
+      "task": "Build a tessellated XZ water plane with depth, flow, swell and skylight attributes.",
+      "requires": ["three r183"],
+      "contract": "Supply positive integer cells per side and nonnegative depth. Scale the unit plane along X and Z. Depth is negative, water starts still and fully lit. Dispose shared geometry once after all draws.",
+      "example": "examples/three-ocean-plane.ts"
+    },
+    {
+      "import": "slop3.js/three/point-sprites",
+      "exports": ["PointSprites"],
+      "task": "Expand point attributes into reusable instanced quads with partial updates.",
+      "requires": ["three r183"],
+      "contract": "Use fixed, separate non-indexed point attributes of equal length. Position maps to center. Mark edited source attributes dirty, set a draw range starting at zero and call sync before drawing. Dispose the quad separately from the source.",
+      "example": "examples/three-point-sprites.ts"
+    },
+    {
       "import": "slop3.js/three/section-view",
       "exports": ["SectionView"],
       "task": "Switch loaded terrain between Three meshes and a native section renderer.",
@@ -1520,6 +1624,30 @@
       "requires": [],
       "contract": "Keep one WindFrame per continuous trajectory. Pass a maximum turn speed in radians per second. Call sample with a unit XZ heading, seconds and an XZ anchor. Supply a second anchor while blending a mirrored field. Use the returned direction and offsets for both surface displacement and buoyancy. Reset after a cut.",
       "example": "examples/animation-wind-frame.ts"
+    },
+    {
+      "import": "slop3.js/animation/drift",
+      "exports": ["Drift"],
+      "task": "Integrate horizontal wind without a jump after a paused frame.",
+      "requires": [],
+      "contract": "Pass absolute seconds and east/south velocity. The first sample and negative steps add nothing. Reuse one instance per clock. Read the cumulative offsets after each update.",
+      "example": "examples/animation-drift.ts"
+    },
+    {
+      "import": "slop3.js/animation/cloud-decks",
+      "exports": ["CloudDecks"],
+      "task": "Lower and thicken two cloud layers as a weather front approaches.",
+      "requires": [],
+      "contract": "Supply cloud, rain, snow and storm strengths in [0,1] and a positive world scale per meter. Read base, thickness, cover and weight before the next sample reuses the pair.",
+      "example": "examples/animation-cloud-decks.ts"
+    },
+    {
+      "import": "slop3.js/animation/sea-state",
+      "exports": ["seaState"],
+      "task": "Turn wind, rain and storms into swell, wave phases and foam.",
+      "requires": [],
+      "contract": "Use normalized weather strengths, horizontal velocity and seconds. Supply peak swell in world units. Treat returned vectors as read-only and apply any accumulated drift separately.",
+      "example": "examples/animation-sea-state.ts"
     },
     {
       "import": "slop3.js/animation/buoyancy",
@@ -1682,6 +1810,22 @@
       "example": "examples/terrain-mist-floor.ts"
     },
     {
+      "import": "slop3.js/terrain/weather-grid",
+      "exports": ["WeatherGrid"],
+      "task": "Slide a precipitation roof, heat mask and optional ground channels across a voxel world.",
+      "requires": [],
+      "contract": "Sample a square row-major grid from integer XZ minima. Omit both deltas on the first scan or after an edit. For shifts pass new minus old origins. Floor writes must update RG in a persistent RGBA Float32Array. BA stay in place. Upload only after a scan.",
+      "example": "examples/terrain-weather-grid.ts"
+    },
+    {
+      "import": "slop3.js/terrain/border-strips",
+      "exports": ["BorderStrips"],
+      "task": "Cover open terrain around loaded tiles with four non-overlapping rectangles.",
+      "requires": [],
+      "contract": "Fit equal squares using minimum world XZ corners when coverage changes. Layout uses a floored center and radius. Read west, east, north and south slots before the next layout. Missing slots are empty. Disable the cutout to fill the square.",
+      "example": "examples/terrain-border-strips.ts"
+    },
+    {
       "import": "slop3.js/voxel/ray",
       "exports": ["firstVoxel"],
       "task": "Find the first solid cell on a finite ray.",
@@ -1752,6 +1896,22 @@
       "requires": [],
       "contract": "Give size, nonnegative waterline, column cells in X-Z-Y order, neighbours at −X, +X, −Z, +Z, ascending section indices, eye height and band radius in layers. Returns descending lists. Call nearLayer after a height change to identify deferred work.",
       "example": "examples/voxel-skyline.ts"
+    },
+    {
+      "import": "slop3.js/voxel/submersion",
+      "exports": ["liquidSurface"],
+      "task": "Find the fractional surface above a submerged camera in a voxel liquid.",
+      "requires": [],
+      "contract": "Call inside a liquid with a bounded number of cells to climb. Classify cell IDs and return the surface height within the top cell at fractional XZ. A dry final cell returns the input Y.",
+      "example": "examples/voxel-submersion.ts"
+    },
+    {
+      "import": "slop3.js/voxel/column-window",
+      "exports": ["columnWindow"],
+      "task": "Read a bounded voxel region across signed column coordinates without per-cell key lookups.",
+      "requires": [],
+      "contract": "Supply integer XZ minima, width, optional depth and column side. Resolve columns once. The sampler receives a column or undefined, local XZ and absolute Y. Rebuild after column replacement.",
+      "example": "examples/voxel-column-window.ts"
     },
     {
       "import": "slop3.js/voxel/neighborhood",

@@ -19,6 +19,7 @@ export function litRank<T extends { key: string }>(slots: LightSlots<T>, key: st
  */
 export class LightSlots<T extends { key: string }> {
   private readonly slots: (Slot<T> | undefined)[] = []
+  private readonly active = new Set<string>()
   readonly weights: Float32Array<ArrayBuffer>
 
   constructor(capacity: number) {
@@ -28,7 +29,7 @@ export class LightSlots<T extends { key: string }> {
 
   /** Whether a lamp shines or fades in right now. */
   isLit(key: string) {
-    return this.slots.some(slot => slot?.target === 1 && slot.source.key === key)
+    return this.active.has(key)
   }
 
   /** The lamp in a slot and its eased weight, or undefined for a dark slot. */
@@ -59,6 +60,8 @@ export class LightSlots<T extends { key: string }> {
       if (index === undefined) break
       this.slots[index] = { source, weight: 0, target: 1 }
     }
+    this.active.clear()
+    for (const slot of this.slots) if (slot?.target) this.active.add(slot.source.key)
     if (snap) this.fade(Infinity)
     else this.publish()
   }

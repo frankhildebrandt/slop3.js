@@ -40,3 +40,11 @@ export type Paint<T, L> = (color: T | 'screen' | null, layers: L[], depth?: T) =
 export type Draw<T, L> = (paint: Paint<T, L>) => void
 export type Resize<T, L> = (width: number, height: number) => Draw<T, L>
 export type Compose = <R, T extends R, L>(stage: Stage<R, T, L>) => Promise<Resize<T, L>>
+
+/** Share one depth attachment across all layers of a miniature. The stage owns it until resize. */
+export function depthScene<R, T extends R, L>(stage: Stage<R, T, L>, layers: L[]): Resize<T, L> {
+  return (width, height) => {
+    const depth = stage.target(width, height, 'depth32float')
+    return draw => draw('screen', layers, depth)
+  }
+}

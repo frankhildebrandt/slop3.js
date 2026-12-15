@@ -19,6 +19,16 @@ Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --p
 
 Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU and WebGL 2. See the README for setup.
 
+## Animate weather and light
+
+Pair `render/sample-window` and `terrain/weather-grid` per camera. Advance the world revision on loads, evictions and edits. Switch mode when activating another channel. Apply shifts in order and upload only after a scan. Feed `animation/drift` absolute seconds. Seed `three/particle-quads` once. Rank `animation/cloud-decks` by `geometry/strip-distance` with `render/nearest` and share the vectors from `three/volume-box`.
+
+Refit `terrain/border-strips` whenever a tile moves, loads or leaves. Use the nonempty strips to place a shared `three/ocean-plane`. Drive the water with `animation/sea-state` and locate the top liquid cell with `voxel/submersion`.
+
+Give `lighting/emitters` a separate particle radius. Write `geometry/fire-motes` back to front. Before drawing `three/point-sprites`, mark edited attributes dirty and sync the active prefix. Use `lighting/packed-lights` to skip unchanged uploads. Always publish counts and decay.
+
+Use `lighting/field-plan` with ordered column revisions. For one ordered worker, pair `render/residency` with `voxel/column-window`. Send only fresh snapshots and the spare from `render/exchange`. Keep the front attached until acceptance. On a lost packet clear sender residency and reset both the exchange and plan. See the weather and field guides in README.md.
+
 ## Stream voxel sections
 
 Use `render/tile-order` for stable focus movement and `render/publication` for groups of edits. Pair one `render/snapshots` sender and receiver per ordered worker channel. Transfer only a packet's buffers. Drop both endpoints after a lost packet. Keep independent `voxel/packing` records inside `render/cache` for later reuse.
@@ -85,7 +95,7 @@ Start with `slop3 show render/backend`. Keep the scene and quality settings comm
 
 For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL, GLSL or pass order.
 
-All 62 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
+All 67 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
 
 Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
 

@@ -10,6 +10,16 @@ export function hasRendererChoice(recipe: { requires: readonly string[], exports
 }
 
 const titles: Record<string, string> = {
+  'animation/drift': 'Wind Drift', 'render/sample-window': 'Sample Window',
+  'terrain/weather-grid': 'Weather Grid', 'three/particle-quads': 'Particle Quads',
+  'animation/cloud-decks': 'Cloud Decks', 'geometry/strip-distance': 'Strip Distance',
+  'render/nearest': 'Nearest Items', 'three/volume-box': 'Volume Box',
+  'animation/sea-state': 'Sea State', 'voxel/submersion': 'Liquid Surface',
+  'terrain/border-strips': 'Border Strips', 'three/ocean-plane': 'Ocean Plane',
+  'lighting/emitters': 'Emitter Ranking', 'geometry/fire-motes': 'Fire Motes',
+  'three/point-sprites': 'Point Sprites', 'lighting/packed-lights': 'Packed Lights',
+  'voxel/column-window': 'Column Window', 'render/residency': 'Worker Residency',
+  'render/exchange': 'Buffer Exchange', 'lighting/field-plan': 'Light Field Plan',
   'render/tile-order': 'Tile Order', 'render/publication': 'Group Publication',
   'render/snapshots': 'Worker Snapshots', 'render/cache': 'Budget Cache',
   'voxel/packing': 'Voxel Packing', 'voxel/layers': 'Visible Layers',

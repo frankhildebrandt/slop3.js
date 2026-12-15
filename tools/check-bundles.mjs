@@ -8,6 +8,7 @@ const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
   'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets',
+  'three/volume-box', 'three/ocean-plane',
   'three/column', 'three/trees', 'three/blades', 'three/regions', 'three/coverage', 'three/shadow-focus', 'three/spans', 'three/particle-instances',
   'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
 
@@ -46,6 +47,10 @@ async function measure(path, symbols, excludedFunctions = []) {
   if (publicThree.has(subpath)) {
     assert.deepEqual(chunk.imports, ['three'])
     assert.deepEqual(files, [subpath + '.js'])
+  }
+  if (subpath === 'three/particle-quads' || subpath === 'three/point-sprites') {
+    assert.deepEqual(chunk.imports, ['three'])
+    assert.deepEqual(files.toSorted(), [subpath + '.js', 'three/sprite-quad.js'])
   }
   if (subpath === 'three/terrain-geometry') {
     assert.deepEqual(chunk.imports, ['three'])
@@ -127,6 +132,9 @@ for (const item of modules) {
   }
   if (path === 'voxel/block-faces') assert.deepEqual(files.toSorted(), ['voxel/block-faces.js', 'voxel/tile-atlas.js'])
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
+    'animation/cloud-decks', 'animation/drift', 'animation/sea-state', 'geometry/fire-motes', 'geometry/strip-distance',
+    'render/exchange', 'render/nearest', 'render/residency', 'render/sample-window', 'lighting/emitters',
+    'lighting/field-plan', 'lighting/packed-lights', 'voxel/column-window', 'voxel/submersion',
     'render/tile-order', 'render/publication', 'render/snapshots', 'render/cache', 'lighting/mesh', 'lighting/sky-cache',
     'voxel/packing', 'voxel/layers', 'voxel/skyline', 'voxel/neighborhood', 'voxel/occlusion', 'voxel/face-mask',
     'voxel/water-vertices', 'voxel/water-mesh', 'geometry/canopy', 'render/jobs', 'voxel/edits', 'voxel/greedy', 'voxel/atlas-mesh',
