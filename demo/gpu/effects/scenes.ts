@@ -39,6 +39,56 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  orbiter: {
+    title: 'Pocket Orbit', start: 2.1,
+    dials: [
+      { label: 'Assembly', value: 86, module: 'voxel/layers' },
+      { label: 'Spin', value: 54, module: 'voxel/packing' },
+      { label: 'Eclipse', value: 42, module: 'voxel/occlusion' },
+      { label: 'Thrusters', value: 76, module: 'voxel/face-mask' },
+    ],
+    load: () => import('./orbiter.js'),
+  },
+  cenote: {
+    title: 'Opal Springs', start: 3.71,
+    dials: [
+      { label: 'Cascade', value: 68, module: 'voxel/water-mesh' },
+      { label: 'Current', value: 57, module: 'voxel/water-vertices' },
+      { label: 'Limestone', value: 63, module: 'voxel/block-faces' },
+      { label: 'Orbit', value: 54, module: 'voxel/neighborhood' },
+    ],
+    load: () => import('./cenote.js'),
+  },
+  koi: {
+    title: 'Gilded Current', start: 1.75,
+    dials: [
+      { label: 'Ripple', value: 65, module: 'render/tile-order' },
+      { label: 'Assembly', value: 88, module: 'render/publication' },
+      { label: 'Patina', value: 52, module: 'render/snapshots' },
+      { label: 'Gold', value: 75, module: 'render/cache' },
+    ],
+    load: () => import('./koi.js'),
+  },
+  cypress: {
+    title: 'Path of Fireflies', start: 2.82,
+    dials: [
+      { label: 'Mist', value: 51, module: 'terrain/mist-floor' },
+      { label: 'Moonlight', value: 73, module: 'lighting/sky-cache' },
+      { label: 'Lanterns', value: 80, module: 'lighting/mesh' },
+      { label: 'Passage', value: 42, module: 'voxel/skyline' },
+    ],
+    load: () => import('./cypress.js'),
+  },
+  prism: {
+    title: 'Pulse Array', start: 2.65,
+    dials: [
+      { label: 'Twist', value: 76, module: 'three/instance-storage' },
+      { label: 'Pitch', value: 51, module: 'three/column' },
+      { label: 'Aperture', value: 62, module: 'three/section-view' },
+      { label: 'Spectrum', value: 52, module: 'three/terrain-geometry' },
+    ],
+    load: () => import('./prism.js'),
+  },
   atoll: {
     title: 'Amber Atoll', start: 3.2,
     dials: [

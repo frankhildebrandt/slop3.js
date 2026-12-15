@@ -29,7 +29,31 @@ function webgl(slug: string, icon: Icon, scene: string): Entry {
   }
 }
 
+function study(id: string, group: Entry['group'], icon: Icon, load: Entry['load']): Entry {
+  return { id, group, icon, title: moduleTitle(id), description: recipe({ id }).task, load }
+}
+
 export const demos: Entry[] = [
+  study('render/tile-order', 'Core', 'pipelines', () => import('./studies/render-tile-order.js')),
+  study('render/publication', 'Core', 'batches', () => import('./studies/render-publication.js')),
+  study('render/snapshots', 'Core', 'uploads', () => import('./studies/render-snapshots.js')),
+  study('render/cache', 'Core', 'reuse', () => import('./studies/render-cache.js')),
+  study('voxel/packing', 'Voxel', 'volume', () => import('./studies/voxel-packing.js')),
+  study('voxel/layers', 'Voxel', 'layers', () => import('./studies/voxel-layers.js')),
+  study('voxel/skyline', 'Voxel', 'levels', () => import('./studies/voxel-skyline.js')),
+  study('voxel/neighborhood', 'Voxel', 'nodes', () => import('./studies/voxel-neighborhood.js')),
+  study('voxel/occlusion', 'Voxel', 'hidden', () => import('./studies/voxel-occlusion.js')),
+  study('voxel/face-mask', 'Voxel', 'cells', () => import('./studies/voxel-face-mask.js')),
+  study('voxel/block-faces', 'Voxel', 'surfaces', () => import('./studies/voxel-block-faces.js')),
+  study('voxel/water-vertices', 'Voxel', 'waves', () => import('./studies/voxel-water-vertices.js')),
+  study('voxel/water-mesh', 'Voxel', 'ramp', () => import('./studies/voxel-water-mesh.js')),
+  study('lighting/mesh', 'Core', 'shadow', () => import('./studies/lighting-mesh.js')),
+  study('lighting/sky-cache', 'Core', 'sky', () => import('./studies/lighting-sky-cache.js')),
+  study('terrain/mist-floor', 'Terrain', 'clouds', () => import('./studies/terrain-mist-floor.js')),
+  study('three/column', 'Three.js', 'sections', () => import('./studies/three-column.js')),
+  study('three/section-view', 'Three.js', 'eye', () => import('./studies/three-section-view.js')),
+  study('three/terrain-geometry', 'Three.js', 'geometry', () => import('./studies/three-terrain-geometry.js')),
+  study('three/instance-storage', 'Three.js', 'matrix', () => import('./gpu/effects/demo.js').then(m => m.effect('prism', 'three/instance-storage'))),
   {
     id: 'render/backend', group: 'Core', title: 'Backend', icon: 'pipelines',
     description: 'Simulate adapter availability and device loss. Trace the selected route to the screen.',

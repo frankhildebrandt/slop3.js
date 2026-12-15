@@ -1,16 +1,11 @@
 import type { Bounds, Point3 } from '../frustum.js'
 import { positionBounds } from '../geometry/position-bounds.js'
+import { tileStride, type TileAtlas } from './tile-atlas.js'
 import type { CubeFace } from './cube-faces.js'
 
+export type { TileAtlas } from './tile-atlas.js'
 export { cubeFaces, type CubeFace } from './cube-faces.js'
 export const quadUV: readonly (readonly [number, number])[] = [[0, 0], [1, 0], [1, 1], [0, 1]]
-
-/** Square grid of square tiles. The gutter is the padding on each side, in pixels. */
-export interface TileAtlas {
-  tilesPerSide: number
-  tileSize: number
-  gutter?: number
-}
 
 /** Local indexed triangles ready for VoxelVertices.pack and MeshBatches.upload. */
 export interface SurfaceMesh {
@@ -37,12 +32,10 @@ export class SurfaceBuffer {
 
   constructor(private readonly faces: readonly CubeFace[],
     { tilesPerSide, tileSize, gutter = 0 }: TileAtlas = { tilesPerSide: 1, tileSize: 1 }) {
-    if (!Number.isSafeInteger(tilesPerSide) || tilesPerSide < 1 || !Number.isSafeInteger(tileSize) || tileSize < 1 ||
-      !Number.isSafeInteger(gutter) || gutter < 0) throw new RangeError('Invalid tile atlas dimensions.')
     this.tilesPerSide = tilesPerSide
     this.tileSize = tileSize
     this.gutter = gutter
-    this.stride = tileSize + 2 * gutter
+    this.stride = tileStride(tilesPerSide, tileSize, gutter)
     this.size = tilesPerSide * this.stride
   }
 

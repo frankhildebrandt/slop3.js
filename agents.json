@@ -50,6 +50,38 @@
       "example": "examples/render-jobs.ts"
     },
     {
+      "import": "slop3.js/render/tile-order",
+      "exports": ["TileOrder"],
+      "task": "Prioritize a moving window of tiles along a camera path without sorting every step.",
+      "requires": [],
+      "contract": "Pass row-major input, the first tile relative to the eye and a positive row width. Give look-ahead in tile units. The result is a new array with stable ties. Reuse the instance while moving. Only indices are retained.",
+      "example": "examples/render-tile-order.ts"
+    },
+    {
+      "import": "slop3.js/render/publication",
+      "exports": ["Publication"],
+      "task": "Show replacements for connected tiles together to prevent visible cracks.",
+      "requires": [],
+      "contract": "Use a stable object per tile. Advance its revision before sending work. Join visible neighbours before accepting results. Unload retired tiles and stop forwarding their messages. Publication calls the callback synchronously for each member once the joined group is ready.",
+      "example": "examples/render-publication.ts"
+    },
+    {
+      "import": "slop3.js/render/cache",
+      "exports": ["BudgetCache"],
+      "task": "Keep frequently used CPU results within separate byte and entry limits.",
+      "requires": [],
+      "contract": "Give a positive capacity and a nonnegative byte limit. Supply the payload cost on set. A value over budget returns false without replacing an existing value. Reads refresh recency. Values stay by reference, with no disposal callback.",
+      "example": "examples/render-cache.ts"
+    },
+    {
+      "import": "slop3.js/render/snapshots",
+      "exports": ["SnapshotSender", "SnapshotReceiver"],
+      "task": "Transfer immutable tile revisions to a worker once and evict by recency and bytes.",
+      "requires": [],
+      "contract": "Use one sender and receiver per reliable, ordered channel. Use unique revision IDs, undefined for holes and independent buffers per value. Transfer each returned buffers list with its message. Resolve once in order. Replace both endpoints after a lost message or worker replacement. Use prepareFrom to select revisions directly from the source objects.",
+      "example": "examples/render-snapshots.ts"
+    },
+    {
       "import": "slop3.js/animation/spring",
       "exports": ["Spring"],
       "task": "Animate a scalar such as a camera angle or an exploded view with continuous velocity when the target changes.",
@@ -272,6 +304,22 @@
       "requires": [],
       "contract": "Supply integer cells, a field origin, positive integer width, optional depth and chunk size in cells. Return the source reach as a nonnegative integer. Results are unique chunk coordinates [x, z] ordered by z then x. Coverage uses horizontal Manhattan distance strictly below reach across each overlapping chunk.",
       "example": "examples/lighting-columns.ts"
+    },
+    {
+      "import": "slop3.js/lighting/mesh",
+      "exports": ["meshLight"],
+      "task": "Bake skylight bytes on indexed solid faces, water walls and ramp tops.",
+      "requires": [],
+      "contract": "Pass local XYZ positions, unit normals, triangle indices, world base Y and a sampler in [0, 1]. Use separate vertices for differently lit faces. Set liquid for inward-facing side samples and shared waterCorner lighting on the top grid.",
+      "example": "examples/lighting-mesh.ts"
+    },
+    {
+      "import": "slop3.js/lighting/sky-cache",
+      "exports": ["SkyCache"],
+      "task": "Cache sky profiles, local diffuse light and wet surface corners while lighting a section.",
+      "requires": [],
+      "contract": "Create one cache per immutable column, including a border for nearby profile lookups. Return linear exposure in [0, 1]. Direct light uses the exact height. Diffuse samples share a floored Y cell. Water corners use the cell immediately below the surface and average only wet sources.",
+      "example": "examples/lighting-sky-cache.ts"
     },
     {
       "import": "slop3.js/ranges",
@@ -1314,6 +1362,38 @@
       "example": "examples/three-trees.ts"
     },
     {
+      "import": "slop3.js/three/column",
+      "exports": ["StreamColumn"],
+      "task": "Detach distant columns, skip static world transforms and retain animated layers.",
+      "requires": ["three r183"],
+      "contract": "Use fixed world XZ coordinates and a stationary parent group. Create layers at local Y, passing true for moving descendants. Call updateVisibility after range changes. Mark matrixWorldNeedsUpdate for static edits after the initial traversal.",
+      "example": "examples/three-column.ts"
+    },
+    {
+      "import": "slop3.js/three/section-view",
+      "exports": ["SectionView"],
+      "task": "Switch loaded terrain between Three meshes and a native section renderer.",
+      "requires": ["three r183"],
+      "contract": "Register one CPU record per layer under root → column → layer. create must return a mesh with exclusive geometry. Keep materials caller-owned. Call refresh before drawing from the reused visible array. Switching or disposing releases records via remove on the outgoing native renderer.",
+      "example": "examples/three-section-view.ts"
+    },
+    {
+      "import": "slop3.js/three/terrain-geometry",
+      "exports": ["TerrainGeometry", "terrainLayout"],
+      "task": "Expose lit land and water meshes as Three.js geometry with a matching WebGPU layout.",
+      "requires": ["three r183"],
+      "contract": "Pass packed SurfaceMesh arrays with optional per-vertex skylight bytes. Water needs depth floats, three flow floats and one swell byte per vertex. Feed terrainLayout to GeometryViews for float sharing. Dispose the source after its last draw.",
+      "example": "examples/three-terrain-geometry.ts"
+    },
+    {
+      "import": "slop3.js/three/instance-storage",
+      "exports": ["InstanceStorage"],
+      "task": "Reuse WebGPU storage views for fixed instance transforms across camera passes.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Pass StorageInstancedBufferAttribute and use one cache per Three WebGPU backend. Omit the backend only for CPU staging or external buffer ownership. Supply raw, non-normalized attributes with one value per instance. Pass a material only if the last referencing model should dispose it. Disposing a model geometry releases its references. Dispose the cache before retiring the backend.",
+      "example": "examples/three-instance-storage.ts"
+    },
+    {
       "import": "slop3.js/three/blades",
       "exports": ["bladeGeometry"],
       "task": "Bind packed grass rows to a segmented Three.js blade strip without copying the instance stream.",
@@ -1594,6 +1674,14 @@
       "example": "examples/terrain-grass.ts"
     },
     {
+      "import": "slop3.js/terrain/mist-floor",
+      "exports": ["MistFloor"],
+      "task": "Derive ground mist and sheltered insect habitat below a voxel canopy.",
+      "requires": [],
+      "contract": "Return the natural floor height or undefined for an unloaded cell. Set the habitat flag to scan for dry shelter, or just the final scan flag for detailed fog. Share the RGBA Float32Array with a texture. R holds floor or maxY for occlusion, G holds 0, 0.25 or 1.",
+      "example": "examples/terrain-mist-floor.ts"
+    },
+    {
       "import": "slop3.js/voxel/ray",
       "exports": ["firstVoxel"],
       "task": "Find the first solid cell on a finite ray.",
@@ -1640,6 +1728,78 @@
       "requires": [],
       "contract": "Supply a row-major RGB byte palette and a square tile count per side from 1 to 256. Append a quad with brightness in [0, 1] or a local indexed surface with normalized UVs, signed byte normals and red-channel shading. The first tile is at the top left. pack returns six independently transferable buffers including Uint32 indices.",
       "example": "examples/voxel-atlas-mesh.ts"
+    },
+    {
+      "import": "slop3.js/voxel/packing",
+      "exports": ["VoxelPacker"],
+      "task": "Compress runs of identical 16-bit cells while keeping empty headroom implicit.",
+      "requires": [],
+      "contract": "Reuse the packer. The optional scratch budget is in 16-bit words. Pass a prefix length to omit trailing zeros. Records store the original capacity and own their arrays. Only unpack trusted records, as capacity controls allocation.",
+      "example": "examples/voxel-packing.ts"
+    },
+    {
+      "import": "slop3.js/voxel/layers",
+      "exports": ["visibleLayers"],
+      "task": "Find the dense, edited and submerged layers that may require a mesh.",
+      "requires": [],
+      "contract": "Supply a positive section side, lower Y limit, occlusion table and X-fastest, then Z, then Y cells with zero for air. A bare array covers only nonnegative Y. An object adds solid ground below zero, signed section keys and optional floor heights. Include the surrounding columns to keep cliff faces.",
+      "example": "examples/voxel-layers.ts"
+    },
+    {
+      "import": "slop3.js/voxel/skyline",
+      "exports": ["skylineLayers", "nearLayer"],
+      "task": "Prioritize surfaces and the camera height band while deferring deeper meshes.",
+      "requires": [],
+      "contract": "Give size, nonnegative waterline, column cells in X-Z-Y order, neighbours at −X, +X, −Z, +Z, ascending section indices, eye height and band radius in layers. Returns descending lists. Call nearLayer after a height change to identify deferred work.",
+      "example": "examples/voxel-skyline.ts"
+    },
+    {
+      "import": "slop3.js/voxel/neighborhood",
+      "exports": ["neighborAt", "neighborhood"],
+      "task": "Read across voxel column boundaries with a fast path for dense center cells.",
+      "requires": [],
+      "contract": "Use integer local coordinates and equal sides. Give neighbours in −X, +X, −Z, +Z, then four diagonals in X-fastest order. Dense cells start at Y zero. Optional local limits have exclusive maxima. The sampler handles missing or sparse cells. Retain the columns while using the reader.",
+      "example": "examples/voxel-neighborhood.ts"
+    },
+    {
+      "import": "slop3.js/voxel/occlusion",
+      "exports": ["SectionOcclusion"],
+      "task": "Skip empty or enclosed voxel sections and identify the outer sides of solid ones.",
+      "requires": [],
+      "contract": "Give a positive side and a byte table marking full occluders. Zero cells are air. Use a cell offset and world Y base. Set dense only for a full column with Y zero at index zero. The read function takes local XZ and world Y. Undefined means mixed. Bits are −X, +X, −Z, +Z, +Y, −Y.",
+      "example": "examples/voxel-occlusion.ts"
+    },
+    {
+      "import": "slop3.js/voxel/face-mask",
+      "exports": ["FaceMask"],
+      "task": "Reject hidden faces inside dense sections using cached boundary flags and an occluder table.",
+      "requires": [],
+      "contract": "Build once per section side. Only mark unconditional blockers. Index cells in X-Z-Y order. Pass absolute and section-local indices followed by the current material's blocker table. Bits run −X, +X, −Z, +Z, +Y, −Y. The optional keep mask preserves custom boundaries such as low liquid surfaces. Resolve marked edges against adjacent columns.",
+      "example": "examples/voxel-face-mask.ts"
+    },
+    {
+      "import": "slop3.js/voxel/block-faces",
+      "exports": ["BlockFaces"],
+      "task": "Emit textured cube faces with corner tints, aligned grain and optional sloped caps.",
+      "requires": [],
+      "contract": "Append four-corner unit faces to a SurfaceBuffer. Keep the tint grid in local X + Z × side order, brightness in [0, 1], and heights in NW, NE, SW, SE order. A center height splits the top into four triangles.",
+      "example": "examples/voxel-block-faces.ts"
+    },
+    {
+      "import": "slop3.js/voxel/water-vertices",
+      "exports": ["WaterVertices"],
+      "task": "Share height, optical depth, normalized current and splash between water cells.",
+      "requires": [],
+      "contract": "Use a fresh cache for each immutable square column. Read a one-cell border, return heights in [0, 1] and zero for dry cells. Query integer corners from 0 through size. The depth scan stops at minY or once maxDepth is reached. A zero partial corner inherits optics from below.",
+      "example": "examples/voxel-water-vertices.ts"
+    },
+    {
+      "import": "slop3.js/voxel/water-mesh",
+      "exports": ["WaterMesh"],
+      "task": "Pack water ramps, swell weights and per-vertex optics for a voxel section.",
+      "requires": [],
+      "contract": "Pass a fresh empty SurfaceBuffer, an untinted BlockFaces writer and a shared corner sampler. Append exposed faces with local XZ, absolute Y and the cell height. Return swell bytes in [0, 255]. A supported wall sets the third flow component to -1. Pack once per section.",
+      "example": "examples/voxel-water-mesh.ts"
     },
     {
       "import": "slop3.js/webgpu/terrain-blend",

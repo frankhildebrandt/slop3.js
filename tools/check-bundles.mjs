@@ -8,7 +8,7 @@ const entry = 'virtual:slop3-consumer'
 const webgpuThree = new Set(['three/directional-shadows', 'three/fullscreen-passes', 'three/sky-probe'])
 const publicThree = new Set(['three/box-culling', 'three/geometry-views', 'three/planar-reflection', 'three/sky-harmonics',
   'three/surface-geometry', 'three/temporal-camera', 'three/shader-feature', 'three/detail-textures', 'three/morph-targets',
-  'three/trees', 'three/blades', 'three/regions', 'three/coverage', 'three/shadow-focus', 'three/spans', 'three/particle-instances',
+  'three/column', 'three/trees', 'three/blades', 'three/regions', 'three/coverage', 'three/shadow-focus', 'three/spans', 'three/particle-instances',
   'three/reshape', 'three/bind-bounds', 'three/skin-geometry', 'three/skeleton'])
 
 /** Bundle one public import like an application. Count only the chosen adapter, leaving its optional peer external. */
@@ -45,6 +45,14 @@ async function measure(path, symbols, excludedFunctions = []) {
   }
   if (publicThree.has(subpath)) {
     assert.deepEqual(chunk.imports, ['three'])
+    assert.deepEqual(files, [subpath + '.js'])
+  }
+  if (subpath === 'three/terrain-geometry') {
+    assert.deepEqual(chunk.imports, ['three'])
+    assert.deepEqual(files.toSorted(), ['three/surface-geometry.js', 'three/terrain-geometry.js'])
+  }
+  if (subpath === 'three/section-view' || subpath === 'three/instance-storage') {
+    assert.deepEqual(chunk.imports, [])
     assert.deepEqual(files, [subpath + '.js'])
   }
   if (subpath === 'three/assembly') {
@@ -117,8 +125,11 @@ for (const item of modules) {
     if (['terrain/mesh', 'terrain/edges', 'terrain/surface-map', 'terrain/blend', 'terrain/skirts'].includes(path)) expected.push('terrain/grid.js')
     assert.deepEqual(files.toSorted(), expected.sort())
   }
+  if (path === 'voxel/block-faces') assert.deepEqual(files.toSorted(), ['voxel/block-faces.js', 'voxel/tile-atlas.js'])
   if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
-    'geometry/canopy', 'render/jobs', 'voxel/edits', 'voxel/greedy', 'voxel/atlas-mesh',
+    'render/tile-order', 'render/publication', 'render/snapshots', 'render/cache', 'lighting/mesh', 'lighting/sky-cache',
+    'voxel/packing', 'voxel/layers', 'voxel/skyline', 'voxel/neighborhood', 'voxel/occlusion', 'voxel/face-mask',
+    'voxel/water-vertices', 'voxel/water-mesh', 'geometry/canopy', 'render/jobs', 'voxel/edits', 'voxel/greedy', 'voxel/atlas-mesh',
     'voxel/ray', 'voxel/reach', 'voxel/scatter', 'lighting/visibility', 'lighting/palette', 'lighting/columns',
     'geometry/chamfer', 'geometry/billboards', 'animation/particles', 'animation/travel',
     'geometry/clip', 'geometry/subdivide', 'geometry/silhouette', 'animation/quadruped', 'animation/rowing',
@@ -201,7 +212,7 @@ assert.deepEqual((await measure('slop3.js/geometry/loft', ['loft'])).sort(), ['g
 assert.deepEqual((await measure('slop3.js/geometry/loft', ['loftContours'])).sort(),
   ['geometry/loft-contours.js', 'geometry/sections.js'])
 assert.deepEqual((await measure('slop3.js/voxel/surfaces', ['SurfaceBuffer'])).sort(),
-  ['geometry/position-bounds.js', 'voxel/surfaces.js'])
+  ['geometry/position-bounds.js', 'voxel/surfaces.js', 'voxel/tile-atlas.js'])
 assert.deepEqual((await measure('slop3.js/materials', ['layer'])).sort(), ['materials/layers.js', 'materials/patterns.js'])
 assert.deepEqual((await measure('slop3.js/materials', ['bakeMaterial'])).sort(), ['materials/bake.js', 'materials/surface.js'])
 assert.deepEqual((await measure('slop3.js/materials/patterns', ['addGrain'])).sort(), ['materials/grain.js', 'materials/hash.js'])

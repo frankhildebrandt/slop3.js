@@ -6,6 +6,11 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'orbiter', control: 0, color: '#ffb074', alt: 'A little voxel explorer with a glowing visor floats over the curved horizon of a pink planet.' },
+  { id: 'cenote', control: 0, color: '#65fff2', alt: 'Ribbons of water run between sunlit white terraces into a sequence of turquoise pools.' },
+  { id: 'koi', control: 0, color: '#ffd080', alt: 'Two koi curl through a mosaic of blue enamel and gold tiles that rises in waves.' },
+  { id: 'cypress', control: 0, color: '#8af5cd', alt: 'Fireflies drift around red gates on a lantern-lit forest path. Blue mist gathers between the trunks.' },
+  { id: 'prism', control: 0, color: '#edacff', alt: 'Prismatic bars open into a luminous spiral above a mirrored floor.' },
   { id: 'atoll', control: 0, color: '#ffc877', alt: 'Palms lean over a lagoon. A small sailboat crosses the golden path of the setting sun.' },
   { id: 'monarch', control: 0, color: '#ffd176', alt: 'A monarch butterfly opens its patterned orange wings above wildflowers in a windswept meadow.' },
   { id: 'citadel', control: 0, color: '#c6b2ff', alt: 'A castle with luminous windows and pointed roofs rises from a floating island above the clouds.' },
@@ -73,12 +78,13 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Scroll to bend the palms, stir a meadow or assemble a castle in the clouds. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
+    <p>Scroll to assemble an explorer, set a cascade in motion or twist a spiral of light. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
     const scene = scenes[id]
-    const follow = scene.language === 'glsl' || ['atoll', 'monarch', 'citadel', 'sakura', 'ravine', 'sonar', 'orrery', 'mooncap', 'neonport', 'viaduct', 'aether', 'firebird', 'sunstag', 'skiff', 'filigree', 'standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
+    const follow = scene.language === 'glsl' || ['orbiter', 'cenote', 'koi', 'cypress', 'prism',
+      'atoll', 'monarch', 'citadel', 'sakura', 'ravine', 'sonar', 'orrery', 'mooncap', 'neonport', 'viaduct', 'aether', 'firebird', 'sunstag', 'skiff', 'filigree', 'standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
       'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)
     const dial = scene.dials[control]
     const parts = scene.dials.flatMap(d => d.module ? [modules.find(item => item.id === modulePath(d.module!))!] : [])

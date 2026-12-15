@@ -10,6 +10,15 @@ export function hasRendererChoice(recipe: { requires: readonly string[], exports
 }
 
 const titles: Record<string, string> = {
+  'render/tile-order': 'Tile Order', 'render/publication': 'Group Publication',
+  'render/snapshots': 'Worker Snapshots', 'render/cache': 'Budget Cache',
+  'voxel/packing': 'Voxel Packing', 'voxel/layers': 'Visible Layers',
+  'voxel/skyline': 'Skyline Priority', 'voxel/neighborhood': 'Voxel Neighborhood',
+  'voxel/occlusion': 'Section Occlusion', 'voxel/face-mask': 'Face Mask',
+  'voxel/block-faces': 'Block Faces', 'voxel/water-vertices': 'Water Vertices', 'voxel/water-mesh': 'Water Mesh',
+  'lighting/mesh': 'Mesh Lighting', 'lighting/sky-cache': 'Sky Cache', 'terrain/mist-floor': 'Mist Floor',
+  'three/column': 'Stream Column', 'three/section-view': 'Section View',
+  'three/terrain-geometry': 'Terrain Geometry', 'three/instance-storage': 'Instance Storage',
   'terrain/anchors': 'Terrain Anchors', 'terrain/grove': 'Grove Batches',
   'geometry/canopy': 'Canopy', 'three/trees': 'Tree Instances',
   'terrain/grass': 'Grass Patches', 'three/blades': 'Blade Geometry',

@@ -60,12 +60,17 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the seven family illustrations and all 57 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the seven family illustrations and all 62 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 184 modules in 57 compositions. The [35 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same TypeScript examples as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 204 modules in 62 compositions. The [40 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same public module APIs as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Pocket Orbit](https://frankhildebrandt.github.io/slop3.js/#scene-orbiter) | Assemble a voxel explorer in orbit and vary the eclipse behind its visor. |
+| [Opal Springs](https://frankhildebrandt.github.io/slop3.js/#scene-cenote) | Raise limestone terraces and follow a sheet of water as it spills between pools. |
+| [Gilded Current](https://frankhildebrandt.github.io/slop3.js/#scene-koi) | Send a ripple across a ceramic pond. Pull its glazed tiles apart and assemble the two fish again. |
+| [Path of Fireflies](https://frankhildebrandt.github.io/slop3.js/#scene-cypress) | Move through a corridor of lanterns as mist and fireflies gather below the trees. |
+| [Pulse Array](https://frankhildebrandt.github.io/slop3.js/#scene-prism) | Twist a stack of prisms above its reflection. Change the pitch and the spectrum. |
 | [Amber Atoll](https://frankhildebrandt.github.io/slop3.js/#scene-atoll) | Lean a grove of palms over a lagoon as a sailboat crosses the sunset. |
 | [Monarch Meadow](https://frankhildebrandt.github.io/slop3.js/#scene-monarch) | Stir the blades and flowers beneath a butterfly and watch each stem bend at its root. |
 | [Skybound Citadel](https://frankhildebrandt.github.io/slop3.js/#scene-citadel) | Assemble an island tile by tile, from the rocky foundation to the flags on the towers. |
@@ -142,6 +147,26 @@ Both commands return JSON and work offline. The second includes a complete, type
 
 | Task | Import | Example |
 | --- | --- | --- |
+| Prioritize a moving window of tiles along a camera path without sorting every step | `slop3.js/render/tile-order` | [TileOrder](examples/render-tile-order.ts) |
+| Show replacements for connected tiles together to prevent visible cracks | `slop3.js/render/publication` | [Publication](examples/render-publication.ts) |
+| Transfer immutable tile revisions to a worker once and evict by recency and bytes | `slop3.js/render/snapshots` | [SnapshotSender](examples/render-snapshots.ts) · [SnapshotReceiver](examples/render-snapshots.ts) |
+| Keep frequently used CPU results within separate byte and entry limits | `slop3.js/render/cache` | [BudgetCache](examples/render-cache.ts) |
+| Compress runs of identical 16-bit cells while keeping empty headroom implicit | `slop3.js/voxel/packing` | [VoxelPacker](examples/voxel-packing.ts) |
+| Find the dense, edited and submerged layers that may require a mesh | `slop3.js/voxel/layers` | [visibleLayers](examples/voxel-layers.ts) |
+| Prioritize surfaces and the camera height band while deferring deeper meshes | `slop3.js/voxel/skyline` | [skylineLayers](examples/voxel-skyline.ts) · [nearLayer](examples/voxel-skyline.ts) |
+| Read across voxel column boundaries with a fast path for dense center cells | `slop3.js/voxel/neighborhood` | [neighborAt](examples/voxel-neighborhood.ts) · [neighborhood](examples/voxel-neighborhood.ts) |
+| Skip empty or enclosed voxel sections and identify the outer sides of solid ones | `slop3.js/voxel/occlusion` | [SectionOcclusion](examples/voxel-occlusion.ts) |
+| Reject hidden faces inside dense sections using cached boundary flags and an occluder table | `slop3.js/voxel/face-mask` | [FaceMask](examples/voxel-face-mask.ts) |
+| Emit textured cube faces with corner tints, aligned grain and optional sloped caps | `slop3.js/voxel/block-faces` | [BlockFaces](examples/voxel-block-faces.ts) |
+| Share height, optical depth, normalized current and splash between water cells | `slop3.js/voxel/water-vertices` | [WaterVertices](examples/voxel-water-vertices.ts) |
+| Pack water ramps, swell weights and per-vertex optics for a voxel section | `slop3.js/voxel/water-mesh` | [WaterMesh](examples/voxel-water-mesh.ts) |
+| Bake skylight bytes on indexed solid faces, water walls and ramp tops | `slop3.js/lighting/mesh` | [meshLight](examples/lighting-mesh.ts) |
+| Cache sky profiles, local diffuse light and wet surface corners while lighting a section | `slop3.js/lighting/sky-cache` | [SkyCache](examples/lighting-sky-cache.ts) |
+| Derive ground mist and sheltered insect habitat below a voxel canopy | `slop3.js/terrain/mist-floor` | [MistFloor](examples/terrain-mist-floor.ts) |
+| Detach distant columns, skip static world transforms and retain animated layers | `slop3.js/three/column` | [StreamColumn](examples/three-column.ts) |
+| Switch loaded terrain between Three meshes and a native section renderer | `slop3.js/three/section-view` | [SectionView](examples/three-section-view.ts) |
+| Expose lit land and water meshes as Three.js geometry with a matching WebGPU layout | `slop3.js/three/terrain-geometry` | [TerrainGeometry](examples/three-terrain-geometry.ts) · [terrainLayout](examples/three-terrain-geometry.ts) |
+| Reuse WebGPU storage views for fixed instance transforms across camera passes | `slop3.js/three/instance-storage` | [InstanceStorage](examples/three-instance-storage.ts) |
 | Choose one ranked site per XZ cell from real terrain samples | `slop3.js/terrain/anchors` | [selectAnchors](examples/terrain-anchors.ts) |
 | Group trees by spatial region and model for culling and worker transfers | `slop3.js/terrain/grove` | [groveBatches](examples/terrain-grove.ts) |
 | Build flat-shaded crowns, open trunks and optional drooping fronds | `slop3.js/geometry/canopy` | [canopy](examples/geometry-canopy.ts) |
@@ -396,6 +421,20 @@ if (span) {
 ```
 
 This works in Node and browsers. The package has no default aggregate import. A bundler can remove the other exports of the selected module.
+
+## Stream a voxel column
+
+Start with [tile order](examples/render-tile-order.ts) for a rectangular window and [publication](examples/render-publication.ts) for edits that cross a seam. Give each version a unique number on the worker channel. [Snapshots](examples/render-snapshots.ts) transfer a new version once. Use `prepareFrom` to read revisions directly from existing objects. Send `packet.buffers` with the packet, call `resolve` exactly once in order, and replace both endpoints when the worker restarts.
+
+Use a separate [byte budget](examples/render-cache.ts) to retain [packed voxel arrays](examples/voxel-packing.ts). The packer keeps a plain prefix when run-length encoding would cost as much. Restoring a column creates independent storage, so worker transfers cannot detach the retained data.
+
+For each column, build the [neighbourhood reader](examples/voxel-neighborhood.ts) and select [visible layers](examples/voxel-layers.ts). Schedule the [skyline and camera band](examples/voxel-skyline.ts) first. Every section stores X fastest, then Z, then Y. Face bits run −X, +X, −Z, +Z, +Y, −Y in the same order as `cubeFaces`.
+
+1. [Classify a section](examples/voxel-occlusion.ts). Skip a zero mask. For a solid section, intersect the mask with `edges[index]`. For a mixed section, use [face masks](examples/voxel-face-mask.ts) inside its bounds. Check the resulting candidates against neighbours and material rules.
+2. Append [block faces](examples/voxel-block-faces.ts) with the same atlas as the section. For water, reuse [corner samples](examples/voxel-water-vertices.ts) across layers and [pack each section](examples/voxel-water-mesh.ts) separately. The returned depth, current and swell match its vertex order.
+3. Pass a [sky cache](examples/lighting-sky-cache.ts) to [meshLight](examples/lighting-mesh.ts) for each packed surface. Keep the [mist field](examples/terrain-mist-floor.ts) separate from the rain roof so a canopy can shelter an open clearing.
+
+With Three.js, keep each [streamed column](examples/three-column.ts) at a fixed transform. [SectionView](examples/three-section-view.ts) retains CPU records while renderers change. The [terrain layout](examples/three-terrain-geometry.ts) shares position and flow arrays. For fixed instances, give [InstanceStorage](examples/three-instance-storage.ts) the storage attribute constructor from your renderer. Geometry disposal releases shared views after their last use.
 
 ## Plant a landscape and rebuild edited tiles
 
@@ -713,7 +752,7 @@ Read stdin with `-`. Entry points default to `vertex` and `fragment`. The comman
 
 Keep bindings in group 0 and check that the buffer layout matches std140. For generated intermediate textures use `--offscreen` to preserve WGSL row order. Canvas passes use the full drawing-buffer height. Supply known mip counts with `--levels sky=7`. The converter handles raw 2D depth loads with integer coordinates separately from comparison sampling. Keep these in separate shaders. Specialize override constants before conversion. Storage buffers, compute passes and render bundles require a renderer-specific implementation.
 
-The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 35 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
+The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 40 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
 
 [Light speed](demo/gpu/effects/velocity.ts) needs light above 1.6 for its heat distortion. On devices without float attachments it stores linear radiance divided by 8 and exposure divided by 2 in RGB10_A2 targets. Pass 8 as the final argument to `adaptScaled` and `heatHazeScaled` to recover the original scene units. Decode the old exposure before metering and encode the new value again. For floating-point textures use 1 for both scales. The original `adapt` and `heatHaze` functions still expect linear HDR input.
 
