@@ -20,5 +20,5 @@ export default async function preview(demo: DemoContext) {
     if (wave.center.value.x !== position()) wave.move(position())
     stage.render()
     demo.stats({ Amplitude: wave.amplitude.value, Origin: wave.center.value.x })
-  })
+  }, 'on-demand')
 }

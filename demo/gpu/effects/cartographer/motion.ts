@@ -16,12 +16,13 @@ export const animate: Animation = () => {
   })
   let tide = -1, shelf = -1
   return (data, values, time) => {
-    view.scale = .86 + .721 * values[9]
-    view.center = [0, -23 + Math.cos(time * .1) * 3]
+    view.scale = .743 + .672 * values[9]
+    view.center = [5, -42 + Math.cos(time * .1) * 2]
     const course = 360 * values[8]
     const origin: [number, number] = [9, -53]
-    const start = view.project(pointOnCourse(origin, course, -46))
-    const end = view.project(pointOnCourse(origin, course, 46))
+    const reach = Math.min(46, 69 / view.scale, 78 * values[0] / (values[1] * view.scale))
+    const start = view.project(pointOnCourse(origin, course, -reach))
+    const end = view.project(pointOnCourse(origin, course, reach))
     const [x, y] = view.project(pointOnCourse(origin, course, 25 * (values[3] - .5) + 5 * Math.sin(time * .31)))
     data.set([x / 192 - 2 / 3, .5 - y / 192, course * Math.PI / 180, view.scale])
     data.set([start[0] - 128, 96 - start[1], end[0] - 128, 96 - end[1]], 4)

@@ -96,5 +96,5 @@ export default function vertices({ canvas, stats, slider, toggle, frame }: DemoC
     ctx.restore()
     ctx.translate(stacked ? 0 : 178, stacked ? 146 : 10)
     record(ctx, words.subarray(offset / 4, (offset + layout.byteStride) / 4), hex())
-  })
+  }, 'on-demand')
 }

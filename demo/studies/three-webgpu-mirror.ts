@@ -12,7 +12,7 @@ export default async function preview(demo: DemoContext) {
   }
   const { canvas, renderer } = await rendererFor(demo)
   demo.signal.throwIfAborted()
-  const art = courtyard()
+  const art = courtyard(renderer)
   const { camera, scene, water, sky } = art
   const travel = demo.slider('Sun travel', 0, 1, .74, .01)
   const enabled = demo.toggle('Effect', true)
@@ -25,6 +25,7 @@ export default async function preview(demo: DemoContext) {
   scene.add(surface)
   let w = 0, h = 0
   demo.onDispose(() => {
+    surface.removeFromParent()
     mirror.dispose()
     material.dispose()
     art.dispose()

@@ -1,38 +1,35 @@
-export const view = /* wgsl */ `
+import { stars } from '../../../../examples/webgpu-starfield.js'
+import { camera } from './camera.js'
+import { dust } from './dust.js'
+import { planet } from './planet.js'
+
+export const view = [...stars, camera, planet, dust, /* wgsl */ `
   @fragment fn fragment(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
-    let p = screen(pixel.xy)+u.look*.021;
-    let m = motion.data[12];
-    var c = mix(vec3f(.293,.149,.456),vec3f(.022,.028,.138),saturate(p.y+.53));
-    let stars = (p+vec2f(.005*u.time,.0))*92.;
-    let spark = hash(floor(stars));
-    c += smoothstep(.964,.986,spark)*exp(-17.*length(fract(stars)-.5));
-    let b = p-vec2f(-.379,.202);
-    let q = vec2f(b.x-.36*b.y,b.y+.36*b.x);
-    let r = length(q);
-    let a = length(q*vec2f(1.,4.7));
-    let ring = smoothstep(.166,.171,a)*(1.-smoothstep(.225,.227,a));
-    c += vec3f(.436,.174,.598)*exp(-r*4.74);
-    if(r<.127){
-      let h = sqrt(max(.0,.127*.127-r*r));
-      let band = cos(114.*q.y+sin(q.x*51.)*.4+h*.818);
-      c = vec3f(1.,.51,.203)*(.531+6.2*h+q.y*2.+.134*band-q.x*3.);
+    let p = screen(pixel.xy);
+    let at = p+u.look*.018;
+    let nebula = skyCloud(at*vec2f(3.21,6.42),1.);
+    let cloud = skyCloud(at*12.98+nebula,0.);
+    let band = exp(-6.43*abs(at.y-.381*at.x-.043+.384*(nebula-.5)));
+    var c = mix(vec3f(.117,.052,.216),vec3f(.023,.026,.097),saturate(at.y+.51));
+    c += vec3f(.302,.163,.327)*band*(nebula+cloud*.62);
+    c += nightSky(normalize(vec3f(at.x,1.,at.y)),u.time)*.918;
+    let aspect = u.size.x/u.size.y;
+    let center = vec2f(-min(.483,.238*aspect),.289-.113*smoothstep(.745,1.47,aspect));
+    let radius = min(.142,.106*aspect);
+    c = giant((at-center)/radius,c);
+    let survey = p.x+.031*motion.data[0].y;
+    let ridge = skyCloud(vec2f(survey*5.61,3.8),1.);
+    let rocks = skyNoise(vec2f(survey*63.,3.19));
+    let floor = floorY()+.089+.111*(ridge-.487)+.119*abs(p.x)+.013*rocks;
+    let crest = floor+.109*(.76+skyCloud(vec2f(survey*3.21,4.6),1.)-.5);
+    c += vec3f(.92,.463,.513)*exp(-6.813*abs(at.y-floorY()-.167))*.447;
+    if(p.y<crest) {
+      let shade = skyCloud(vec2f(26.*(p.x-.71*p.y)+.27*rocks,12.*p.y),1.);
+      c = vec3f(.224,.157,.326)+vec3f(.423,.264,.216)*smoothstep(.283,.714,shade+.136*ridge);
+      c += .217*exp(-49.*abs(crest-p.y));
+      c *= .744+.256*rocks;
     }
-    if(r>.127 || q.y<0.) { c += ring*vec3f(1.,.657,.337)*(.692+.19*cos(684.*a)); }
-    let y = p.y+.277-.021*sin(p.x*23.)-.091*abs(p.x);
-    if(y<0.) {
-      c = mix(vec3f(.374,.322,.598),vec3f(.701,.646,.865),saturate(.88+y*3.1));
-      let tiles = p*vec2f(6.,17.);
-      let d = length(fract(tiles)-vec2f(.512,.49));
-      c -= .21*(1.-smoothstep(.14,.213,d))*hash(floor(tiles));
-      c += .073*hash(floor(pixel.xy));
-      for(var i=0;i<10;i++){
-        if(f32(i)>=m.x){break;}
-        let x = -.1-.069*f32(i)-.064*fract(u.time*.767);
-        let h = length((p-vec2f(x,-.379+.018*cos(3.14*f32(i))))*vec2f(1.,2.52));
-        c *= .442+.558*smoothstep(.02,.036,h);
-      }
-      c *= 1.-.53*exp(-length((p-vec2f(-.097,-.365))*vec2f(5.58,31.)));
-    }
-    return finish(c,pixel.xy);
+    if(p.y<floor) { c = regolith(p,floor,rocks); }
+    return pigment(c);
   }
-`
+`].join('\n')

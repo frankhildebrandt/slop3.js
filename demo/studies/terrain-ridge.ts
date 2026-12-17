@@ -5,6 +5,7 @@ import { fitDiagram, ring } from '../core/light-drawing.js'
 import { marker } from '../core/route-drawing.js'
 import { gem } from './blocks.js'
 import { polygon } from '../terrain/drawing.js'
+import { atlas } from './atlas.js'
 import { plate, trace } from './scales.js'
 import type { Point } from '../drawing.js'
 
@@ -14,8 +15,12 @@ export default function preview(demo: DemoContext) {
   still(demo, [widthInput, clearingInput], (ctx, width, clearing) => {
     fitDiagram(ctx)
     const chain = ridge(width, clearing)
-    plate(ctx, -width * .615, -147.6, width * 1.23, 295.2, '#1d4b52')
-    marker(ctx, [0, 0], clearing * 1.23, '#112844')
+    atlas(ctx, 1.28)
+    plate(ctx, -width * .615, -147.6, width * 1.23, 295.2, '#6ddabe20')
+    ctx.strokeStyle = '#75fff498'
+    ctx.lineWidth = 1.4
+    ctx.strokeRect(-width * .615, -147.6, width * 1.23, 295.2)
+    marker(ctx, [0, 0], clearing * 1.23, '#061425b8')
     ring(ctx, [0, 0], clearing * 1.23, gem[1], 2)
     const spine: Point[] = chain.map(([x, y]) => [x * 1.23, y * 1.23])
     trace(ctx, spine, gem[4])

@@ -1,13 +1,12 @@
 import { bentTube } from '../../examples/geometry-tube.js'
 import type { DemoContext } from '../context.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { drawSections } from './section-mesh.js'
 
 export default function tube(demo: DemoContext) {
   const bend = demo.slider('Bend', 0, 95, 65), sides = demo.slider('Sides', 4, 32, 12)
   const turn = demo.slider('Spin', -160, 160, 12)
   still(demo, [bend, sides, turn], (ctx, curve, n, yaw) => {
-    belowStats(ctx)
     const { positions, indices, uvs, seams } = bentTube(curve / 100, n)
     const triangles: number[] = []
     for (let i = 0; i < indices.length; i += 3) {

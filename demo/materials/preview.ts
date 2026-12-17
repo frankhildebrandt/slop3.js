@@ -1,11 +1,21 @@
-import type { DemoContext } from '../context.js'
+import type { DemoContext, Slider } from '../context.js'
 
 interface Tile { image: HTMLCanvasElement; label?: string; accent?: string }
-type Layout = (ctx: CanvasRenderingContext2D, width: number, height: number) => void
+type Pick = (x: number, y: number) => number
+type Layout = (ctx: CanvasRenderingContext2D, width: number, height: number) => Pick
 
 /** Retain only the finished swatches. Resizing never runs the material recipe again. */
-export function preview({ canvas, frame }: DemoContext, controls: (() => number | boolean)[], bake: () => Layout) {
-  let recipe = '', viewport = '', draw: Layout | undefined
+export function preview({ canvas, frame, signal }: DemoContext, controls: (() => number | boolean)[], bake: () => Layout,
+  selection?: Slider) {
+  let recipe = '', viewport = '', draw: Layout | undefined, pick: Pick | undefined
+  if (selection) {
+    const at = (e: MouseEvent) => pick?.(e.offsetX - canvas.clientWidth / 2, e.offsetY - canvas.clientHeight / 2 - 4) ?? -1
+    canvas.addEventListener('pointermove', e => { canvas.style.cursor = at(e) < 0 ? '' : 'pointer' }, { signal })
+    canvas.addEventListener('click', e => {
+      const index = at(e)
+      if (index >= 0) selection.set(index + 1)
+    }, { signal })
+  }
   frame(() => {
     const next = controls.map(read => read()).join()
     const size = [canvas.width, canvas.height, canvas.clientWidth].join()
@@ -21,8 +31,8 @@ export function preview({ canvas, frame }: DemoContext, controls: (() => number 
     ctx.textAlign = 'center'
     ctx.font = '600 13px system-ui'
     ctx.imageSmoothingQuality = 'high'
-    draw(ctx, Math.max(1, width - 32), Math.max(1, height - 120))
-  })
+    pick = draw(ctx, Math.max(1, width - 32), Math.max(1, height - 30))
+  }, 'on-demand')
 }
 
 export function image(rgba: Uint8ClampedArray<ArrayBuffer>) {
@@ -54,8 +64,22 @@ function tile(ctx: CanvasRenderingContext2D, { image, label, accent }: Tile, x: 
   }
 }
 
+function orb(ctx: CanvasRenderingContext2D, image: HTMLCanvasElement, x: number, y: number, size: number) {
+  ctx.save()
+  ctx.translate(x + size * .51, y + size * .964)
+  ctx.scale(size * .495, size * .065)
+  const shadow = ctx.createRadialGradient(0, 0, .05, 0, 0, 1)
+  shadow.addColorStop(0, '#0f2144b0')
+  shadow.addColorStop(.52, '#2144713e')
+  shadow.addColorStop(1, '#3e5e8600')
+  ctx.fillStyle = shadow
+  ctx.fillRect(-1, -1, 2, 2)
+  ctx.restore()
+  ctx.drawImage(image, x + size * .023, y, size * .954, size * .954)
+}
+
 /** Lay out a chronological contact sheet, or put a large preview next to the supporting maps. */
-export function gallery(tiles: Tile[], hero?: HTMLCanvasElement): Layout {
+export function gallery(tiles: Tile[], hero?: HTMLCanvasElement, shape: 'sphere' | 'tile' = 'tile'): Layout {
   return (ctx, width, height) => {
     const gap = 12, caption = tiles[0].label ? 22 : 0
     const stacked = width < height * 1.4
@@ -69,10 +93,21 @@ export function gallery(tiles: Tile[], hero?: HTMLCanvasElement): Layout {
     }
     const rows = Math.ceil(tiles.length / columns)
     const gridWidth = columns * (side + gap) - gap, gridHeight = rows * (side + gap + caption) - gap
-    if (hero) tile(ctx, { image: hero }, -(size + (stacked ? 0 : gridWidth + 20)) / 2,
-      -(size + (stacked ? gridHeight + 20 : 0)) / 2, size)
+    if (hero) {
+      const x = -(size + (stacked ? 0 : gridWidth + 20)) / 2
+      const y = -(size + (stacked ? gridHeight + 20 : 0)) / 2
+      if (shape === 'sphere') orb(ctx, hero, x, y, size)
+      else tile(ctx, { image: hero }, x, y, size)
+    }
     const left = ((stacked ? 0 : reserve) - gridWidth) / 2, top = ((stacked ? reserve : 0) - gridHeight) / 2
     tiles.forEach((entry, i) => tile(ctx, entry, left + (i % columns) * (side + gap),
       top + Math.floor(i / columns) * (side + gap + caption), side))
+    return (x, y) => {
+      const col = Math.floor((x - left) / (side + gap))
+      const row = Math.floor((y - top) / (side + gap + caption))
+      const index = row * columns + col
+      if (col < 0 || col >= columns || row < 0 || index >= tiles.length) return -1
+      return x - left - col * (side + gap) <= side && y - top - row * (side + gap + caption) <= side ? index : -1
+    }
   }
 }

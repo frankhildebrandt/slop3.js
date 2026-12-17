@@ -1,9 +1,9 @@
 import { pointerMode } from '../../examples/input-pointer-lock.js'
 import type { DemoContext } from '../context.js'
-import { fitDiagram, glow, ring } from '../core/light-drawing.js'
-import { stroke } from '../core/route-drawing.js'
+import { fitDiagram } from '../core/light-drawing.js'
+import { dragCanvas } from '../drag.js'
 import { still } from '../still.js'
-import { gem, label } from './blocks.js'
+import { reticle } from './scope.js'
 
 export default function preview(demo: DemoContext) {
   const { canvas, signal } = demo
@@ -14,27 +14,26 @@ export default function preview(demo: DemoContext) {
     version++
     demo.request()
   })
-  const start = document.createElement('button')
-  start.textContent = lock.supported ? 'Lock pointer' : 'Drag on canvas'
-  start.disabled = !lock.supported
-  start.addEventListener('click', lock.request, { signal })
-  demo.controls.append(start)
-  canvas.style.cursor = 'crosshair'
-  document.addEventListener('mousemove', event => {
-    if (mode !== 'locked' && !(event.target === canvas && event.buttons === 1)) return
-    dx = Math.max(-120, Math.min(120, dx + event.movementX))
-    dy = Math.max(-64, Math.min(64, dy + event.movementY))
+  if (lock.supported) {
+    const start = document.createElement('button')
+    start.textContent = 'Lock pointer'
+    start.addEventListener('click', lock.request, { signal })
+    demo.controls.append(start)
+  }
+  function move(x: number, y: number) {
+    dx = Math.max(-120, Math.min(120, dx + x))
+    dy = Math.max(-64, Math.min(64, dy + y))
     demo.request()
+  }
+  dragCanvas(canvas, signal, move, () => mode !== 'locked')
+  document.addEventListener('mousemove', event => {
+    if (mode === 'locked') move(event.movementX, event.movementY)
   }, { signal })
   demo.onDispose(lock.dispose)
   still(demo, [gain, () => dx, () => dy, () => version], (ctx, scale, x, y) => {
     fitDiagram(ctx)
-    for (let i = 1; i < 5; i++) ring(ctx, [0, 0], i * 31, gem[0], 3)
-    const u = x * scale, v = y * scale
-    stroke(ctx, [[u - 20, v], [u + 20, v]], 2, gem[1])
-    stroke(ctx, [[u, v - 20], [u, v + 20]], 2, gem[1])
-    glow(ctx, [u, v], 18, gem[1])
-    label(ctx, [0, 157], mode === 'locked' ? 'Escape to release' : 'Drag or request pointer lock')
+    const help = lock.supported ? 'Drag or lock the pointer' : 'Drag to aim'
+    reticle(ctx, [x * scale, y * scale], 23, mode === 'locked' ? 'Escape to release' : help)
     demo.stats({ Mode: lock.supported ? mode : 'drag' })
   })
 }

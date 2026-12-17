@@ -5,7 +5,8 @@ import {
 } from 'slop3.js/materials/presets'
 import type { DemoContext } from '../context.js'
 import { gallery, image, preview } from './preview.js'
-import { illuminate, maps } from './shading.js'
+import { sphere } from './sphere.js'
+import { maps } from './shading.js'
 
 const samples = {
   Sand: sand, Soil: soil, Moss: moss, Snow: snow, Granite: granite, Marble: marble, Slate: slate, Lava: lava,
@@ -24,9 +25,10 @@ export default function presets(context: DemoContext) {
   preview(context, [preset, seed, repeat, lit], () => {
     const [name, create] = recipes[preset() - 1]
     const sample = create({ seed: seed(), scale: repeat() })
-    const hero = lit() ? illuminate(maps(sample), 2.36)
+    const hero = lit() ? sphere(maps(sample), .18, 464)
       : image(bakeMaterial(sample, { width: 384, maps: ['color'] as const }).color)
     context.stats({ Material: name, Preset: preset() + '/' + recipes.length })
-    return gallery(thumbnails.map((image, i) => ({ image, accent: i === preset() - 1 ? '#235ce5' : undefined })), hero)
-  })
+    return gallery(thumbnails.map((image, i) => ({ image, accent: i === preset() - 1 ? '#235ce5' : undefined })),
+      hero, lit() ? 'sphere' : 'tile')
+  }, preset)
 }

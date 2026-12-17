@@ -13,14 +13,17 @@ export function suit(x: number, y: number, z: number) {
     if (head === 8 && x >= -2 && x <= 2) return 2
     return z < -4 || (head > 6 && a > 6) ? 3 : 1
   }
+  if (a === 7 && y >= 9 && y <= 18 && z <= -5 && z >= -8) return y === 11 || y === 16 ? 5 : 1
   if (a <= 7 && y >= 9 && y <= 19 && z <= -4 && z >= -8) return a === 6 ? 2 : 3
   if (a <= 6 && y >= 9 && y < 19 && b <= 5 && a + b < 11) {
     if (y === 18 || y <= 10) return 3
     if (z === 5 && a <= 4 && y >= 12 && y <= 16) {
-      if (y === 14 && a <= 2) return x <= 0 ? 6 : 5
+      if (y === 15 && a <= 3) return x < 2 ? 6 : 5
+      if (y === 13 && a !== 0 && a < 4) return x > 0 ? 5 : 1
       return 3
     }
-    return y === 11 || y === 17 ? 1 : 2
+    if (y === 11 && a <= 2) return a === 2 ? 3 : 5
+    return y === 11 || y === 17 || a === 5 && b >= 4 ? 1 : 2
   }
   if (a >= 1 && a <= 6 && y < 10 && b < 4) {
     if (y <= 3) return a >= 2 && a <= 5 && b < 2 ? 7 : 0

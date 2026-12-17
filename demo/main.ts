@@ -15,6 +15,7 @@ const stage = byId('stage')
 for (const element of document.querySelectorAll<HTMLElement>('[data-icon]')) {
   element.insertAdjacentHTML('afterbegin', icon(element.dataset.icon as Icon))
 }
+document.querySelector('[data-play-demo]')!.innerHTML = icon('pause') + icon('play')
 
 byId('version').textContent = 'v' + pkg.version
 if (import.meta.env.MODE === 'site') {
@@ -36,7 +37,13 @@ for (const group of new Set(demos.map(demo => demo.group))) {
 }
 
 function revealCurrent() {
-  nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+  const active = nav.querySelector<HTMLElement>('[aria-current]')
+  const list = byId('sidebar')
+  if (!active || !list.clientHeight) return
+  const offset = active.getBoundingClientRect().top - list.getBoundingClientRect().top
+  if (offset < 0 || offset > list.clientHeight - active.offsetHeight) {
+    list.scrollTop += offset - list.clientHeight / 2
+  }
 }
 
 function menu(open: boolean) {

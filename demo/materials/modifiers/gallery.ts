@@ -2,7 +2,7 @@ import { bakeMaterial } from 'slop3.js/materials'
 import { materialChain } from 'slop3.js/materials/modifiers'
 import { action, field } from './fields.js'
 import { recipes, type Recipe } from './recipes.js'
-import { sphere } from './sphere.js'
+import { sphere } from '../sphere.js'
 import './gallery.css'
 
 function swatch({ source, modifiers }: Recipe) {

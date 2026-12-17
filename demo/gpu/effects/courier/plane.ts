@@ -38,7 +38,8 @@ export function plane() {
   m.rod([0,0,1.112],[0,0,1.139],.347,rubber,24)
   for (let i = 0; i < 12; i++) {
     const a = i*Math.PI/6, x = Math.cos(a), y = Math.sin(a)
-    m.rod([.15*x,.15*y,1.114],[.296*x,.296*y,1.114],.051,steel)
+    m.rod([.15*x,.15*y,1.142],[.296*x,.296*y,1.142],.051,steel)
+    m.oval([.37*x,.37*y,1.119],[.014,.014,.014],cream,7)
   }
   m.oval([0,.273,-.46],[.238,.087,.342],leather)
   m.oval([0,.486,-.571],[.177,.201,.173],0x8f492b,16)

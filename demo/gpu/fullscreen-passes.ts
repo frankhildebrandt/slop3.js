@@ -24,7 +24,6 @@ export default async function fullscreenPasses(demo: DemoContext) {
   demo.signal.throwIfAborted()
   const shift = demo.slider('Split in pixels', 0, 30, 6)
   const contrast = demo.slider('Contrast', .4, 1.6, 1, .05)
-  const motion = demo.toggle('Animate', true)
   let chain: ReturnType<typeof colorSplit> | undefined
   const phase = uniform(0)
   let width = 0, height = 0
@@ -38,7 +37,7 @@ export default async function fullscreenPasses(demo: DemoContext) {
       const p = uv().sub(.5).mul(vec2(width, height)).mul(2.25 / Math.min(width, height))
       chain = colorSplit(vec3(lens(p, phase)), width, height, hdr)
     }
-    if (motion()) phase.value += dt * .7
+    phase.value += dt * .7
     chain.pixels.value = shift()
     chain.contrast.value = contrast()
     chain.render(renderer)

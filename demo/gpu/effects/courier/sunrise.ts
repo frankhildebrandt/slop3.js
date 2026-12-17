@@ -1,4 +1,6 @@
-export const sunrise = /* wgsl */ `
+import { skyNoiseWgsl } from 'slop3.js/webgpu/sky-veils'
+
+export const sunrise = skyNoiseWgsl + /* wgsl */ `
   struct Sky { banks: array<vec4f, 14> }
   @group(0) @binding(1) var<uniform> sky: Sky;
 
@@ -27,8 +29,12 @@ export const sunrise = /* wgsl */ `
     let sun = vec2f(-min(.477,.30*u.size.x/u.size.y),.16+.109*u.knobs.w);
     let ds = length(p-sun);
     let day = mix(vec3f(1.08,.58,.41),vec3f(.081,.40,.766),smoothstep(-.27,.47,p.y));
+    let mist = skyCloud(p*vec2f(5.5,17.)+vec2f(u.time*.021,.0),1.);
+    let curl = skyCloud(p*vec2f(28.,57.)+.3*mist+vec2f(u.time*.061,.0),1.);
+    let wisps = skyCloud(p*vec2f(2.8,29.)+vec2f(.191*curl,.617*mist),1.);
     let trail = abs(p.y-.18-.27*p.x+.12*pow(abs(p.x+.2),2.)-.016*sin(u.time*.53));
     var col = mix(day,vec3f(.263,.227,.506)+.13*p.y,storm*.64);
+    col = mix(col,vec3f(.98,.543,.383),.53*smoothstep(.494,.814,wisps));
     col += vec3f(1.,.48,.26)*.82*exp(-3.67*ds);
     col += vec3f(1.,.89,.48)*(.1+.36*u.knobs.w)*exp(-175.*trail);
     col += vec3f(.91,.76,.48)*(1.-smoothstep(.076,.079,ds));
@@ -39,20 +45,25 @@ export const sunrise = /* wgsl */ `
       let a = sky.banks[i];
       let q = (p-a.xy)/a.zw;
       if (abs(q.x)<1.15 && abs(q.y)<1.5) {
-        let h = 1.49*crest(q.x);
-        let d = max(abs(q.x)-.946,max(q.y-h,-q.y-.237*crest(q.x)));
-        let shade = smoothstep(-.18,.91,q.y+.22*q.x);
-        let cloud = mix(vec3f(.64,.523,.748),vec3f(1.2,1.003,.786),shade);
-        col = mix(col,cloud*(1.-storm*.19),(.57+.36*smoothstep(-.2,.2,q.y))*(1.-smoothstep(-.06,.06,d)));
+        let h = crest(q.x);
+        let puff = .561*(curl-.59)+.743*(mist-.45);
+        let d = max(abs(q.x)-.924,max(q.y-1.42*h,-q.y-.457*h))-.316*puff;
+        let shade = smoothstep(-.18,.91,q.y+.22*q.x+.46*puff);
+        let cloud = mix(vec3f(.506,.369,.619),vec3f(1.2,.919,.654),shade);
+        let fringe = vec3f(.298,.123,.039)*exp(-9.24*abs(d));
+        col = mix(col,cloud*(1.-storm*.36)+fringe,.773*(1.-smoothstep(-.311,.092,d)));
       }
     }
     for (var i = 0; i < 3; i++) {
       let f = f32(i);
       let x = p.x*(3.9+f*1.03)+f*8.+u.time*(.073+f*.042)+u.travel*.4;
-      let h = -.365-.077*f+.19*bank(x)+.037*cos(x*2.58)+.034*sin(1.37*x);
+      let n = skyCloud(vec2f(3.616*x,46.*p.y+3.1*mist),1.);
+      let h = -.355-.077*f+.19*bank(x)+.037*cos(x*2.58)+.034*sin(1.37*x)+.081*(n-.5)+.03*(curl-.5);
       let d = p.y-h;
-      let fill = mix(vec3f(.415,.335,.663),vec3f(1.09,.77,.711),smoothstep(-.218,.013,d+.021*cos(11.*x)));
-      col = mix(col,fill+.084*exp(-77.*abs(d)),1.-smoothstep(-.008,.001,d));
+      let shaded = smoothstep(-.178,.013,d+.061*(n-.5)+.021*cos(11.*x));
+      let fill = mix(vec3f(.313,.259,.527),vec3f(1.165,.744,.663),shaded);
+      let lining = (.141+.163*curl)*exp(-89.*abs(d));
+      col = mix(col,fill*(.793+.317*n+.081*mist)+lining,1.-smoothstep(-.016,.005,d));
     }
     for (var k = 0; k < 6; k++) {
       let f = f32(k);

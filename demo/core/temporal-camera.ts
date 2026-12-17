@@ -5,13 +5,13 @@ import { drawing, path, type Point } from '../drawing.js'
 
 function grid(ctx: CanvasRenderingContext2D, x: number, title: string, divisions: number) {
   ctx.fillStyle = '#334967'
-  ctx.font = '600 16px system-ui'
+  ctx.font = '600 25px system-ui'
   ctx.textAlign = 'center'
   ctx.fillText(title, x, -170)
-  ctx.fillStyle = '#eef4ff'
+  ctx.fillStyle = '#f9fbff'
   ctx.fillRect(x - 144, -144, 288, 288)
-  ctx.strokeStyle = '#c2d1e5'
-  ctx.lineWidth = 1
+  ctx.strokeStyle = '#afc1de'
+  ctx.lineWidth = 1.5
   for (let i = 0; i <= divisions; i++) {
     const d = i * 288 / divisions - 144
     path(ctx, [[x + d, -144], [x + d, 144]])
@@ -40,8 +40,8 @@ export default function temporal({ canvas, slider, toggle, stats, frame }: DemoC
     if (state === previous) return
     previous = state
     const ctx = drawing(canvas, 750, 420)
-    grid(ctx, -184, 'One pixel · 8 samples', 4)
-    grid(ctx, 184, 'Previous view · 24 × 24 pixels', 24)
+    grid(ctx, -184, '8 samples · 1 px', 4)
+    grid(ctx, 184, 'History · 24 × 24 px', 24)
     camera.position.x = 0
     camera.updateMatrixWorld()
     camera.updateProjectionMatrix()
@@ -78,5 +78,5 @@ export default function temporal({ canvas, slider, toggle, stats, frame }: DemoC
     ctx.stroke()
     const center = project(origin)
     stats({ Sample: sample(), 'Pan (px)': offset(), 'Drift (px)': Math.hypot(center.x, center.y) * pixelScale })
-  })
+  }, 'on-demand')
 }

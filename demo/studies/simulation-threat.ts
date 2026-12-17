@@ -2,10 +2,9 @@ import { choose } from '../../examples/simulation-threat.js'
 import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
 import { fitDiagram } from '../core/light-drawing.js'
-import { marker } from '../core/route-drawing.js'
+import { stroke } from '../core/route-drawing.js'
 import { gem, label } from './blocks.js'
-import { trace } from './scales.js'
-import type { Point } from '../drawing.js'
+import { plate } from './scales.js'
 
 export default function preview(demo: DemoContext) {
   const scoreInput = demo.slider('East score', 0, 24, 13)
@@ -13,14 +12,19 @@ export default function preview(demo: DemoContext) {
   still(demo, [scoreInput, leadInput], (ctx, score, lead) => {
     fitDiagram(ctx)
     const target = choose(score, lead)
-    const east: Point = [196, 60], north: Point = [-68, -110], origin: Point = [-68, 60]
-    for (const [at, value, name] of [[east, score, 'EAST'], [north, 10, 'NORTH']] as const) {
-      marker(ctx, at, 13 + value * 1.65, gem[0])
-      label(ctx, [at[0], at[1] + 68], name, gem[6])
+    const gate = 10 * lead
+    for (const [name, value, y] of [['north', 10, -63], ['east', score, 58]] as const) {
+      const current = name === target
+      const color = current ? gem[1] : gem[2]
+      label(ctx, [-193, y - 47], name.toUpperCase(), color, 19)
+      label(ctx, [207, y - 47], String(value), '#fff', 22)
+      plate(ctx, -234, y - 18, 468, 36, '#567aad4d')
+      if (value) plate(ctx, -234, y - 18, value * 19.5, 36, color)
+      if (current) label(ctx, [-140, y + 1], 'TARGET', '#132549', 17)
     }
-    trace(ctx, [origin, target === 'east' ? east : north], gem[4], 0)
-    label(ctx, north, '10')
-    label(ctx, east, String(score))
-    demo.stats({ Target: target ?? '—', Threshold: (lead * 10).toFixed(1) })
+    const x = -234 + gate * 19.5
+    stroke(ctx, [[x, 34], [x, 109]], 4, gem[4])
+    label(ctx, [x, 134], 'Lead ' + gate.toFixed(1), gem[4], 20)
+    demo.stats({ Target: target ?? '—', Threshold: gate.toFixed(1) })
   })
 }

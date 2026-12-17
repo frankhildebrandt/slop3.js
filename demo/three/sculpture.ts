@@ -86,7 +86,7 @@ export function sculpture(mode: Mode): { default: Demo } {
         camera.updateProjectionMatrix()
       }
       if (stripes) feature.set(stripes())
-      const angle = time * speed() * .009 + (mode === 'meter' ? .34 : .0)
+      const angle = (time + 1) * speed() * .009 + (mode === 'meter' ? .34 : .0)
       art.group.rotation.set(tilt() * Math.PI / 180, .16, angle + .31)
       art.knot.rotation.y = mode === 'meter' ? .43 * Math.sin(angle * 3) : angle * .83
       if (power) {

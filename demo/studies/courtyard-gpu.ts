@@ -24,7 +24,7 @@ export async function gradeScene(demo: DemoContext, label: string, draw: (frame:
   display = false, update?: (amount: number) => void) {
   const { canvas, renderer } = await rendererFor(demo)
   demo.signal.throwIfAborted()
-  const art = courtyard()
+  const art = courtyard(renderer)
   const { camera, scene } = art
   const setting = demo.slider(label, 0, 1, .74, .01)
   const active = demo.toggle('Effect', true)

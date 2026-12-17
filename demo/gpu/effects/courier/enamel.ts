@@ -16,8 +16,8 @@ export const enamel = /* wgsl */ `
     }
     let pos = roll(tilt(yaw(p,angle),pitch),bank);
     let normal = roll(tilt(yaw(n,angle),pitch),bank);
-    let scale = .201*min(1.,.986*u.size.x/u.size.y);
-    let xy = pos.xy*scale+vec2f(.0,.025+.024*sin(1.09*u.time)+.095*(u.travel-.5));
+    let scale = min(.199-.028*smoothstep(.271,.839,abs(bank)),.182*u.size.x/u.size.y);
+    let xy = pos.xy*scale+vec2f(.0,.012+.016*sin(1.09*u.time)+.031*(u.travel-.5));
     return Surface(clip(xy,pos.z),local,normal,vec4f(pos,face.w));
   }
 
@@ -29,7 +29,11 @@ export const enamel = /* wgsl */ `
     let light = dot(n,sun);
     let shine = max(0.,dot(n,normalize(sun+vec3f(0.,0.,1.))));
     let shadow = 1.-.22*smoothstep(.14,.31,p.y)*(1.-smoothstep(.41,.6,p.y))*(1.-smoothstep(.0,.42,-p.z));
-    let livery = base*(vec3f(.81,.571,.49)+max(light,0.)*vec3f(.55,.735,.67));
+    let ribs = abs(fract(4.79*p.x)-.5);
+    let wing = smoothstep(.421,.641,abs(p.x))*step(-.34,p.z);
+    let spar = (1.-smoothstep(.007,.03,ribs))*wing*.086;
+    let fabric = .044*(hash(floor(p.xz*534.))-.5);
+    let livery = base*(vec3f(.81,.571,.49)+max(light,0.)*vec3f(.55,.735,.67))*(1.-spar+fabric);
     let sky = vec3f(.23,.276,.43)*saturate(-light)*(.5+.5*n.y);
     let rim = vec3f(1.,.82,.55)*edge(n)*(.18+.36*saturate(n.y));
     let bounced = .21*vec3f(.88,.34,.17)*max(0.,-n.y);

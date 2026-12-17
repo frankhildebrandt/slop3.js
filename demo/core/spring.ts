@@ -1,64 +1,81 @@
 import { Spring } from 'slop3.js/animation/spring'
 import type { DemoContext } from '../context.js'
-import { drawing, path, type Point } from '../drawing.js'
+import { drawing, type Point } from '../drawing.js'
+import { gem, label } from '../studies/blocks.js'
+import { plate, trace } from '../studies/scales.js'
+import { glow } from './light-drawing.js'
+import { stroke } from './route-drawing.js'
 
-type Sample = { time: number, target: number, value: number }
+const rate = 120, duration = 4
 
-/** Plot four seconds of actual samples independently of the refresh rate. */
-function graph(ctx: CanvasRenderingContext2D, samples: Sample[], time: number, extent: number) {
-  ctx.save()
-  ctx.translate(0, 58)
-  ctx.lineWidth = 1.5
-  ctx.strokeStyle = '#ced9ee'
-  for (let i = -2; i <= 2; i++) {
-    path(ctx, [[-290, 54 * i], [290, 54 * i]])
-    ctx.stroke()
+/** Plot a complete response even on the first frame. Warm up a repeating target before sampling it. */
+function response(hz: number, damping: number, target: number, repeat: boolean) {
+  const spring = new Spring()
+  const step = (goal: number, dt: number) => spring.step(goal, dt, hz, damping)
+  if (repeat) for (let i = 0; i < 10; i++) {
+    step(target, 2)
+    step(-target, 2)
   }
-  for (const field of ['target', 'value'] as const) {
-    ctx.strokeStyle = field === 'value' ? '#2056f4' : '#eb701d'
-    ctx.setLineDash(field === 'value' ? [] : [7, 6])
-    ctx.lineWidth = field === 'value' ? 4 : 2.5
-    path(ctx, samples.map((s): Point => [290 + (s.time - time) * 145, -s[field] * 108 / extent]))
-    ctx.stroke()
+  return Array.from({ length: rate * duration + 1 }, (_, i) => {
+    const goal = repeat && i >= rate * 2 ? -target : target
+    if (i) step(repeat && i > rate * 2 ? -target : target, 1 / rate)
+    return { goal, value: spring.value, speed: spring.velocity }
+  })
+}
+
+/** The trace and the carriage always show the same sample, including after a parameter edit. */
+function plot(ctx: CanvasRenderingContext2D, data: ReturnType<typeof response>, index: number) {
+  const { value, goal } = data[index]
+  const extent = data.reduce((max, point) => Math.max(max, Math.abs(point.value)), 1.18)
+  const x = value * 224 / extent, target = goal * 224 / extent
+  const background = ctx.createLinearGradient(0, -205, 0, 205)
+  background.addColorStop(0, '#193d52')
+  background.addColorStop(1, '#081125')
+  ctx.fillStyle = background
+  ctx.fillRect(-2400, -1200, 4800, 2400)
+  plate(ctx, -268, -162, 536, 79, '#04112598', 17)
+  stroke(ctx, [[-246, -122], [246, -122]], 5, '#56708b')
+  const coil: Point[] = Array.from({ length: 47 }, (_, i) =>
+    [-242 + (x + 226) * i / 46, -122 + Math.sin(i * Math.PI / 2) * 13])
+  stroke(ctx, coil, 4, '#a8d1dd')
+  stroke(ctx, [[target, -164], [target, -81]], 4, gem[4])
+  plate(ctx, x - 17, -147, 34, 50, gem[1])
+  plate(ctx, x - 12, -142, 24, 40, '#1e888d')
+  glow(ctx, [x, -122], 19, gem[1])
+  for (let i = 0; i <= 4; i++) {
+    const x = 130 * i - 260, y = 46 * i - 45
+    stroke(ctx, [[x, -45], [x, 139]], 1.5, '#9cb2eb36')
+    stroke(ctx, [[-260, y], [260, y]], 1.5, '#9cb2eb36')
+    label(ctx, [x, 164], i + ' s', '#c4d2ec', 17)
   }
-  ctx.restore()
+  const scale = 91 / extent
+  const curve = (key: 'value' | 'goal'): Point[] => data.map((s, i) => [i / rate * 130 - 260, 47 - s[key] * scale])
+  ctx.setLineDash([9, 6])
+  stroke(ctx, curve('goal'), 3, gem[4])
+  ctx.setLineDash([])
+  const points = curve('value')
+  const cursor = points[index][0]
+  stroke(ctx, [[cursor, -51], [cursor, 141]], 2, '#cde4ff7a')
+  trace(ctx, points, gem[1], index)
 }
 
 export default function springDemo({ canvas, frame, slider, toggle, stats }: DemoContext) {
   const frequency = slider('Frequency (Hz)', .25, 4, 1.35, .05)
   const damping = slider('Damping', .15, 1, .43, .01)
   const target = slider('Target', -1, 1, .8, .05)
-  const alternate = toggle('Alternate target', !matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const pause = toggle('Pause', false)
-  const motion = new Spring()
-  const samples: Sample[] = []
-  let time = 0
+  const alternate = toggle('Alternate target', true)
+  let data: ReturnType<typeof response>, previous = '', phase = 0
   frame(dt => {
-    const goal = alternate() && time % 4 >= 2 ? -target() : target()
-    if (!pause() || !samples.length) {
-      time += dt
-      samples.push({ time, target: goal, value: motion.step(goal, dt, frequency(), damping()) })
-      while (samples[0].time < time - 4) samples.shift()
+    const inputs = [frequency(), damping(), target(), alternate()] as const
+    if (previous !== inputs.join()) {
+      previous = inputs.join()
+      data = response(...inputs)
+      if (!alternate()) phase = 0
     }
-    const ctx = drawing(canvas, 680, 440)
-    const extent = samples.reduce((bound, sample) => Math.max(bound, Math.abs(sample.value)), 1.35)
-    const scale = 270 / extent
-    ctx.strokeStyle = '#bacbe6'
-    ctx.lineWidth = 5
-    ctx.lineCap = 'round'
-    path(ctx, [[-290, -133], [290, -133]])
-    ctx.stroke()
-    ctx.strokeStyle = '#eb701d'
-    ctx.setLineDash([6, 5])
-    ctx.lineWidth = 3
-    path(ctx, [[goal * scale, -177], [goal * scale, -89]])
-    ctx.stroke()
-    ctx.setLineDash([])
-    ctx.beginPath()
-    ctx.roundRect(motion.value * scale - 22, -155, 44, 44, 11)
-    ctx.fillStyle = '#2056f4'
-    ctx.fill()
-    graph(ctx, samples, time, extent)
-    stats({ Target: goal, Position: motion.value, Velocity: motion.velocity })
+    phase = alternate() ? (phase + dt) % duration : Math.min(duration, phase + dt)
+    const index = Math.floor(phase * rate)
+    plot(drawing(canvas, 620, 386), data, index)
+    const { value, goal, speed } = data[index]
+    stats({ Target: goal, Position: value, Velocity: speed })
   })
 }

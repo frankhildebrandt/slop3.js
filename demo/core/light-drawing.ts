@@ -3,14 +3,9 @@ import { marker } from './route-drawing.js'
 
 type Context = CanvasRenderingContext2D
 
-/** Reserve the two corners used by the stats and playback controls. */
+/** Fit a 560 × 360 diagram and leave a small border for glows and labels. */
 export function fitDiagram(ctx: Context) {
-  const { clientHeight: h, clientWidth: w } = ctx.canvas
-  const scale = Math.min(w / 640, h / 420)
-  if (!scale) return
-  const zoom = Math.max(.68, Math.min(1, (h - 124) / (360 * scale)))
-  ctx.translate(0, 4 / scale)
-  ctx.scale(zoom, zoom)
+  ctx.scale(1.075, 1.075)
 }
 
 export function glow(ctx: Context, point: Point, radius: number, color: string) {

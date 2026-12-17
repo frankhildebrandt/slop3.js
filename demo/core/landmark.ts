@@ -30,5 +30,5 @@ export default function landmark({ canvas, slider, frame, stats }: DemoContext) 
     link(ctx, x, y - 43, x + 19, y - 43, amber, 11)
     rivet(ctx, x, y, 9)
     stats({ Summit: cx + ', ' + cz, Elevation: cy.toFixed(1) + ' m' })
-  })
+  }, 'on-demand')
 }

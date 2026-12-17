@@ -1,9 +1,10 @@
 import { headroom } from '../../examples/physics-cells.js'
 import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
-import { fitDiagram, glow } from '../core/light-drawing.js'
-import { gem } from './blocks.js'
-import { plate } from './scales.js'
+import { fitDiagram } from '../core/light-drawing.js'
+import { hangar, platform, freight } from './hangar.js'
+import { robot } from './robot.js'
+import { stroke } from '../core/route-drawing.js'
 
 export default function preview(demo: DemoContext) {
   const xInput = demo.slider('Body position', 0.5, 4.5, 1.35, 0.05)
@@ -11,12 +12,16 @@ export default function preview(demo: DemoContext) {
   still(demo, [xInput, heightInput], (ctx, x, height) => {
     fitDiagram(ctx)
     const { box, blocked } = headroom(x, height)
-    const ink = blocked ? gem[3] : gem[1]
-    for (let i = 0; i < 5; i++) plate(ctx, i * 92 - 228, 104, 88, 42, gem[0])
-    plate(ctx, -46, -80, 92, 46, gem[4])
-    plate(ctx, box[0][0] * 92 - 230, 104 - box[1][1] * 92, 55.2, height * 92, ink + 'cc', 13)
-    const center = (x - 2.5) * 92
-    glow(ctx, [center, 127 - height * 92], 18, ink)
+    hangar(ctx)
+    platform(ctx, -510, 104, 1020)
+    for (const x of [-32, 32]) stroke(ctx, [[x, -278], [x, -80]], 6, '#14243b')
+    freight(ctx, [0, -57], 92, 46)
+    const u = box[0][0] * 92 - 230, y = 104 - box[1][1] * 92
+    robot(ctx, u + 27.6, 104, 104 - y, blocked)
+    ctx.strokeStyle = blocked ? '#ff636e' : '#57eee0'
+    ctx.lineWidth = 2.4
+    ctx.setLineDash([6, 4])
+    ctx.strokeRect(u, y, 55.2, 104 - y)
     demo.stats({ Contact: blocked ? 'blocked' : 'clear', Ceiling: 1.5 })
   })
 }

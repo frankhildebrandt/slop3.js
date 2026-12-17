@@ -1,6 +1,6 @@
 import { image } from '../preview.js'
 import type { BakedMaps } from './bake.worker.js'
-import { sphere } from './sphere.js'
+import { sphere } from '../sphere.js'
 
 export const width = 384
 

@@ -26,7 +26,7 @@ export const enamel = /* wgsl */ `
     let scale = .0181*min(1.,1.17*u.size.x/u.size.y)*(1.-.28*spread);
     let point = roll*vec2f(lateral.x,y)*scale+vec2f(.012,.039+.019*sin(1.9*u.time));
     let z = lateral.y + p.y*elevation;
-    return Pilot(vec4f(point*vec2f(2.*u.size.y/u.size.x,2.),.5-.009*z,1.),cell,vec3f(n.x,face.y,n.y));
+    return Pilot(vec4f(point*vec2f(2.*u.size.y/u.size.x,2.),.5-.19*scale*z,1.),cell,vec3f(n.x,face.y,n.y));
   }
 
   @fragment fn fragment(v: Pilot) -> @location(0) vec4f {
@@ -45,8 +45,12 @@ export const enamel = /* wgsl */ `
     var rgb = albedo*(vec3f(.38,.391,.576)+day*vec3f(.9,.78,.69));
     rgb += albedo*fill*vec3f(.54,.162,.337)+.18*vec3f(.55,.563,1.)*pow(1.-abs(normal.z),4.);
     if (tile==4.) {
-      let glint = smoothstep(.6,1.,sin((p.x-.83*p.y)*.45+u.time*.46));
+      let q = vec2f(p.x+.5,p.y-8.5);
+      let band = q.y+.38*q.x-.042*q.x*q.x+sin(2.5*u.knobs.y-.72*u.time);
+      let glint = exp(-1.77*abs(band-3.7))+.6*exp(-6.*abs(band-2.6));
       rgb = vec3f(.029,.065,.173)+glint*.139*vec3f(.438,.85,1.)+.165*max(0.,p.y-9.)*vec3f(.26,.49,.73);
+      rgb += vec3f(.71,.219,.339)*exp(-3.17*abs(q.y+4.49-.024*q.x*q.x));
+      rgb += vec3f(.511,.84,1.)*pow(saturate(.0098*q.x*q.x+.017*q.y*q.y),4.);
       rgb += .58*vec3f(.1,.68,1.)*exp(-.72*length(vec2f(abs(p.x)-3.5,p.y-8.)));
     }
     if (tile==6.) {
@@ -56,7 +60,9 @@ export const enamel = /* wgsl */ `
     if (tile==7.) {
       rgb = mix(vec3f(1.21,.255,.125),vec3f(1.26,1.24,.82),smoothstep(-18.,-14.,p.y));
     }
-    let ridges = 1.-.093*smoothstep(.423,.5,seam);
-    return finish(rgb*ridges*(.956+.07*grain),v.clip.xy);
+    let ridges = 1.-select(.133,.026,tile>=4.)*smoothstep(.413,.5,seam);
+    rgb += vec3f(.981,.37,.295)*exp(-2.44*abs(abs(p.x)-3.36)-.51*abs(p.y+14.2));
+    rgb += vec3f(1.,.608,.331)*.51*pow(saturate(-normal.x+.24*normal.y),9.);
+    return pigment(rgb*ridges*(.956+.07*grain));
   }
 `

@@ -8,7 +8,8 @@ export default async function uploads(demo: DemoContext) {
   demo.signal.throwIfAborted()
   const ball = new SphereGeometry(.183, 24, 16)
   const rod = new CylinderGeometry(.043, .043, 2.22, 12)
-  const materials = [0x1957ff, 0xff7d2a, 0x789acc].map(color => new MeshStandardMaterial({ color, roughness: .3 }))
+  const materials = [0x35ccfa, 0xff9f4e, 0xa1c9de]
+    .map(color => new MeshStandardMaterial({ color, roughness: .17, metalness: .24 }))
   const helix = new Group()
   helix.rotation.z = .19
   scene.add(helix)
@@ -44,13 +45,8 @@ export default async function uploads(demo: DemoContext) {
   const count = demo.slider('Base pairs', 6, pairs.length, 24)
   const turns = demo.slider('Turns', 1, 4, 2, .1)
   const batch = queue && demo.toggle('Batch uploads', true)
-  let phase = 0
-  animate(dt => {
-    if (queue && batch && batch() !== Boolean(detach)) {
-      detach?.()
-      detach = batch() ? batchUniformUploads(renderer.backend) : undefined
-    }
-    phase += dt
+  /** Prime the preceding pose on a still frame so the counter measures updated uniforms. */
+  function draw(phase: number) {
     for (const [i, pair] of pairs.entries()) {
       pair.visible = i < count()
       const t = i / (count() - 1)
@@ -58,7 +54,18 @@ export default async function uploads(demo: DemoContext) {
       pair.rotation.x = phase + t * turns() * Math.PI * 2
     }
     writes = 0
-    const { drawCalls } = render()
+    return render()
+  }
+
+  let phase = 0
+  animate(dt => {
+    if (queue && batch && batch() !== Boolean(detach)) {
+      detach?.()
+      detach = batch() ? batchUniformUploads(renderer.backend) : undefined
+    }
+    phase += dt
+    if (!dt && queue) draw(phase - 1 / 60)
+    const { drawCalls } = draw(phase)
     demo.stats(queue ? { Meshes: count() * 3, 'Uniform writes': writes } : { Meshes: count() * 3, Draws: drawCalls })
   })
 }

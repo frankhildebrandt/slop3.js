@@ -5,27 +5,33 @@ import { linear } from './resources.js'
 import { shaders } from './shaders.js'
 
 /** Reuse the two textures and prepare a binding for each sampler only once. */
-export async function tiles(demo: DemoContext, size: number, pattern: (warm: boolean, repeats: number) => Uint8Array<ArrayBuffer>) {
-  const [pair] = await shaders('texture-bindings')
+export async function tiles(demo: DemoContext, size: number,
+  pattern: (warm: boolean, repeats: number) => Uint8Array<ArrayBuffer>, border: boolean) {
+  const programs = await shaders('texture-bindings')
   demo.signal.throwIfAborted()
   const gl = context(demo)
-  const shader = glProgram(gl, pair)
-  const nearest = linear(gl), smooth = linear(gl)
-  gl.samplerParameteri(nearest.sampler, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-  gl.samplerParameteri(nearest.sampler, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  const shader = glProgram(gl, programs[Number(border)])
+  const basic = linear(gl), alternate = linear(gl)
+  if (border) {
+    gl.samplerParameteri(alternate.sampler, gl.TEXTURE_WRAP_S, gl.REPEAT)
+    gl.samplerParameteri(alternate.sampler, gl.TEXTURE_WRAP_T, gl.REPEAT)
+  } else {
+    gl.samplerParameteri(basic.sampler, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+    gl.samplerParameteri(basic.sampler, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+  }
   const images = [false, true].map(warm => {
     const texture = gl.createTexture()
     if (!texture) throw new Error('Tile texture unavailable.')
     const image = { texture, target: gl.TEXTURE_2D }
     gl.bindTexture(gl.TEXTURE_2D, texture)
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, size, size)
-    const filters = [nearest, smooth].map(filter => shader.bind([image, filter]))
+    const filters = [basic, alternate].map(filter => shader.bind([image, filter]))
     return { warm, texture, filters, repeats: 0 }
   })
   demo.onDispose(() => {
     images.forEach(image => gl.deleteTexture(image.texture))
-    gl.deleteSampler(nearest.sampler)
-    gl.deleteSampler(smooth.sampler)
+    gl.deleteSampler(basic.sampler)
+    gl.deleteSampler(alternate.sampler)
     shader.dispose()
   })
   let previous: (() => void) | undefined

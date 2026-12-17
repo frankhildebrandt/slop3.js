@@ -3,6 +3,8 @@ import {
 } from 'slop3.js/materials/finishes'
 import type { DemoContext } from '../context.js'
 import { gallery, image, preview } from './preview.js'
+import { sphere } from './sphere.js'
+import { finishMaps } from './shading.js'
 
 const samples = [
   ['Twill', clothFinish, [62, 131, 230]], ['Leather', leatherFinish, [187, 78, 32]],
@@ -31,11 +33,13 @@ export default function finishes(demo: DemoContext) {
   const tiles = samples.map(([, make]) => make())
   preview(demo, [index, angle, normals], () => {
     const selected = index() - 1, tile = tiles[selected]
+    const direction = angle() * Math.PI / 180
     const views = tiles.map((t, i) => ({
-      image: normals() ? image(t.normal) : light(t, samples[i][2], angle() * Math.PI / 180),
+      image: normals() ? image(t.normal) : light(t, samples[i][2], direction),
       accent: selected === i ? '#2463ec' : undefined,
     }))
     demo.stats({ Finish: samples[selected][0], Density: tile.density, Roughness: tile.roughness })
-    return gallery(views, views[selected].image)
-  })
+    if (normals()) return gallery(views, views[selected].image)
+    return gallery(views, sphere(finishMaps(tile, samples[selected][2]), 0, 464, 2.27 - direction), 'sphere')
+  }, index)
 }

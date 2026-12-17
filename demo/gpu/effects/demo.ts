@@ -6,8 +6,9 @@ import { initial, scenes } from './scenes.js'
 
 async function open(demo: DemoContext, name: string) {
   if (demo.backend === 'webgl2') {
-    const { glLandscape } = await import('../../gl/landscape.js')
-    return glLandscape(demo.canvas, name, demo.signal)
+    const { loadGlLandscape } = await import('../../gl/landscape.js')
+    const mount = await loadGlLandscape(name)
+    return mount(demo.canvas, demo.signal)
   }
   const { context, device } = await gpu(demo)
   return landscape(device, context, name, demo.signal)
@@ -17,7 +18,7 @@ async function open(demo: DemoContext, name: string) {
 export function effect(name: string, module: string) {
   const scene = scenes[name]
   const index = scene.dials.findIndex(dial => dial.module === module)
-  return { default: async (demo: DemoContext) => {
+  return { fullBleed: true, default: async (demo: DemoContext) => {
     const view = await open(demo, name)
     demo.onDispose(view.destroy)
     demo.signal.throwIfAborted()

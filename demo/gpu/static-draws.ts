@@ -19,7 +19,7 @@ export default async function staticDraws(demo: DemoContext) {
   const { scene, camera, renderer, device, render, animate } = await view(demo, 5.8, 5.6)
   demo.signal.throwIfAborted()
   const geometry = new ConeGeometry(.23, .72, 6).rotateX(Math.PI / 2)
-  const material = new MeshStandardNodeMaterial({ flatShading: true })
+  const material = new MeshStandardNodeMaterial({ flatShading: true, roughness: .23, metalness: .21 })
   material.colorNode = mix(color(0x3820ba), color(0x00f6ef), positionWorld.length().sub(1.28).clamp())
   const meshes = crystals(200, geometry, material)
   scene.add(...meshes)
@@ -56,6 +56,16 @@ export default async function staticDraws(demo: DemoContext) {
     material.dispose()
   })
 
+  /** Sample two poses when paused so only unchanged objects can reuse a previous draw. */
+  function draw(time: number) {
+    for (const [i, mesh] of meshes.entries()) {
+      mesh.visible = !instances?.visible || i < moving()
+      mesh.scale.z = i < moving() ? 1.5 + .5 * Math.sin(time * 3 + i * .12) : 1
+    }
+    reused = regular = 0
+    return render()
+  }
+
   let angle = 0, time = 0
   animate(dt => {
     time += dt
@@ -66,12 +76,8 @@ export default async function staticDraws(demo: DemoContext) {
       instances.count = reuse() ? meshes.length - moving() : 0
       instances.visible = instances.count > 0
     }
-    for (const [i, mesh] of meshes.entries()) {
-      mesh.visible = !instances?.visible || i < moving()
-      mesh.scale.z = i < moving() ? 1.5 + .5 * Math.sin(time * 3 + i * .12) : 1
-    }
-    reused = regular = 0
-    const stats = render()
+    if (!dt && draws && reuse()) draw(time - 1 / 60)
+    const stats = draw(time)
     demo.stats(instances
       ? { Meshes: meshes.length, Instanced: instances.count, Draws: stats.drawCalls }
       : { Meshes: meshes.length, Reused: reused, Regular: regular })

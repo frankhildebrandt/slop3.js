@@ -1,7 +1,7 @@
 import { wrap } from '../../examples/geometry-silhouette.js'
 import type { DemoContext } from '../context.js'
 import { path, type Point } from '../drawing.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 
 function cloud(samples: number) {
   return Array.from({ length: samples }, (_, i) => {
@@ -15,7 +15,6 @@ export default function silhouette(demo: DemoContext) {
   const samples = demo.slider('Samples', 60, 1800, 860), fit = demo.slider('Clearance', 0, 40, 10)
   const slices = demo.slider('Sections', 3, 36, 19)
   still(demo, [samples, fit, slices], (ctx, count, space, n) => {
-    belowStats(ctx)
     const points = cloud(count)
     const rows = wrap(points, Array.from({ length: n }, (_, i) => 2 * i / (n - 1) - 1), space / 100)
     const project = (x: number, y: number, z: number): Point => [x * 168, -y * 156 - z * 35]

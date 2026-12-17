@@ -2,8 +2,7 @@ import { stamp } from '../../examples/voxel-brush.js'
 import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
 import { fitDiagram } from '../core/light-drawing.js'
-import { gem } from './blocks.js'
-import { plate } from './scales.js'
+import { gatehouse } from './gatehouse.js'
 
 export default function preview(demo: DemoContext) {
   const widthInput = demo.slider('Half width', 3, 13, 9)
@@ -11,10 +10,8 @@ export default function preview(demo: DemoContext) {
   still(demo, [widthInput, heightInput], (ctx, width, height) => {
     fitDiagram(ctx)
     const cells = stamp(width, height)
-    cells.forEach((v, i) => {
-      const x = (i % 24 - 12) * 20, y = (7 - Math.floor(i / 24)) * 20
-      plate(ctx, x, y, 18.5, 18.5, v ? gem[(Math.floor(i / 24) % 4) + 1] : gem[0] + '54', 2)
-    })
-    demo.stats({ Painted: cells.reduce((a, b) => a + b, 0), Bounds: '24 × 16' })
+    const painted = [...cells.keys()].filter(i => cells[i])
+    gatehouse(ctx, 24, Math.min(height + 1, 16), painted)
+    demo.stats({ Painted: painted.length, Bounds: '24 × 16' })
   })
 }

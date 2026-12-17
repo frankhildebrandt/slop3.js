@@ -4,8 +4,8 @@ import { still } from '../still.js'
 import { fitDiagram } from '../core/light-drawing.js'
 import { stroke } from '../core/route-drawing.js'
 import { gem } from './blocks.js'
-import { polygon } from '../terrain/drawing.js'
-import { trace } from './scales.js'
+import { alpine, hillside, trail } from './alpine.js'
+import { paint, wash } from './paint.js'
 import type { Point } from '../drawing.js'
 
 export default function preview(demo: DemoContext) {
@@ -13,18 +13,24 @@ export default function preview(demo: DemoContext) {
   const eastInput = demo.slider('Wind', -1, 1, 0.82, 0.02)
   still(demo, [heightInput, eastInput], (ctx, height, east) => {
     fitDiagram(ctx)
+    alpine(ctx)
     const flow = slope(east, height)
-    const land: Point[] = flow.map(p => [p.x * 1.7, 126 - p.ground * 1.5])
-    polygon(ctx, [...land, [238, 140], [-238, 140]], gem[0])
-    trace(ctx, land, gem[2])
+    const land: Point[] = flow.map(p => [p.x * 1.85, 121 - p.ground * 1.38])
+    hillside(ctx, land, wash(ctx, 22, 185, '#779e7a', '#295664', '#0d213c'))
+    for (const [x, y] of land) {
+      paint(ctx, [[x, y + 4], [x + 4, y + 7], [x + x * .26, y + 52]], '#fff3ba24')
+    }
+    trail(ctx, land, '#c2d890')
     const wind: Point[] = []
     for (const { x, ground, up } of flow) {
-      const y = 126 - (height + ground) * 1.5
-      const top: Point = [x * 1.7, y - up * 11]
-      stroke(ctx, [[top[0], y], top], 4, up > 0 ? gem[1] : gem[3])
+      const y = 121 - (height + ground) * 1.38
+      const top: Point = [x * 1.85, y - up * 10]
+      const stem: Point[] = [[top[0], y], top]
+      stroke(ctx, stem, 6, '#1427498c')
+      stroke(ctx, stem, 3.2, up > 0 ? gem[1] : gem[3])
       wind.push(top)
     }
-    trace(ctx, wind, gem[6])
+    trail(ctx, wind, gem[6])
     demo.stats({ 'Ridge lift': Math.max(...flow.map(p => p.up)).toFixed(2), Wind: east })
   })
 }

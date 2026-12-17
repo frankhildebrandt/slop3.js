@@ -68,6 +68,9 @@ aside {
   border-right: 1px solid var(--border);
   padding: 0 15px;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d2daea transparent;
   z-index: 1;
 }
 nav { padding: 29px 0 24px }
@@ -119,7 +122,7 @@ main {
   padding: 0 var(--pad) 30px;
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - var(--header));
+  min-height: calc(100svh - var(--header));
 }
 .intro {
   display: grid;

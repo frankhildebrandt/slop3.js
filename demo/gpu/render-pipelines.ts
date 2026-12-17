@@ -14,7 +14,7 @@ export default async function pipelines(demo: DemoContext) {
     demo.signal.throwIfAborted()
     const material = tiles(contextFor(demo), pairs)
     onDispose(material.dispose)
-    return demo.frame(() => stats(material.draw(warm(), smooth())))
+    return demo.frame(() => stats(material.draw(warm(), smooth())), 'on-demand')
   }
   const { device, context, animate } = await gpu(demo)
   demo.signal.throwIfAborted()
@@ -53,5 +53,5 @@ export default async function pipelines(demo: DemoContext) {
     pass.end()
     device.queue.submit([encoder.finish()])
     stats({ Pipelines: seen.size, 'Cache hits': hits, Samples: samples })
-  })
+  }, 'on-demand')
 }

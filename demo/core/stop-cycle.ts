@@ -1,7 +1,7 @@
 import { service } from '../../examples/animation-stop-cycle.js'
 import type { DemoContext } from '../context.js'
 import type { Point } from '../drawing.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { marker, stroke } from './route-drawing.js'
 
 const colors = ['#61eada', '#fb906a', '#bea4ff']
@@ -10,7 +10,6 @@ const point = (i: number): Point => [183 * Math.sin(i * 2 * Math.PI / 3), 7 - 13
 export default function cycle(demo: DemoContext) {
   const seconds = demo.slider('Clock', -10, 36, 5), wait = demo.slider('Wait per stop', 0, 6, 2)
   still(demo, [seconds, wait], (ctx, time, dwell) => {
-    belowStats(ctx)
     const loop = service(dwell), { index, atStation, elapsed } = loop.at(time)
     const line = [0, 1, 2, 3].map(point)
     stroke(ctx, line, 18, '#0c1935')

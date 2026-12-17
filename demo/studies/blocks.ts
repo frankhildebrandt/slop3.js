@@ -1,10 +1,11 @@
+import { stroke } from '../core/route-drawing.js'
 import { fitDiagram } from '../core/light-drawing.js'
 import { polygon, type Context } from '../terrain/drawing.js'
 import type { Point } from '../drawing.js'
 
 export const gem = ['#305180', '#74e4d0', '#5d9aff', '#e589ce', '#ffcb77', '#af9bff', '#68ddff']
 
-export function label(ctx: Context, [x, y]: Point, text: string, ink = '#f3f8ff', size = 15) {
+export function label(ctx: Context, [x, y]: Point, text: string, ink = '#f3f8ff', size = 17) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.font = '600 ' + size + 'px ui-monospace, monospace'
@@ -35,5 +36,6 @@ export function block(ctx: Context, at: Project, x: number, y: number, z: number
   polygon(ctx, left, '#071d4554')
   polygon(ctx, right, color)
   polygon(ctx, right, '#060e338a')
-  polygon(ctx, [a,b,c,d], color)
+  polygon(ctx, [a, b, c, d], color)
+  stroke(ctx, [d, c, b], 1.4, '#e1fbff66')
 }

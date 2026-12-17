@@ -1,7 +1,7 @@
 import { aperture } from '../../examples/geometry-clip.js'
 import type { DemoContext } from '../context.js'
 import { path } from '../drawing.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 
 /** Keep the radial color channel continuous across every cut edge. */
 export default function clip(demo: DemoContext) {
@@ -9,7 +9,6 @@ export default function clip(demo: DemoContext) {
   const angle = demo.slider('Rotation', 0, 60, 17)
   const tiles = demo.slider('Petals', 6, 32, 16)
   still(demo, [radius, angle, tiles], (ctx, r, turn, n) => {
-    belowStats(ctx)
     const ring = (i: number, size: number) => {
       const a = i * 2 * Math.PI / n
       return [size * Math.cos(a), size * Math.sin(a), 0, size / 186]

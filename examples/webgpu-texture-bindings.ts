@@ -1,6 +1,6 @@
 import { TextureBindings } from 'slop3.js/webgpu/texture-bindings'
 
-export function imageShader(declarations: string) {
+export function imageShader(declarations: string, border = false) {
   return /* wgsl */ `
     ${declarations}
     struct Out { @builtin(position) position: vec4f, @location(0) uv: vec2f }
@@ -9,15 +9,16 @@ export function imageShader(declarations: string) {
       return Out(vec4f(uv * vec2f(2., -2.) + vec2f(-1., 1.), 0., 1.), uv);
     }
     @fragment fn fs(input: Out) -> @location(0) vec4f {
-      return textureSample(albedo, imageSampler, input.uv);
+      let uv = ${border ? 'input.uv * 1.5 - .25' : 'input.uv'};
+      return textureSample(albedo, imageSampler, uv);
     }
   `
 }
 
-/** Blit a filterable texture into the current viewport. The caller owns the pass, texture and sampler. */
-export function blit(device: GPUDevice, format: GPUTextureFormat) {
+/** Blit a filterable texture. Enable the border to inspect sampling outside the unit square. */
+export function blit(device: GPUDevice, format: GPUTextureFormat, border = false) {
   const images = new TextureBindings(device, { bindings: { albedo: '2d', imageSampler: 'sampler' } })
-  const module = device.createShaderModule({ code: imageShader(images.wgsl) })
+  const module = device.createShaderModule({ code: imageShader(images.wgsl, border) })
   const pipeline = device.createRenderPipeline({
     layout: device.createPipelineLayout({ bindGroupLayouts: [images.layout] }),
     vertex: { module, entryPoint: 'vs' },

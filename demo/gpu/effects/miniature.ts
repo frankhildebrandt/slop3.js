@@ -1,5 +1,5 @@
 import type { Compose, Inputs } from './stage.js'
-import { depthScene } from './stage.js'
+import { miniatureLight, pigment } from './miniature-light.js'
 import { vertexFetch, vertexField } from './vertex-field.js'
 import { metal } from './metal.js'
 import { paint } from './paint.js'
@@ -29,11 +29,13 @@ export function display(rows: number, animation: Animation, sky: string, sculpt:
     const clock = playback(stage, rows, animation)
     const shape = sculpt()
     const { view } = vertexField(stage, shape)
-    const [base, object] = await Promise.all([
-      stage.layer(read(rows, 1) + sky, { depth: 'read' }),
-      stage.layer(vertexFetch + paint + metal + read(rows, 2) + subject,
-        { depth: 'write', mesh: { vertices: shape.length / 8, instances: 1 } }),
+    const color = 'rgba16float'
+    const [base, object, light] = await Promise.all([
+      stage.layer(read(rows, 1) + pigment + sky, { color, depth: 'read' }),
+      stage.layer(vertexFetch + paint + metal + read(rows, 2) + pigment + subject,
+        { color, depth: 'write', mesh: { vertices: shape.length / 8, instances: 1 } }),
+      miniatureLight(stage),
     ])
-    return depthScene(stage, [base(clock), object(view, clock)])
+    return light([base(clock), object(view, clock)])
   }
 }

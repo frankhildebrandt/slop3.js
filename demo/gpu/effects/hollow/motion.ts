@@ -30,7 +30,7 @@ export const animate: Animation = () => {
     const count = Math.floor(values[10] * 11)
     for (let i = 0; i <= count; i++) {
       const x = 6 + (i * 13) % 52
-      vault.fill([x, 30, 0], [x + 1, 32 - size - i % 5, 0], 2)
+      vault.fill([x, 31, 0], [x + 1, 32 - size - i % 5, 0], 2)
     }
     const river = new RiverChannel([[0, 5, 6], [36, 3, 5], [63, 0, 4]], 2.3 + values[11] * 6, 0)
     data.fill(0, 4)

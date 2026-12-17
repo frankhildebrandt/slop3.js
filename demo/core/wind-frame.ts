@@ -35,6 +35,17 @@ export default function windDemo({ canvas, frame, slider, stats }: DemoContext) 
       ctx.stroke()
     }
     ctx.restore()
+    const axis = heading() * Math.PI / 180, sweep = swing() * Math.PI / 180
+    ctx.beginPath()
+    ctx.arc(0, 0, 177, axis - sweep, axis + sweep)
+    ctx.lineWidth = 6
+    ctx.strokeStyle = '#ffbd71'
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(0, 0, 173, axis - sweep, axis + sweep)
+    ctx.lineTo(0, 0)
+    ctx.fillStyle = '#ffbd7126'
+    ctx.fill()
     for (let i = 0; i < 72; i++) {
       ctx.rotate(Math.PI / 36)
       path(ctx, [[0, -163], [0, i % 9 ? -156 : -141]])

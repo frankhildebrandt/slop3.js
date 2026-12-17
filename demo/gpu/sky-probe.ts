@@ -38,12 +38,16 @@ export default async function skyProbe(demo: DemoContext) {
   const blur = demo.slider('Roughness', 0, 1, .25, .01)
   const angle = demo.slider('Sky angle', -180, 180, 32)
   const freeze = demo.toggle('Freeze capture', false)
-  let captures = 0, seconds = 0
+  let captures = 0, seconds = 0, lastAngle = angle()
   animate(dt => {
     seconds += dt
     turn.value = angle() * Math.PI / 180 + seconds * .35
     roughness.value = blur()
-    if ((!freeze() || !captures) && capture.update(renderer, sky, camera, seconds)) captures++
+    if (!freeze() || !captures) {
+      if (lastAngle !== angle()) capture.invalidate()
+      lastAngle = angle()
+      if (capture.update(renderer, sky, camera, seconds)) captures++
+    }
     render()
     demo.stats({ Captures: captures, 'Cube faces': 6, 'Shared finishes': finishes.length })
   })

@@ -3,6 +3,7 @@ import { trefoil } from '../../examples/geometry-sweep.js'
 import type { DemoContext } from '../context.js'
 import { drawing } from '../drawing.js'
 import { rangeField } from '../range-field.js'
+import { studio } from '../studio.js'
 import { drawSections } from './section-mesh.js'
 
 /** Point the broad face away from the coil axis and mark both ends with contrasting collars. */
@@ -37,10 +38,11 @@ export default function sweepDemo({ canvas, controls, slider, toggle, stats, fra
     turns.input.disabled = loop()
     const mesh = loop() ? trefoil(sides(), width() / 100, 32) : sweep(coil(turns.input.valueAsNumber, width()), sides())
     const ctx = drawing(canvas, 635, 435)
-    ctx.translate(0, 15)
+    studio(ctx)
+    ctx.translate(0, 10)
     const shape = loop() ? { ...mesh, points: mesh.points.map(p => p * 113) } : mesh
     drawSections(ctx, shape, [loop() ? 224 : 198, 222, 28], wire(), loop() ? .06 : .5)
     const vertices = mesh.points.length / 3
     stats({ Stations: vertices / sides(), Vertices: vertices, Triangles: mesh.triangles.length / 4 })
-  })
+  }, 'on-demand')
 }

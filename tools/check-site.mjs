@@ -31,9 +31,12 @@ for (const [, group] of modules.matchAll(/<section data-group="([^"]+)"/g)) {
 }
 for (const id of Object.keys(scenes)) {
   assert.ok(home.includes('href="#scene-' + id + '"') && home.includes('id="scene-' + id + '"'), 'Missing jump link: ' + id)
-  assert.ok(home.includes(base + 'art/thumb-' + id + '.webp'), 'Missing thumbnail: ' + id)
+  for (const prefix of ['', 'thumb-', 'portrait-']) {
+    const path = 'art/' + prefix + id + '.webp'
+    assert.ok(home.includes(base + path), 'Missing scene image: ' + path)
+    assert.ok(statSync(new URL(path, root)).size > 2000, 'Empty scene image: ' + path)
+  }
   assert.ok(home.includes('data-landscape="' + id + '"'), 'Missing scene: ' + id)
-  assert.ok(home.includes(base + 'art/' + id + '.webp'), 'Missing scene poster: ' + id)
 }
 const effects = Object.values(scenes).flatMap(scene => scene.dials.flatMap(d => d.module ? [modulePath(d.module)] : []))
 assert.equal(new Set(effects).size, 272)

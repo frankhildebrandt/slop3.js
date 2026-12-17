@@ -1,14 +1,13 @@
 import { plume } from '../../examples/geometry-billboards.js'
 import type { DemoContext } from '../context.js'
 import { path } from '../drawing.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { marker } from './route-drawing.js'
 
 export default function billboards(demo: DemoContext) {
   const density = demo.slider('Puffs', 3, 34, 19), clock = demo.slider('Phase', 0, 100, 32)
   const shift = demo.slider('Jitter', 0, 100, 70)
   still(demo, [density, clock, shift], (ctx, count, time, jitter) => {
-    belowStats(ctx)
     const { corners, phases, indices } = plume(count, jitter / 100)
     for (let i = 0; i < indices.length; i += 6) {
       const slot = indices[i] * 2

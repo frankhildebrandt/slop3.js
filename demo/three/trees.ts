@@ -6,7 +6,9 @@ import { fitDiagram, ring } from '../core/light-drawing.js'
 import { marker, stroke } from '../core/route-drawing.js'
 import type { Point } from '../drawing.js'
 import { still } from '../still.js'
-import { polygon } from '../terrain/drawing.js'
+import { paintTree } from '../core/tree-faces.js'
+import { coast } from '../studies/coast.js'
+import { oval } from '../studies/paint.js'
 
 export default function trees(demo: DemoContext) {
   const reach = demo.slider('Crown offset', -4, 4, 2.6, .1), depth = demo.slider('Root depth', 0, 4, 2, .1)
@@ -21,18 +23,19 @@ export default function trees(demo: DemoContext) {
   demo.onDispose(() => { model.dispose(); material.dispose() })
   still(demo, [reach, depth], (ctx, dx, buried) => {
     fitDiagram(ctx)
+    coast(ctx)
     const { trees, dispose } = lean(model, material, dx, buried)
     const matrix = new Matrix4()
     trees.getMatrixAt(0, matrix)
     const project = (p: Vector3): Point => [p.x * 30 + p.z * 11, 62 - p.y * 26 + p.z * 4]
-    const at = (i: number) => project(new Vector3().fromArray(positions, i).applyMatrix4(matrix))
-    stroke(ctx, [[-265, 62], [265, 62]], 2, '#7ba8d9')
-    for (let i = 0; i < positions.length; i += 9) {
-      const fill = colors[i] > .5 ? '#dd9056' : '#38d9a7'
-      polygon(ctx, [at(i), at(i + 3), at(i + 6)], fill, '#122540', .7)
-    }
-    ctx.fillStyle = '#06112977'
-    ctx.fillRect(-266, 63, 532, 120)
+    oval(ctx, [47, 57], 76, 6, '#2a193268')
+    paintTree(ctx, { positions, colors }, i => {
+      const p = new Vector3().fromArray(positions, i).applyMatrix4(matrix)
+      return [...project(p), 27 * p.z - 10 * p.x + 4 * p.y]
+    })
+    ctx.fillStyle = '#06112955'
+    ctx.fillRect(-2400, 63, 4800, 1800)
+    stroke(ctx, [[-410, 62], [410, 62]], 2, '#fff6c4')
     const root = project(new Vector3(0, buried / (8 + buried), 0).applyMatrix4(matrix))
     ring(ctx, root, 10, '#ffffff', 2)
     marker(ctx, root, 5, '#ffda8d')

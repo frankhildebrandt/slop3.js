@@ -10,7 +10,7 @@ const { shots } = Astro.props
 <nav class="wrap" aria-label="Jump to a scene">
   {shots.map(({ id, color }) => (
     <a href={'#scene-' + id} style={`--accent:${color}`}>
-      <img src={href('art/thumb-' + id + '.webp')} loading="lazy" width="272" height="153" alt="" />
+      <img src={href('art/thumb-' + id + '.webp')} loading="lazy" width="544" height="306" alt="" />
       {scenes[id].title}
     </a>
   ))}

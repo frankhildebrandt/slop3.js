@@ -79,5 +79,5 @@ export default function geometryViews({ canvas, frame, slider, stats, toggle, on
     ctx.fillText(shared ? 'One interleaved buffer' : 'Two separate buffers', 0, 145)
     const buffers = new Set(Object.values(view.attributes).map(a => a.array))
     stats({ Vertices: normal.count, 'Source buffers': 3, 'View buffers': buffers.size })
-  })
+  }, 'on-demand')
 }

@@ -1,25 +1,15 @@
 import { awaitingRestore, recover } from '../../../demo/gl/recover.js'
 import type { Studio, Pose } from './studio.js'
 import type { Mesh } from './mesh.js'
+import { fresh, GlCanvases, nearbyCanvases } from './canvases.js'
 import { cardMotion, motion } from './motion.js'
 import { orbit, type Rotation } from './orbit.js'
 
 type Built = { id: string, mesh: Mesh, atlas?: Uint8Array<ArrayBuffer>, pose?: Pose }
 
-/** Browser canvases keep their original API even after the context has been released. */
-export function fresh(canvas: HTMLCanvasElement) {
-  const next = canvas.cloneNode(false) as HTMLCanvasElement
-  delete next.dataset.ready
-  delete next.dataset.contextLost
-  next.removeAttribute('aria-busy')
-  const focused = document.activeElement === canvas
-  canvas.replaceWith(next)
-  if (focused) next.focus({ preventScroll: true })
-  return next
-}
-
 export async function models(device: GPUDevice | undefined, signal: AbortSignal, playing: () => boolean,
   failure: (error: unknown) => void, rotation: Rotation) {
+  const pool = device ? undefined : new GlCanvases(signal, 'model')
   const build = device
     ? (await import('./studio.js')).studio.bind(null, device)
     : await (await import('./gl-studio.js')).glStudio()
@@ -28,13 +18,7 @@ export async function models(device: GPUDevice | undefined, signal: AbortSignal,
   const cards = new Map<Element, () => void>()
   const redraw = new Set<() => void>()
   const worker = new Worker(new URL('./build.worker.ts', import.meta.url), { type: 'module' })
-  const nearby = new IntersectionObserver(entries => {
-    for (const { isIntersecting, target } of entries) {
-      if (!(target instanceof HTMLElement)) continue
-      if (isIntersecting) cards.get(target)?.()
-      else sessions.get(target)?.abort()
-    }
-  }, { rootMargin: '128px 0px' })
+  const nearby = nearbyCanvases(host => cards.get(host)?.(), host => sessions.get(host)?.abort())
   signal.addEventListener('abort', () => {
     worker.terminate()
     nearby.disconnect()
@@ -51,18 +35,21 @@ export async function models(device: GPUDevice | undefined, signal: AbortSignal,
       sessions.get(host)?.abort()
       const session = new AbortController()
       sessions.set(host, session)
-      const canvas = fresh(host.querySelector('canvas')!)
+      const slot = host.querySelector('canvas')!
+      const canvas = lazy && pool ? pool.take(slot) : fresh(slot)
       canvas.dataset.backend = device ? 'webgpu' : 'webgl2'
       if (!device) recover(canvas, session.signal, start)
       try {
         const view = await open(canvas, session.signal)
         if (!view) return
-        if (session.signal.aborted) return view.dispose()
-        redraw.add(view.request)
-        session.signal.addEventListener('abort', () => {
-          view.dispose()
+        const dispose = () => {
           redraw.delete(view.request)
-        })
+          view.dispose()
+          if (lazy) pool?.release(canvas)
+        }
+        if (session.signal.aborted) return dispose()
+        redraw.add(view.request)
+        session.signal.addEventListener('abort', dispose)
       } catch (error) {
         if (!session.signal.aborted && !awaitingRestore(canvas)) failure(error)
       }

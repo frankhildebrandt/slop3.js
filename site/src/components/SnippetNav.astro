@@ -56,7 +56,14 @@ const { current } = Astro.props
   summary { display: none }
   .heading { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; font-size: 22px; font-weight: 630; letter-spacing: -.04em }
   .heading span { padding: 2px 6px; border-radius: 5px; background: var(--tint); color: var(--blue); font: 550 12px var(--mono) }
-  nav { overflow: auto; max-height: max(180px, 100dvh - var(--header) - 174px); margin-top: 15px; scrollbar-width: thin; scrollbar-color: #d2daea transparent }
+  nav {
+    overflow: auto;
+    overscroll-behavior-y: contain;
+    max-height: max(180px, 100svh - var(--header) - 174px);
+    margin-top: 15px;
+    scrollbar-width: thin;
+    scrollbar-color: #d2daea transparent;
+  }
   [data-group] { margin-bottom: 16px }
   h2 { color: var(--muted); text-transform: uppercase; font: 560 12px/1.5 var(--mono); letter-spacing: .07em; padding: 8px 11px }
   a { display: flex; align-items: center; gap: 10px; margin-right: 6px; border-radius: 7px; padding: 9px 12px; color: #3f4d65; font-size: 14px; font-weight: 490 }
@@ -81,6 +88,6 @@ const { current } = Astro.props
     summary::-webkit-details-marker, .heading { display: none }
     details[open] summary { margin-bottom: 14px }
     details[open] summary :global(svg) { transform: rotate(180deg) }
-    nav { max-height: 53dvh }
+    nav { max-height: 53svh }
   }
 </style>
