@@ -1,3 +1,4 @@
+import { renderFloat } from './render-uniforms.js'
 import {
   DepthTexture, DoubleSide, LessEqualCompare, LinearFilter, MeshBasicNodeMaterial, RedFormat,
   RenderTarget, Texture, WebGPUCoordinateSystem,
@@ -7,11 +8,6 @@ import { float, mix, normalWorldGeometry, positionWorld, renderGroup, texture, u
 
 type ShadowRenderer = Pick<WebGPURenderer, 'getRenderTarget' | 'setRenderTarget' | 'getActiveCubeFace' | 'getActiveMipmapLevel'
   | 'getRenderObjectFunction' | 'setRenderObjectFunction' | 'renderObject' | 'render'> & Partial<Pick<WebGPURenderer, 'coordinateSystem'>>
-
-/** Read per-pass values from the light without an update callback per mesh. */
-function renderFloat(read: () => number) {
-  return Object.defineProperty(uniform(0).setGroup(renderGroup), 'value', { get: read })
-}
 
 /** A separate depth pass and four-tap TSL visibility for one directional light. */
 export class DirectionalShadows {

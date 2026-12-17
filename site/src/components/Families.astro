@@ -28,7 +28,7 @@ import Icon from './Icon.astro'
 
 <style>
   section { padding-block: clamp(38px, 4vw, 62px) clamp(64px, 6vw, 96px) }
-  .families { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-top: 25px }
+  .families { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 25px }
   .families a {
     min-width: 0;
     border: 1px solid var(--line);
@@ -71,17 +71,14 @@ import Icon from './Icon.astro'
     h3 { font-size: 16px }
     p { font-size: 13px }
   }
-  @media (min-width: 761px) and (max-width: 1350px) {
+  @media (min-width: 761px) and (max-width: 1020px) {
     .families { grid-template-columns: repeat(8, minmax(0, 1fr)) }
     .families a { grid-column: span 2 }
-    .families a:nth-child(5) { grid-column: 2 / span 2 }
+    .families a:nth-child(9) { grid-column: 3 / span 2 }
     .object { max-width: 170px }
   }
   @media (max-width: 760px) {
     .families { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-    .families a:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px }
-    .families a:last-child .object { grid-row: span 2; max-width: 142px }
-    .families a:last-child .family { align-self: end; margin-top: 0 }
   }
   @media (max-width: 630px) {
     .row-heading h2 { font-size: 24px }

@@ -2,8 +2,8 @@ import { DirectionalLight, HalfFloatType, HemisphereLight, OrthographicCamera, S
 import type { DemoContext } from '../context.js'
 import { gpu } from './device.js'
 
-/** Fit a world-space rectangle inside the canvas without changing its CSS size. */
-export async function view(demo: DemoContext, width: number, height: number) {
+/** Bind Three to the selected backend and the preview's canvas lifetime. */
+export async function rendererFor(demo: DemoContext) {
   const { canvas, signal } = demo
   const driver = demo.backend === 'webgl2' ? undefined : await gpu(demo)
   const device = driver?.device, animate = demo.frame
@@ -24,6 +24,12 @@ export async function view(demo: DemoContext, width: number, height: number) {
   })
   const backend = driver ? 'isWebGPUBackend' : 'isWebGLBackend'
   if (!(backend in renderer.backend)) throw new Error('Three.js could not start the selected renderer.')
+  return { canvas, renderer, device, animate, hdr }
+}
+
+/** Fit a world-space rectangle inside the canvas without changing its CSS size. */
+export async function view(demo: DemoContext, width: number, height: number) {
+  const { canvas, renderer, device, animate, hdr } = await rendererFor(demo)
   const scene = new Scene()
   const key = new DirectionalLight(0xfff4de, 2.3)
   key.position.set(-4, 6, 3)

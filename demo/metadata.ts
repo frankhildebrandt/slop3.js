@@ -1,7 +1,10 @@
 /** Keep catalog labels available without loading any renderer. */
 export function runtimeName(requires: readonly string[]) {
   if (requires.includes('WebGL 2 context')) return 'WebGL 2'
-  return requires.includes('WebGPU device') ? 'WebGPU' : 'CPU'
+  if (requires.includes('WebGPU device')) return 'WebGPU'
+  if (requires.includes('Web Audio API') || requires.includes('HTMLAudioElement')) return 'Audio'
+  if (requires.includes('Browser DOM') || requires.includes('Fetch API')) return 'Browser'
+  return 'CPU'
 }
 
 /** All WebGPU examples and the fullscreen GLSL effects offer both rendering paths. */
@@ -10,6 +13,18 @@ export function hasRendererChoice(recipe: { requires: readonly string[], exports
 }
 
 const titles: Record<string, string> = {
+  'post/hdr-repair': 'HDR Repair', 'post/webgpu-atmosphere': 'WebGPU Atmosphere',
+  'geometry/drape': 'Decal Projection', 'three/canvas-sprite': 'Canvas Label',
+  'render/pacing': 'Frame Pacing', 'animation/interpolation': 'Interpolation',
+  'input/canvas': 'Canvas Controls', 'input/hold': 'Hold to Trigger', 'input/look': 'Camera Look',
+  'audio/files': 'Audio Files', 'audio/textures': 'Sound Textures', 'audio/partials': 'Harmonic Partials',
+  'audio/ambient': 'Ambient Loops', 'simulation/work': 'Work Queue', 'simulation/step': 'Time Step',
+  'simulation/traffic': 'Network Traffic', 'simulation/balance': 'Currency Balance',
+  'simulation/selection': 'Sound Variations', 'physics/cells': 'Cell Contacts', 'physics/sweep': 'Axis Sweep',
+  'navigation/lines': 'Map Lines', 'post/temporal-aa': 'Temporal AA', 'three/framebuffer-fxaa': 'Framebuffer FXAA',
+  'three/webgl-mirror': 'WebGL Mirror', 'three/webgpu-mirror': 'WebGPU Mirror', 'three/volume-fog': 'Volume Uniforms',
+  'post/webgpu-light': 'WebGPU Light', 'post/webgpu-grading': 'WebGPU Grading', 'post/webgpu-lens': 'WebGPU Lens',
+  'post/webgpu-temporal': 'WebGPU History', 'three/startup': 'WebGL Startup', 'three/torch': 'Torch Billboard',
   'animation/drift': 'Wind Drift', 'render/sample-window': 'Sample Window',
   'terrain/weather-grid': 'Weather Grid', 'three/particle-quads': 'Particle Quads',
   'animation/cloud-decks': 'Cloud Decks', 'geometry/strip-distance': 'Strip Distance',

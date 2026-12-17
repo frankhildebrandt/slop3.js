@@ -11,7 +11,7 @@ const { id, title, runtime, recipe } = Astro.props.entry
 <div data-live-demo>
   {hasRendererChoice(recipe) && <div data-renderer></div>}
   <div id="stage" data-scene={id} role="region" aria-label={title + ' preview'}>
-    {runtime !== 'CPU' && (
+    {(runtime === 'WebGPU' || runtime === 'WebGL 2') && (
       <img class="still" src={href('art/demos/' + id.replaceAll('/', '-') + '.webp')} alt={title + ' still frame'} />
     )}
     <div id="viewport"></div>

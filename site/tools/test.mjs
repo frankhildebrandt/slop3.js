@@ -170,7 +170,7 @@ await withBrowser('preview', async (browser, url) => {
   for (const width of [320, 375, 761, 768, 1184, 1260, 1351, 1440, 1512]) {
     await page.setViewportSize({ width, height: 800 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
-    assert.ok(await page.locator('.family').evaluateAll(items => items.length === 7 &&
+    assert.ok(await page.locator('.family').evaluateAll(items => items.length === 10 &&
       items.every(item => item.scrollWidth <= item.clientWidth)), 'Family title overflow at ' + width)
   }
   await checkSwell(page)

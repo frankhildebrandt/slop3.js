@@ -52,3 +52,18 @@ test('reapplying a feature is safe and disposed materials stop receiving updates
   expect(compile(material)).toBe('tinted')
   expect(material.version).toBeGreaterThan(version)
 })
+
+test('guard the point light loop exactly once and keep spot lights intact', async () => {
+  const { ShaderChunk } = await import('three')
+  const { skipDarkPointLights } = await import('../src/three/shader-feature.js')
+  const initial = ShaderChunk.lights_fragment_begin
+  try {
+    skipDarkPointLights()
+    skipDarkPointLights()
+    const result = ShaderChunk.lights_fragment_begin
+    expect(result.split('if ( directLight.visible ) RE_Direct(')).toHaveLength(2)
+    expect(result.replace('if ( directLight.visible ) RE_Direct(', 'RE_Direct(')).toBe(initial)
+    ShaderChunk.lights_fragment_begin = 'no point loop'
+    expect(() => skipDarkPointLights()).toThrow(/light/)
+  } finally { ShaderChunk.lights_fragment_begin = initial }
+})

@@ -6,6 +6,18 @@ import Icon from './Icon.astro'
 import SceneIndex from './SceneIndex.astro'
 
 const shots = [
+  { id: 'uplift', control: 0, color: '#ffbd71', alt: 'A russet eagle with ivory flight feathers banks above snow-striped crags in a coral sunrise.' },
+  { id: 'resonator', control: 0, color: '#7bf2eb', alt: 'Blue, pink and gold organ pipes glow in a brass cradle, their moving rings tracing a synthesized chord.' },
+  { id: 'funicular', control: 0, color: '#ffd15d', alt: 'A red cable car passes a lantern-lit station above pine trees and icy mountain peaks.' },
+  { id: 'cartographer', control: 0, color: '#ffc27d', alt: 'A miniature two-masted ship sails across the contour lines of a blue and gold nautical chart.' },
+  { id: 'sluice', control: 0, color: '#56f0ea', alt: 'Two glass reservoirs feed a copper sluice and a column of turquoise water between them.' },
+  { id: 'hare', control: 0, color: '#e6ee8a', alt: 'A white hare bounds between flowered stepping stones in a green pond.' },
+  { id: 'boxcar', control: 0, color: '#ffac60', alt: 'A blue and amber railcar rounds a raised bend through a miniature city at night.' },
+  { id: 'angler', control: 0, color: '#7cdbff', alt: 'A deep blue anglerfish follows a small school past the glowing tips of branching corals.' },
+  { id: 'moonwalk', control: 0, color: '#ffcd88', alt: 'A tiny astronaut steps across a cratered ridge, carrying an orange pennant under a ringed planet.' },
+  { id: 'headland', control: 0, color: '#ffd680', alt: 'A red lighthouse casts a sweeping beam across a dark headland during a storm.' },
+  { id: 'tumbler', control: 0, color: '#ffc26c', alt: 'Interlocking gold rings open around a radiant gemstone on a circular enamel door.' },
+  { id: 'hollow', control: 0, color: '#c49cff', alt: 'Luminous amethyst points grow from a vaulted cave above a tumbling underground river.' },
   { id: 'courier', control: 0, color: '#ffcb68', alt: 'A yellow mail biplane banks over rose-colored cloud banks in the light of a low sun.' },
   { id: 'puddles', control: 0, color: '#ff8184', alt: 'A yellow duckling shelters under a red umbrella amid luminous rain and ripples on a dark pavement.' },
   { id: 'breach', control: 0, color: '#75dcf7', alt: 'A humpback whale arcs out of a blue sea, scattering drops against a peach sunset.' },
@@ -83,12 +95,14 @@ const number = (value: number) => String(value).padStart(2, '0')
       <div class="eyebrow"><Icon name="layers" size={17} /> WebGL 2 &amp; WebGPU showcase</div>
       <h2 id="scenes-title">{shots.length} scenes. {featured.size} modules.</h2>
     </div>
-    <p>Scroll to bank a biplane, turn the wind or follow a whale through the waves. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
+    <p>Scroll to bank an eagle, play a chord of light or ride the last cable car across the pass. Every scene runs on WebGPU and WebGL 2. Pick a module to see its code in action.</p>
   </div>
   <SceneIndex shots={shots} />
   {shots.map(({ id, control, color, alt }, i) => {
     const scene = scenes[id]
-    const follow = scene.language === 'glsl' || ['courier', 'puddles', 'breach', 'lamplight', 'driftmine',
+    const follow = scene.language === 'glsl' || ['uplift', 'resonator', 'funicular', 'cartographer', 'sluice', 'hare',
+      'boxcar', 'angler', 'moonwalk', 'headland', 'tumbler', 'hollow',
+      'courier', 'puddles', 'breach', 'lamplight', 'driftmine',
       'orbiter', 'cenote', 'koi', 'cypress', 'prism',
       'atoll', 'monarch', 'citadel', 'sakura', 'ravine', 'sonar', 'orrery', 'mooncap', 'neonport', 'viaduct', 'aether', 'firebird', 'sunstag', 'skiff', 'filigree', 'standard', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool',
       'solstice', 'caldera', 'ocean', 'porcelain', 'velocity'].includes(id)

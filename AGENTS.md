@@ -2,7 +2,7 @@
 
 1. Read `agents.json` or run `npx --no-install slop3 list` in the consuming project. In this checkout use `node bin/slop3.mjs list`.
 2. Pick the smallest entry matching the task. Run `npx --no-install slop3 show <module>` to retrieve just that entry and its example. The short name `webgpu/batches` and the full specifier `slop3.js/webgpu/batches` are equivalent.
-3. Copy the named import from the example. Use only public package subpaths. CPU, WebGL 2 and raw WebGPU modules work without Three.js. Only select a Three.js adapter for an existing r183 renderer.
+3. Copy the named import from the example. Use only public package subpaths. Check `requires` before choosing a runtime. The `three/` adapters and most `post/` passes use Three.js r183. The raw graphics, simulation, navigation and physics modules are independent of Three.js.
 4. Follow the ownership rules in the returned contract. Type-check the consumer and test a second draw after visibility changes. Check cleanup after removing a mesh and recreating the view.
 
 ## Changing this package
@@ -18,6 +18,20 @@ Extend the Astro site in `site/` in the same change as **every new public module
 Use the Node version in `.nvmrc`. Install the site dependencies with `npm ci --prefix site` after the root install. Run `npm run check:site` and verify that the module is discoverable from the landing page and that its snippet, demo and agent JSON work under `/slop3.js/`.
 
 Build landing page illustrations from public slop3.js modules in `site/src/showcase/`. When a scene changes, regenerate its static fallbacks and social card with `npm run art:site`. Run `npm run test:site` after the site build to check interaction, reduced motion and device loss. Both commands need Chromium with WebGPU and WebGL 2. See the README for setup.
+
+## Build a playable scene
+
+Start with `simulation/step` for fixed ticks and `render/pacing` for presentation. Use seconds for the simulation. Keep action bindings and device ownership in the application. Pair `input/buttons` and `input/hold` with `input/canvas` for browser input. Dispose event handlers and exit owned pointer lock when leaving play.
+
+Feed a synchronous clearance test to `physics/sweep` and use `physics/cells` for the broad phase. Keep one sweep and one `physics/impulse` per moving body. Sample `physics/airflow` after measuring clearance. For route finding use `navigation/walk` for equal steps or `navigation/weighted-path` with cumulative costs. Keep allowed terrain, speeds and agent goals in your project.
+
+For a finite water simulation, map cells with `voxel/lattice`, let `voxel/liquid` wake nearby cells on writes and reserve free capacity using `voxel/displacement` before placing a block. Choose world limits and source rules in the consumer.
+
+Use `audio/signal` and `audio/partials` for CPU synthesis. Start Web Audio only after a gesture. Use `audio/mixer` for buses and `audio/samples` for overlapping clips. Namespace versioned caches in `audio/files` per application. Feed actual movement to `audio/footfalls` so walls suppress steps.
+
+For Three.js, choose `post/webgpu-*` nodes for a `three/fullscreen-passes` chain or a dedicated WebGL 2 pass for a WebGL renderer. Keep depth, exposure and history local to the camera. Reset temporal state on cuts. Convert linear HDR to display color once. Dispose passes before releasing their inputs.
+
+Portable exports offer the optional `slop3-source` condition for TypeScript source analysis without DOM or Node globals. Include the transitive sources in the package and run the portable test before adding an export to this group. Use the default compiled ESM in normal builds.
 
 ## Animate weather and light
 
@@ -95,7 +109,7 @@ Start with `slop3 show render/backend`. Keep the scene and quality settings comm
 
 For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL, GLSL or pass order.
 
-All 67 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
+All 79 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
 
 Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
 

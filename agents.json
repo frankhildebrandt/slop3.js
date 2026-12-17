@@ -2,6 +2,974 @@
   "schemaVersion": 1,
   "modules": [
     {
+      "import": "slop3.js/terrain/noise",
+      "exports": ["hashAt", "noise", "seedHash"],
+      "task": "Generate deterministic continuous terrain and point samples from text seeds.",
+      "requires": [],
+      "contract": "Hash the same UTF-16 string with seedHash on each peer. Use integer cell coordinates for hashAt and continuous x, z for noise. Both return values in [0, 1). The field has no tiling or hidden random state.",
+      "example": "examples/terrain-noise.ts"
+    },
+    {
+      "import": "slop3.js/physics/impulse",
+      "exports": ["HorizontalImpulse"],
+      "task": "Accumulate horizontal impulses with separate air and ground drag.",
+      "requires": [],
+      "contract": "Set positive time constants in seconds and a nonnegative rest speed. Call push for each impulse, then step once per tick with elapsed seconds. Add the returned x,z displacement to voluntary movement. Reset on teleport.",
+      "example": "examples/physics-impulse.ts"
+    },
+    {
+      "import": "slop3.js/physics/cells",
+      "exports": ["bodyBounds", "boxOverlapsCell", "intersectsCells"],
+      "task": "Check a feet-anchored box against full or custom-shaped voxel cells.",
+      "requires": [],
+      "contract": "Pass positive half-width and height to bodyBounds. Coordinates use Y up. intersectsCells stops at the first matching ID whose optional shape callback confirms contact. Local shape bounds are relative to the cell. Face contact within 1e-5 is clear.",
+      "example": "examples/physics-cells.ts"
+    },
+    {
+      "import": "slop3.js/physics/sweep",
+      "exports": ["AxisSweep"],
+      "task": "Sweep a moving body along one axis and settle on stairs or against walls.",
+      "requires": [],
+      "contract": "Construct one AxisSweep per body. The clearance callback reads the changing position synchronously. Choose maxStep smaller than the thinnest blocking interval. Move mutates a clear position and returns true on contact. Enable step-up only for grounded horizontal motion. Clear stairRise at each tick.",
+      "example": "examples/physics-sweep.ts"
+    },
+    {
+      "import": "slop3.js/physics/ledge",
+      "exports": ["climbFrame", "findClimb"],
+      "task": "Find and animate a two-stage ledge climb using a body clearance callback.",
+      "requires": [],
+      "contract": "Give feet, take-off elevation and x,z velocity in unit cells per second. The preset targets ledges above 1.08 and up to 2 cells. Keep checking collisions when applying each frame. Snap to top on completion.",
+      "example": "examples/physics-ledge.ts"
+    },
+    {
+      "import": "slop3.js/physics/glider",
+      "exports": ["GliderFlight"],
+      "task": "Simulate a banked glider, flare, sink and vertical lift independently of the world.",
+      "requires": [],
+      "contract": "Initialize yaw in radians and speed in world units per second. Supply pitch and turn between -1 and 1 and positive dt in seconds. Use pose for animation and verticalIn for vertical speed. The caller integrates horizontal wind, terrain and landing.",
+      "example": "examples/physics-glider.ts"
+    },
+    {
+      "import": "slop3.js/camera/step-pose",
+      "exports": ["StepPose"],
+      "task": "Smooth camera height over stairs, airborne motion and landings between simulation ticks.",
+      "requires": [],
+      "contract": "Advance with an immutable snapshot of the previous position, rise, stair rise, motion and seconds. Sample any number of times with current feet and fraction. Add the eye offset after sampling and reset after teleports.",
+      "example": "examples/camera-step-pose.ts"
+    },
+    {
+      "import": "slop3.js/geometry/intersections",
+      "exports": ["cylinderEntry", "intersectBox"],
+      "task": "Pick translated boxes and capped vertical cylinders with a sight ray.",
+      "requires": [],
+      "contract": "Use unit directions for distances. Specify local box bounds and the translation separately. Clip a box test to the interval inside a voxel. A miss returns undefined. The optional fourth cylinder argument overrides the hull radius for padded picking.",
+      "example": "examples/geometry-intersections.ts"
+    },
+    {
+      "import": "slop3.js/physics/ladder",
+      "exports": ["ladderVelocity"],
+      "task": "Convert movement to ladder ascent, lateral sliding and detachment.",
+      "requires": [],
+      "contract": "Use a horizontal unit vector pointing into the wall, yaw in radians from -Z and east/south speed in cells per second. Pass the previous attachment state, and detach on undefined. Detect ladder geometry in the caller.",
+      "example": "examples/physics-ladder.ts"
+    },
+    {
+      "import": "slop3.js/navigation/weighted-path",
+      "exports": ["weightedPath"],
+      "task": "Find budgeted weighted routes with a heuristic, route metadata and stale-node filtering.",
+      "requires": [],
+      "contract": "Use stable keys and nonnegative edge costs. Offer cumulative cost from start and optional incoming leg data synchronously. A zero estimate gives Dijkstra search. An overestimate can trade optimality for speed. Results include both endpoints. Attempts limit heap pops. Supply an optional shared budget across calls.",
+      "example": "examples/navigation-weighted-path.ts"
+    },
+    {
+      "import": "slop3.js/navigation/walk",
+      "exports": ["findPath", "wanderPath"],
+      "task": "Route a walker over stepped ground or choose a reachable wandering destination.",
+      "requires": [],
+      "contract": "Sample the next stand height from integer x,z and the previous feet elevation. Return undefined for blocked cells. Provide a bounded square and a finite vertical range. Breadth-first traversal forbids diagonal corner cuts and keys height in eighths of a cell. Supply a roll in [0,1) for wandering.",
+      "example": "examples/navigation-walk.ts"
+    },
+    {
+      "import": "slop3.js/navigation/footing",
+      "exports": ["ringStand", "supportHeight"],
+      "task": "Locate walkable floor heights and the nearest safe stand in square rings.",
+      "requires": [],
+      "contract": "Probe candidate top heights from high to low within vertical reach in cells. Reject surfaces via fits. For horizontal search supply a nonnegative integer ring radius and map integer x,z to a usable height or undefined. Returned feet use the center of the chosen cell.",
+      "example": "examples/navigation-footing.ts"
+    },
+    {
+      "import": "slop3.js/input/look",
+      "exports": ["movementAxes", "turnLook", "viewDirection"],
+      "task": "Map mouse and local movement input to a Y-up view and planar velocity.",
+      "requires": [],
+      "contract": "Positive mouse X turns toward +X from -Z. turnLook updates yaw and pitch in radians. Supply a reusable output vector to viewDirection. movementAxes preserves analogue input below length one and caps diagonal speed.",
+      "example": "examples/input-look.ts"
+    },
+    {
+      "import": "slop3.js/input/buttons",
+      "exports": ["Buttons", "DoubleTap"],
+      "task": "Keep short presses until a simulation tick, read opposing axes and detect double taps.",
+      "requires": [],
+      "contract": "Use stable key codes. Press on down and release on up. Take once per tick to consume only the edge. Clear on blur. Feed DoubleTap monotonic timestamps in milliseconds and reset when input mode changes.",
+      "example": "examples/input-buttons.ts"
+    },
+    {
+      "import": "slop3.js/input/canvas",
+      "exports": ["CanvasControls", "isEditableTarget"],
+      "task": "Route keyboard, drag, relative mouse and wheel events to a focused game canvas.",
+      "requires": ["Browser DOM"],
+      "contract": "Construct in a browser. Use drag for absolute mouse deltas or lock after obtaining pointer lock. Provide a blur callback to clear your own button state. Suppress handled keyboard defaults in keyDown. Activate null to pause. Dispose releases all listeners.",
+      "example": "examples/input-canvas.ts"
+    },
+    {
+      "import": "slop3.js/input/pointer-lock",
+      "exports": ["PointerLock"],
+      "task": "Request, release and recover pointer lock with optional fullscreen keyboard capture.",
+      "requires": ["Browser DOM", "Pointer Lock API"],
+      "contract": "Install on one canvas per controller. Call request or fullscreen only on a user gesture. Set keys explicitly for keyboard capture in fullscreen. Set timeoutMs for a pending request. Provide a drag fallback via unavailable and release on pause. Dispose when unmounting.",
+      "example": "examples/input-pointer-lock.ts"
+    },
+    {
+      "import": "slop3.js/input/hold",
+      "exports": ["HoldCycle"],
+      "task": "Track held interactions with separate progress, repeat pulses and a one-shot blocked hint.",
+      "requires": [],
+      "contract": "Supply cycle length, initial delay and repeat interval in seconds. Call step on every tick with dt, held and blocked. Release or stop resets progress. Use the pulse only for feedback and resolve gameplay effects separately.",
+      "example": "examples/input-hold.ts"
+    },
+    {
+      "import": "slop3.js/render/pacing",
+      "exports": ["FrameStats", "measureRefreshRate", "nextFrame"],
+      "task": "Measure display refresh and one-second frame pacing without a renderer.",
+      "requires": [],
+      "contract": "Pass frame timestamps in milliseconds. Reset after pauses. Read fps, longestMs and slowFrames when frame returns true. Intervals above 1/30 s are slow. measureRefreshRate accepts a custom frame source, otherwise uses requestAnimationFrame. nextFrame waits one browser frame.",
+      "example": "examples/render-pacing.ts"
+    },
+    {
+      "import": "slop3.js/audio/signal",
+      "exports": ["generator", "monoBuffer", "normalize", "pole", "sweep"],
+      "task": "Generate seeded sound, smooth noise and synthesize continuous pitch sweeps.",
+      "requires": [],
+      "contract": "Use sample rates and cutoff in hertz and sweep time in seconds. normalize scales a mutable Float32Array to the requested peak and fades its tail in samples. monoBuffer copies samples into a caller-owned Web Audio context.",
+      "example": "examples/audio-signal.ts"
+    },
+    {
+      "import": "slop3.js/audio/partials",
+      "exports": ["ring", "voiceBowl", "voiceOrganPipe"],
+      "task": "Synthesize inharmonic chimes, a struck bowl or a swelling organ pipe.",
+      "requires": [],
+      "contract": "Call ring at each sample time in seconds with frequency in hertz and tuples of frequency ratio, gain and exponential damping. The voice helpers fill the provided mono Float32Array. Keep overtones below the Nyquist frequency.",
+      "example": "examples/audio-partials.ts"
+    },
+    {
+      "import": "slop3.js/audio/textures",
+      "exports": ["crackle", "granularTap", "impact"],
+      "task": "Build percussive impacts, fine crackle and short granular taps without sample files.",
+      "requires": [],
+      "contract": "Pass a sample rate in hertz and integer seed. Impact sweeps start and end frequencies over the duration in seconds. Crackle rate is the average transients per second. Granular taps last 150 ms. Use each Float32Array as mono PCM.",
+      "example": "examples/audio-textures.ts"
+    },
+    {
+      "import": "slop3.js/audio/spatial",
+      "exports": ["stereoField"],
+      "task": "Compute distance falloff and stereo pan for a Y-up listener.",
+      "requires": [],
+      "contract": "Supply source and listener world positions, yaw in radians from -Z and positive audible range. Gain is zero beyond that range. Pan softens within one unit of the listener. Multiply by the dry gain before playing.",
+      "example": "examples/audio-spatial.ts"
+    },
+    {
+      "import": "slop3.js/audio/mixer",
+      "exports": ["AudioMixer"],
+      "task": "Mix named Web Audio channels with independent world and menu routes.",
+      "requires": ["Web Audio API"],
+      "contract": "Provide channel levels in [0,1] and unique channel names within each bus. The world starts silent. playWorld fades that bus while menu routes remain audible. Configure levels and mute separately. Disconnect sources and dispose the mixer before closing the context.",
+      "example": "examples/audio-mixer.ts"
+    },
+    {
+      "import": "slop3.js/audio/files",
+      "exports": ["SampleFiles"],
+      "task": "Cache compressed sample bytes by version with an HTTP fallback.",
+      "requires": ["Fetch API", "Optional Cache Storage"],
+      "contract": "Supply a trusted clip-to-URL function, release version and a unique application cache prefix including its delimiter. An empty version disables Cache Storage. Keep the active version and one other version of the same namespace. Missing or HTML responses return undefined. Network failures can reject.",
+      "example": "examples/audio-files.ts"
+    },
+    {
+      "import": "slop3.js/audio/samples",
+      "exports": ["SampleBank"],
+      "task": "Prefetch compressed samples, serialize decodes and limit concurrent Web Audio voices.",
+      "requires": ["Web Audio API"],
+      "contract": "Provide an async byte reader and optional preload order. Return fresh transferable bytes per read. Preload before activation if useful. Activate once with a caller-owned AudioContext. Loads coalesce, failed decodes wait ten seconds. Play uses gain, pan, rate and low-pass cutoff. Disable preload when hidden and drop the bank when done.",
+      "example": "examples/audio-samples.ts"
+    },
+    {
+      "import": "slop3.js/audio/ambient",
+      "exports": ["AmbientLoop"],
+      "task": "Fade a lazy looping sound layer and smooth its low-pass cutoff.",
+      "requires": ["Web Audio API"],
+      "contract": "Supply an async buffer factory. Mix takes linear gain and frequency in hertz. The first audible gain above .006 starts a loop at a random offset in a running context. Stop releases the voice even if the buffer is still loading.",
+      "example": "examples/audio-ambient.ts"
+    },
+    {
+      "import": "slop3.js/audio/footfalls",
+      "exports": ["FootfallClock"],
+      "task": "Emit footsteps, splashes, landings and climbing cues from measured travel.",
+      "requires": [],
+      "contract": "Keep one clock per actor. Supply mode, actual distance since the previous update and absolute Y position in cells. Read event and strength from returned cues. Reset when teleporting. Surface detection and playback stay in the application.",
+      "example": "examples/audio-footfalls.ts"
+    },
+    {
+      "import": "slop3.js/audio/cues",
+      "exports": ["CuePlayer"],
+      "task": "Resolve and play one music cue per group with cancellation, pause and cooldown.",
+      "requires": ["HTMLAudioElement"],
+      "contract": "Pass a dedicated audio element and an async resolver returning a trusted URL or undefined. Switching groups aborts pending requests. Use activate after a user gesture and setPaused to retain position. The cooldown is milliseconds after completion or a missing track. Dispose on exit.",
+      "example": "examples/audio-cues.ts"
+    },
+    {
+      "import": "slop3.js/audio/chimes",
+      "exports": ["ChimeCloud"],
+      "task": "Scatter synthesized stereo chimes on a musical scale at a frame-independent rate.",
+      "requires": ["Web Audio API"],
+      "contract": "Supply an audio context, destination, chimes per second, base frequency in hertz, semitone offsets, [ratio,gain] pairs and peak. Call play every update with strength in [0,1]. An optional random function must yield values in [0,1). Completed nodes disconnect themselves.",
+      "example": "examples/audio-chimes.ts"
+    },
+    {
+      "import": "slop3.js/simulation/step",
+      "exports": ["FixedStep"],
+      "task": "Advance fixed simulation ticks with a catch-up cap and interpolated rendering.",
+      "requires": [],
+      "contract": "Construct with positive tick length in seconds and maximum ticks per frame. Supply nonnegative elapsed seconds. Run simulation inside advance and read blend afterwards. Reset on pause, including during the callback.",
+      "example": "examples/simulation-step.ts"
+    },
+    {
+      "import": "slop3.js/simulation/prediction",
+      "exports": ["PredictionClock"],
+      "task": "Predict a monotonic server clock with a bounded lead between broadcasts.",
+      "requires": [],
+      "contract": "Supply a maximum lead in seconds. Pass server seconds and local arrival milliseconds to receive. Use the same millisecond source in sample and reset explicitly after reconnects or time jumps.",
+      "example": "examples/simulation-prediction.ts"
+    },
+    {
+      "import": "slop3.js/simulation/snapshots",
+      "exports": ["SnapshotPair"],
+      "task": "Interpolate adjacent authoritative poses and recycle the two snapshot maps.",
+      "requires": [],
+      "contract": "Use timestamps and maximum gap in the same units. Call receive once per complete update and populate its temporary map immediately. Keep IDs stable. Supply your own blend for angular or nonlinear state. Leave stale entities out. Use latest to inspect the current value without interpolating.",
+      "example": "examples/simulation-snapshots.ts"
+    },
+    {
+      "import": "slop3.js/simulation/traffic",
+      "exports": ["NetworkStats", "utf8Length"],
+      "task": "Measure UTF-8 packet traffic and ping latency without opening a socket.",
+      "requires": [],
+      "contract": "Create per connection. Record sent and received text payloads. Feed monotonic milliseconds to probe, pong and sample. Latency expires in six seconds. Rates are bytes per second and refresh once per second.",
+      "example": "examples/simulation-traffic.ts"
+    },
+    {
+      "import": "slop3.js/simulation/inventory",
+      "exports": ["SlotInventory"],
+      "task": "Plan atomic stack exchanges and move items across inventories.",
+      "requires": [],
+      "contract": "Pass an item limit callback, slot capacity and optional valid saved slots. Supply positive integer counts. Plan returns a detached layout or null. Failed operations keep both inventories intact. Validate untrusted saves before restore.",
+      "example": "examples/simulation-inventory.ts"
+    },
+    {
+      "import": "slop3.js/simulation/threat",
+      "exports": ["ThreatTable"],
+      "task": "Stabilize NPC attention with a switch threshold and expiring priority.",
+      "requires": [],
+      "contract": "Use a switch factor of at least one and stable non-null IDs. Scores accrue per candidate. Pass the current selection and time to target. Drop candidates when they leave. Taunt and target use the same clock.",
+      "example": "examples/simulation-threat.ts"
+    },
+    {
+      "import": "slop3.js/navigation/viewport",
+      "exports": ["ChartViewport"],
+      "task": "Fit, pan and zoom a map about a screen-space anchor.",
+      "requires": [],
+      "contract": "Set viewport width and height in pixels. Provide positive scale limits. Fit accepts world points and pixel padding. Pan and zoom in screen space, project and unproject to convert coordinates.",
+      "example": "examples/navigation-viewport.ts"
+    },
+    {
+      "import": "slop3.js/simulation/typewriter",
+      "exports": ["Typewriter"],
+      "task": "Time dialogue reveals with Unicode code points and sentence pauses.",
+      "requires": [],
+      "contract": "Pass code points per second and an optional sentence cost in code points. Advance by elapsed seconds and redraw visible text only when advance returns true. Finish reveals the rest immediately.",
+      "example": "examples/simulation-typewriter.ts"
+    },
+    {
+      "import": "slop3.js/navigation/course",
+      "exports": ["chartDistance", "courseFrom", "pointOnCourse"],
+      "task": "Plot a compass course with a lateral offset on an east/south plane.",
+      "requires": [],
+      "contract": "Use degrees clockwise from north and coordinates in any common length unit. Pass a direction vector into courseFrom for an integer bearing. Positive offsets move to the right.",
+      "example": "examples/navigation-course.ts"
+    },
+    {
+      "import": "slop3.js/navigation/neighbors",
+      "exports": ["Neighborhood"],
+      "task": "Index static map features for deterministic circular proximity queries.",
+      "requires": [],
+      "contract": "Choose a cell width near the query radius. Add fixed points and payloads once. Nearby visits cells in row order and returns every entry inside or touching the circle. Rebuild the index when moving features.",
+      "example": "examples/navigation-neighbors.ts"
+    },
+    {
+      "import": "slop3.js/navigation/lines",
+      "exports": ["traceLines"],
+      "task": "Join connected paths into branch-to-branch polylines, including closed loops.",
+      "requires": [],
+      "contract": "Pass ordered vertex lists and a key callback for coincident points. The first point for each key supplies geometry. Duplicate undirected edges and adjacent repeats collapse. Forks end lines.",
+      "example": "examples/navigation-lines.ts"
+    },
+    {
+      "import": "slop3.js/simulation/stack-order",
+      "exports": ["sortStacks"],
+      "task": "Compact stackable items while preserving pinned slots.",
+      "requires": [],
+      "contract": "Supply a valid slot array, nonnegative pinned prefix length, item limits and ID ordering. The result is a deep copy of the slot records. Empty slots follow the sorted items.",
+      "example": "examples/simulation-stack-order.ts"
+    },
+    {
+      "import": "slop3.js/simulation/selection",
+      "exports": ["VariationPicker"],
+      "task": "Choose nonrepeating variations independently for each surface, voice or animation.",
+      "requires": [],
+      "contract": "Supply stable nonempty lists and a random source returning values in [0, 1). The picker remembers one index per key. A singleton consumes no draws.",
+      "example": "examples/simulation-selection.ts"
+    },
+    {
+      "import": "slop3.js/physics/obstacles",
+      "exports": ["orientedOverlap", "pathClear"],
+      "task": "Check pedestrian clearance along a route and against a rotated box.",
+      "requires": [],
+      "contract": "Use yaw in radians, half-extents in the horizontal plane and bottom and roof offsets relative to the obstacle center. Supply a square body with world-space bounds. Path sampling only checks the positions visited at the specified spacing.",
+      "example": "examples/physics-obstacles.ts"
+    },
+    {
+      "import": "slop3.js/voxel/sight",
+      "exports": ["clearSight"],
+      "task": "Test a grid sight line while leaving the observer and target cells open.",
+      "requires": [],
+      "contract": "Provide finite endpoints, a positive integer visit budget and a blocker callback. The search resolves ties in X, Y, Z order and treats an exhausted budget as clear. Use a sufficient budget for the full segment.",
+      "example": "examples/voxel-sight.ts"
+    },
+    {
+      "import": "slop3.js/animation/interpolation",
+      "exports": ["angleDifference", "mix", "smooth", "smoothstep", "wrapAngle"],
+      "task": "Blend numbers, ease a ramp and interpolate headings across a full turn.",
+      "requires": [],
+      "contract": "Mix allows extrapolation. Smooth clamps a unit parameter. Smoothstep accepts two distinct edge values in either order. Angles use radians. Add a fraction of angleDifference to the start angle for the shortest turn.",
+      "example": "examples/animation-interpolation.ts"
+    },
+    {
+      "import": "slop3.js/physics/cloud-streets",
+      "exports": ["STREET_HALF_LENGTH", "STREET_HALF_WIDTH", "cloudStreets", "streetLift"],
+      "task": "Generate wind-aligned cloud streets and sample lift under their footprints.",
+      "requires": [],
+      "contract": "Use Y-up coordinates in meters, a numeric seed, normalized east/south components, cloud cover and heating, tile size and maximum ceiling. Return undefined for unsuitable ground. Use the same rows for cloud placement and lift.",
+      "example": "examples/physics-cloud-streets.ts"
+    },
+    {
+      "import": "slop3.js/physics/thermals",
+      "exports": ["ThermalField"],
+      "task": "Sample seeded updrafts that drift, expand and weaken with altitude.",
+      "requires": [],
+      "contract": "Give the field a numeric seed, vertical limits in meters and a ground callback returning elevation, water height and local heat multiplier. Sample at Y-up coordinates with time in seconds, normalized wind and daylight heating.",
+      "example": "examples/physics-thermals.ts"
+    },
+    {
+      "import": "slop3.js/physics/airflow",
+      "exports": ["Airflow"],
+      "task": "Sample ridge lift, lee turbulence and prevailing wind over a heightfield.",
+      "requires": [],
+      "contract": "Supply grid step in meters, base wind speed and a Y-up surface height callback. Compute clearance first. Sample with time in seconds, weather intensities, clearance and optional vertical speeds for thermals and cloud streets.",
+      "example": "examples/physics-airflow.ts"
+    },
+    {
+      "import": "slop3.js/voxel/lattice",
+      "exports": ["CellLattice", "cardinalOffsets", "faceOffsets", "planeOffsets"],
+      "task": "Map rectangular voxel layers to numeric addresses and back.",
+      "requires": [],
+      "contract": "Pass positive integral width and depth, the world-space origin and an optional base address. X changes fastest, then Z and Y. Keep X and Z in the plane and addresses within the safe integer range. Vertical offsets may be negative.",
+      "example": "examples/voxel-lattice.ts"
+    },
+    {
+      "import": "slop3.js/simulation/work",
+      "exports": ["DeferredWork", "workBatch"],
+      "task": "Budget deterministic simulation work and wake jobs when a dependency loads.",
+      "requires": [],
+      "contract": "Pass a nonnegative integer budget, a comparator and queues in priority order. Delete processed entries yourself to allow retries. DeferredWork stores one entry per job and dependency and detaches the collection on take.",
+      "example": "examples/simulation-work.ts"
+    },
+    {
+      "import": "slop3.js/voxel/pressure",
+      "exports": ["LiquidPressure"],
+      "task": "Balance communicating voxel reservoirs and drive flow through lower outlets.",
+      "requires": [],
+      "contract": "Use integer volume units per cell. Supply a reversible grid and a level reader returning negative for barriers, zero for air and pending edits before stored amounts. Reuse the solver and pass newly active addresses with a writable edit map.",
+      "example": "examples/voxel-pressure.ts"
+    },
+    {
+      "import": "slop3.js/voxel/displacement",
+      "exports": ["DisplacementSearch"],
+      "task": "Plan lossless liquid displacement before inserting a solid voxel.",
+      "requires": [],
+      "contract": "Supply grid indexing, passability and current volume, integer cell capacity, exclusive ceiling and optional local visit budget. MakeRoom returns final cell levels, an empty plan or null if the volume cannot fit. Apply all edits together.",
+      "example": "examples/voxel-displacement.ts"
+    },
+    {
+      "import": "slop3.js/voxel/liquid",
+      "exports": ["LiquidFlow"],
+      "task": "Simulate finite-volume liquid with falling cells, refillable sources and pressure.",
+      "requires": [],
+      "contract": "Supply grid indexing and a bottom-up comparator, passability, a volume reader and a writer. Read -1 for a full falling cell. Wake changed cells after edits, including writes. Use the same time units for tick and advance. No more than one tick runs per advance.",
+      "example": "examples/voxel-liquid.ts"
+    },
+    {
+      "import": "slop3.js/navigation/circuits",
+      "exports": ["measureCircuit", "railGap", "railWindows"],
+      "task": "Measure the shortest gap between rectangular zones along a closed grid track.",
+      "requires": [],
+      "contract": "Supply ordered axis-aligned vertices with the first point repeated at the end. Clip the same ordered circuits for both rectangles. Gaps account for wraparound. Empty windows return Infinity.",
+      "example": "examples/navigation-circuits.ts"
+    },
+    {
+      "import": "slop3.js/navigation/grades",
+      "exports": ["alignRunningGrade", "rampEnvelope", "terrainGuide"],
+      "task": "Fit closed route elevations between fixed stops, terrain samples and slope limits.",
+      "requires": [],
+      "contract": "Supply ordered XZ points and parallel arrays of levels. Run is horizontal distance per unit rise. RampEnvelope updates its limit array in place. TerrainGuide smooths over arc length. Undefined anchors permit free elevations.",
+      "example": "examples/navigation-grades.ts"
+    },
+    {
+      "import": "slop3.js/navigation/track-profile",
+      "exports": ["profileDistance", "profileHeight", "trackProfile"],
+      "task": "Index axis-aligned track sections and interpolate sampled elevations.",
+      "requires": [],
+      "contract": "Supply an immutable array of finite axis-aligned segments with evenly spaced height samples. The index is cached by array identity. trackProfile searches within four grid units. profileDistance projects the point onto the section and profileHeight clamps distances to the two endpoints.",
+      "example": "examples/navigation-track-profile.ts"
+    },
+    {
+      "import": "slop3.js/geometry/grid-track",
+      "exports": ["GridTrack", "pointOnTurn", "railTurn"],
+      "task": "Round turns in an axis-aligned grid path for both geometry and moving vehicles.",
+      "requires": [],
+      "contract": "Supply integer cell coordinates and a nonnegative turn radius in grid units. The path uses cell centers and retains unrounded offsets. Sample by distance. Include the closing point when repeating. Use the same turn sampler for geometry.",
+      "example": "examples/geometry-grid-track.ts"
+    },
+    {
+      "import": "slop3.js/geometry/cable",
+      "exports": ["cablePoint", "spanPoint", "terminalRopePoint", "turnLength"],
+      "task": "Sample suspended rope spans and semicircular terminal turns.",
+      "requires": [],
+      "contract": "Provide ordered attachments along a straight horizontal route. Sag is a fraction of horizontal span with a maximum vertical drop. Use normalized cable progress and travel distance in world units for terminal turns with positive radius.",
+      "example": "examples/geometry-cable.ts"
+    },
+    {
+      "import": "slop3.js/animation/cruise",
+      "exports": ["cruiseSpeed", "steadyLeg", "travel"],
+      "task": "Match eased departures and arrivals to a constant-speed middle leg.",
+      "requires": [],
+      "contract": "Pass positive distance, speed and duration. SteadyLeg bounds one value given the other. Travel takes normalized time and start and end speeds measured in multiples of the mean leg speed.",
+      "example": "examples/animation-cruise.ts"
+    },
+    {
+      "import": "slop3.js/voxel/brush",
+      "exports": ["VoxelBrush"],
+      "task": "Stamp clipped solid voxel boxes and reusable shapes into custom storage.",
+      "requires": [],
+      "contract": "Extend VoxelBrush with paint and optional paintRow methods. Respect a supplied replacement predicate in your storage adapter. Bounds and fill corners are inclusive. Supply safe integer coordinates.",
+      "example": "examples/voxel-brush.ts"
+    },
+    {
+      "import": "slop3.js/voxel/caves",
+      "exports": ["CaveVolume", "caveTube"],
+      "task": "Carve continuous seeded chambers and curved passages across voxel tiles.",
+      "requires": [],
+      "contract": "Use a clipped brush, integer floor and a roof callback returning the highest editable Y. Stamp every dry volume before running the wet pass. The empty ID defaults to zero. Use the same seed across neighboring tiles.",
+      "example": "examples/voxel-caves.ts"
+    },
+    {
+      "import": "slop3.js/terrain/relief",
+      "exports": ["expandedRelief", "rockTerraces", "smoothRelief"],
+      "task": "Modulate terrain heights with basins, ridges, valleys, dunes and terraces.",
+      "requires": [],
+      "contract": "Select a relief tuple with base elevation, three noise gains, landform and strength. Supply XZ coordinates with broad, hill and detail samples in the unit interval. Use a positive terrace step and distinct smoothing endpoints.",
+      "example": "examples/terrain-relief.ts"
+    },
+    {
+      "import": "slop3.js/terrain/islands",
+      "exports": ["IslandShape"],
+      "task": "Generate seeded coastlines, archipelagos, offshore shelves and inland landmarks.",
+      "requires": [],
+      "contract": "Construct from a numeric seed, width, layout and optional depth. Coordinates are centered on the island. Positive distance means inland. Use normalized longitude and latitude for landmark placement and sample shelf strength separately.",
+      "example": "examples/terrain-islands.ts"
+    },
+    {
+      "import": "slop3.js/terrain/river",
+      "exports": ["RiverChannel", "riverbed"],
+      "task": "Sample a widening river channel and carve its bed and banks into a heightfield.",
+      "requires": [],
+      "contract": "Pass ordered upstream-to-downstream Y-up points, mouth half-width of at least two and sea level. Sample in XZ. Supply the same sea level when applying the bed profile. The index covers the bank influence radius.",
+      "example": "examples/terrain-river.ts"
+    },
+    {
+      "import": "slop3.js/three/render-uniforms",
+      "exports": ["dataTexture", "renderFloat", "renderVector"],
+      "task": "Read live per-pass TSL values without a per-object update callback.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Use renderFloat or renderVector with side-effect-free getters. Three reads these values when packing the render group. DataTexture returns a TSL node with explicit UVs. You own the source texture.",
+      "example": "examples/three-render-uniforms.ts"
+    },
+    {
+      "import": "slop3.js/three/startup",
+      "exports": ["RenderStartup"],
+      "task": "Warm a Three.js WebGL scene one texture or shader compilation per frame.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Pass a WebGL renderer, scene and camera. Advance the same ordered steps each frame until ready. A mode key identifies that list. Parallel program linking waits for up to a second. Reset when resources or context change.",
+      "example": "examples/three-startup.ts"
+    },
+    {
+      "import": "slop3.js/three/framebuffer-fxaa",
+      "exports": ["ImageAntialiasing"],
+      "task": "Smooth the finished opaque WebGL framebuffer with a single FXAA pass.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Call resize with drawing buffer pixels and an enabled flag. Apply after the final draw on an opaque RGB8 canvas. Resizing reuses matching storage. Dispose the pass when the renderer is retired.",
+      "example": "examples/three-framebuffer-fxaa.ts"
+    },
+    {
+      "import": "slop3.js/three/depth-occlusion",
+      "exports": ["AmbientOcclusion", "occlusionScale"],
+      "task": "Trace and denoise ambient occlusion from a WebGL perspective depth texture.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Configure with scene, camera, caller-owned depth texture, buffer dimensions and render density. Supply a depth texture with the normal perspective depth convention. Render before shading, read texture and dispose on teardown.",
+      "example": "examples/three-depth-occlusion.ts"
+    },
+    {
+      "import": "slop3.js/three/diffuse-sky",
+      "exports": ["DiffuseSky"],
+      "task": "Illuminate a WebGL scene with diffuse irradiance from a live HDR sky.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Pass a sky mesh, add probe to your scene and update with a WebGL renderer, position and seconds. Set probe.visible to ready when balancing the ambient light. The first read is synchronous. Dispose detaches the probe and releases the cube. Geometry and material stay yours.",
+      "example": "examples/three-diffuse-sky.ts"
+    },
+    {
+      "import": "slop3.js/three/webgl-mirror",
+      "exports": ["WebGLMirror"],
+      "task": "Schedule a planar WebGL reflection with clipping and a reusable projection matrix.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Supply a world plane with unit normal, capture intervals in seconds and optional clip bias. Keep the reflector off the mirror camera layers. Set dimensions before warm or capture. The sky is centered during the pass and then restored. Dispose releases the target.",
+      "example": "examples/three-webgl-mirror.ts"
+    },
+    {
+      "import": "slop3.js/three/webgpu-mirror",
+      "exports": ["WebGPUMirror"],
+      "task": "Capture an HDR WebGPU mirror with oblique clipping and edge-faded TSL lookup.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Use a world plane with unit normal and a perspective camera with forward depth. Set dimensions in pixels. Exclude reflectors from the mirror layers. Use project with background, world position, UV offset and a boolean mask. Capture before the main draw, pass time in seconds and dispose on teardown.",
+      "example": "examples/three-webgpu-mirror.ts"
+    },
+    {
+      "import": "slop3.js/three/shadow-map",
+      "exports": ["ShadowMap"],
+      "task": "Snap a directional shadow map to texels and limit redraws to changes inside its last frustum.",
+      "requires": ["three r183"],
+      "contract": "Add sun and sun.target to the scene. Configure radius, resolution and filter size. Call aim each frame with a center, direction, seconds, distance tolerance and angular tolerance in radians. Redraw on true. Use invalidateWithin for a changed world box and releaseMap at teardown.",
+      "example": "examples/three-shadow-map.ts"
+    },
+    {
+      "import": "slop3.js/webgpu/samplers",
+      "exports": ["LinearSamplers"],
+      "task": "Reuse WebGPU samplers across texture atlases, depth comparisons and repeating detail maps.",
+      "requires": ["WebGPU device"],
+      "contract": "Use one cache per device. Get a linear sampler with optional U/V repeat, anisotropy from 1 to 16 or a depth comparison. Keep returned handles in your bindings. Clear drops all cached references.",
+      "example": "examples/webgpu-samplers.ts"
+    },
+    {
+      "import": "slop3.js/simulation/meter",
+      "exports": ["DepletingMeter"],
+      "task": "Drain a finite resource and emit periodic ticks while empty.",
+      "requires": [],
+      "contract": "Pass positive capacity, lifetime and empty interval in seconds with an optional initial level. Drain with non-negative time and effort. Fill with a non-negative amount. Call emptyTicks with the number of seconds spent at zero.",
+      "example": "examples/simulation-meter.ts"
+    },
+    {
+      "import": "slop3.js/simulation/balance",
+      "exports": ["Balance"],
+      "task": "Track bounded integer resources with atomic credits and debits.",
+      "requires": [],
+      "contract": "Start with a non-negative safe integer capacity and a balance within it. Positive whole transfers either succeed entirely or leave the revision and balance unchanged. Persistence belongs to the caller.",
+      "example": "examples/simulation-balance.ts"
+    },
+    {
+      "import": "slop3.js/simulation/quests",
+      "exports": ["QuestLog"],
+      "task": "Track objectives, tallies and completion for a bounded set of quests.",
+      "requires": [],
+      "contract": "Specify limits, an optional validated record map and a change callback. Accept by ID. Mark or count zero-based objectives. Abandon active quests to retry. Completed quests stay closed. Treat snapshots as read-only.",
+      "example": "examples/simulation-quests.ts"
+    },
+    {
+      "import": "slop3.js/render/frame-times",
+      "exports": ["FrameTimes"],
+      "task": "Attribute CPU stalls and long frame intervals to the preceding frame and its phases.",
+      "requires": [],
+      "contract": "Use one monotonic millisecond clock. Begin each frame with the state, gap and optional timestamps. Mark completed phases and call done at frame end. Begin returns the preceding slow sample. Break the sequence across pauses to preserve peaks.",
+      "example": "examples/render-frame-times.ts"
+    },
+    {
+      "import": "slop3.js/three/stride-leg",
+      "exports": ["solveStrideLeg"],
+      "task": "Fit a two-link leg to a rolling outsole during a stride.",
+      "requires": ["three r183"],
+      "contract": "Supply rig dimensions in consistent units with Y up and Z forward. The solver reads torso YXZ angles and offset, updates thigh, knee bend and foot in place and preserves the initial thigh yaw in the contact goal. Use radians and a margin smaller than both leg lengths.",
+      "example": "examples/three-stride-leg.ts"
+    },
+    {
+      "import": "slop3.js/three/pose-tracks",
+      "exports": ["PoseTracks"],
+      "task": "Bake a procedural motion into synchronized Three.js rotation and pivot tracks.",
+      "requires": ["three r183"],
+      "contract": "Pass a duration in seconds, a positive number of steps and a sampler returning independent poses for phases zero through one. Use YXZ Euler angles in radians. Assemble tracks in any order and reuse poses and times for additional channels.",
+      "example": "examples/three-pose-tracks.ts"
+    },
+    {
+      "import": "slop3.js/terrain/ridge",
+      "exports": ["mountainSpine"],
+      "task": "Trace a long, connected mountain ridge inside an island footprint.",
+      "requires": [],
+      "contract": "Use an origin-centered outline with width, depth, positive scale and inlandDistance. Pass the primary point and a clearing radius. The sampled polyline avoids coast and clearing. If no inland points exist, the result contains just the primary point.",
+      "example": "examples/terrain-ridge.ts"
+    },
+    {
+      "import": "slop3.js/terrain/path-table",
+      "exports": ["packPaths", "pathAt"],
+      "task": "Transfer an immutable terrain path lookup in a single typed array.",
+      "requires": [],
+      "contract": "Pack integer keys in the signed 32-bit range excluding 2147483647, signed 16-bit heights and unsigned 16-bit material IDs. The last occurrence wins. Use pathAt to look up one key or transfer the table buffer to a worker.",
+      "example": "examples/terrain-path-table.ts"
+    },
+    {
+      "import": "slop3.js/voxel/runs",
+      "exports": ["RUN_SIDE", "RunLayout", "packRuns", "runBlock", "runCells", "tileCoord"],
+      "task": "Compress sparse and dense voxel tiles into transferable material runs.",
+      "requires": [],
+      "contract": "Pack pairs of integer XYZ triples and unsigned 16-bit materials into 32³ tiles. Zero erases a cell. Later writes win. Supply your own address encoder and decoder for indexed reads. Read a single mesh seam with runCells using an axis and world edge.",
+      "example": "examples/voxel-runs.ts"
+    },
+    {
+      "import": "slop3.js/post/frame-view",
+      "exports": ["FrameView", "reprojectionShader", "screenNoiseShader", "viewDepthShader"],
+      "task": "Share camera history, sun position, screen noise and depth uniforms across post passes.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Update once per frame after updating a perspective camera. Supply the depth texture, buffer size, unit sun direction, linear light color, strength and seconds. Use reset after a cut. Enable temporal only if an accumulation pass follows.",
+      "example": "examples/post-frame-view.ts"
+    },
+    {
+      "import": "slop3.js/post/auto-exposure",
+      "exports": ["AutoExposure"],
+      "task": "Meter HDR luminance and adapt exposure on the GPU.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Update with linear HDR color and time in seconds. Use the red channel of the returned one-pixel texture as a multiplier when grading. Dispose the pass on teardown.",
+      "example": "examples/post-auto-exposure.ts"
+    },
+    {
+      "import": "slop3.js/post/lens-weather",
+      "exports": ["LensWeather"],
+      "task": "Distort a rendered lens with drops, frost or water.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Draw from the input texture into a separate target. Each lens intensity runs from zero to one. Time uses seconds. Dispose the pass on teardown.",
+      "example": "examples/post-lens-weather.ts"
+    },
+    {
+      "import": "slop3.js/post/frame-history",
+      "exports": ["FrameHistory"],
+      "task": "Keep half-resolution color and distance for screen-space reflections.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Resize on changes. Prepare before drawing with the main camera. Supply the returned uniforms to reflective materials. Suspend during auxiliary views and capture the lit color once per world frame. Dispose the pass on teardown.",
+      "example": "examples/post-frame-history.ts"
+    },
+    {
+      "import": "slop3.js/post/heat-haze",
+      "exports": ["HeatHaze"],
+      "task": "Refract the scene above hot highlights at the sampled depth.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Update a shared FrameView, then supply HDR color, a distinct output and time in seconds. Dispose the pass on teardown.",
+      "example": "examples/post-heat-haze.ts"
+    },
+    {
+      "import": "slop3.js/post/screen-shading",
+      "exports": ["ScreenShading"],
+      "task": "Composite ambient occlusion and trace short contact shadows.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Update FrameView with a perspective depth texture and sun. Configure both switches. Pass a matching occlusion texture when enabled or null otherwise. The input alpha carries surface visibility. Dispose the pass on teardown.",
+      "example": "examples/post-screen-shading.ts"
+    },
+    {
+      "import": "slop3.js/post/light-shafts",
+      "exports": ["LightShafts"],
+      "task": "Scatter bright sky through a radial mask around the projected sun.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Update FrameView before checking visible. Size intermediate buffers on resize. Provide separate HDR input and output and skip draws while the sun is hidden. Dispose the pass on teardown.",
+      "example": "examples/post-light-shafts.ts"
+    },
+    {
+      "import": "slop3.js/post/lens-flare",
+      "exports": ["LensFlare"],
+      "task": "Extract lens ghosts and anamorphic streaks from bright HDR regions.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Pass a current FrameView. Set dimensions on resize. Render to another target before tone mapping. Dispose the pass on teardown.",
+      "example": "examples/post-lens-flare.ts"
+    },
+    {
+      "import": "slop3.js/post/indirect-light",
+      "exports": ["IndirectLight"],
+      "task": "Gather indirect color from nearby surfaces in screen space.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Use a shared FrameView with perspective depth. Resize the helper targets with the canvas and render an on or strong bounce into a separate HDR target. Dispose the pass on teardown.",
+      "example": "examples/post-indirect-light.ts"
+    },
+    {
+      "import": "slop3.js/post/motion-blur",
+      "exports": ["MotionBlur"],
+      "task": "Reproject scene depth to estimate shutter travel and camera blur.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Advance FrameView once per frame. Supply subtle or cinematic shutter strength. Reset the view after camera cuts. Draw from an input texture into a separate target. Dispose the pass on teardown.",
+      "example": "examples/post-motion-blur.ts"
+    },
+    {
+      "import": "slop3.js/post/depth-of-field",
+      "exports": ["DepthOfField", "focusSamples"],
+      "task": "Focus on the center of the image and blur distant or near surfaces.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Use a perspective FrameView and configure pixel density. Render with subtle or cinematic blur into a separate target. Focus adapts over time in seconds. Dispose the pass on teardown.",
+      "example": "examples/post-depth-of-field.ts"
+    },
+    {
+      "import": "slop3.js/post/volumetric-light",
+      "exports": ["VolumetricLight"],
+      "task": "March directional light through fog with optional shadow comparisons.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Specify a perspective FrameView, a world-space sun direction, fog between zero and one and either a shadow transform with a depth comparison map or null. Resize the targets with the canvas. Dispose the pass on teardown.",
+      "example": "examples/post-volumetric-light.ts"
+    },
+    {
+      "import": "slop3.js/post/temporal-aa",
+      "exports": ["TemporalAntialiasing"],
+      "task": "Resolve color into alternating history targets with projection jitter.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Use jitter on an unjittered camera before drawing. Update a shared FrameView. Set dimensions on resize or to invalidate history. Read the returned target without overwriting it. Dispose the pass on teardown.",
+      "example": "examples/post-temporal-aa.ts"
+    },
+    {
+      "import": "slop3.js/post/edge-smoothing",
+      "exports": ["EdgeSmoothing"],
+      "task": "Smooth a rendered display buffer using either FXAA or SMAA.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Call setSize with the active SMAA flag when switching modes. Provide distinct input and output targets. SMAA creates its lookup images in a browser. Dispose the pass on teardown.",
+      "example": "examples/post-edge-smoothing.ts"
+    },
+    {
+      "import": "slop3.js/post/present",
+      "exports": ["Present"],
+      "task": "Sharpen display color and apply time-varying film grain on the canvas.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Supply a display-space texture and a sharpening level. Enable grain for a coarse texture or leave it disabled for subtle dithering. Supply seconds for the noise pattern. Dispose the pass on teardown.",
+      "example": "examples/post-present.ts"
+    },
+    {
+      "import": "slop3.js/post/film-looks",
+      "exports": ["filmLookShader"],
+      "task": "Select a single film transform for a custom WebGL display pass.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Choose off, analog, tealOrange, bleach or nordic when building the shader. Insert the returned source once, then call filmLook on a display-space RGB value.",
+      "example": "examples/post-film-looks.ts"
+    },
+    {
+      "import": "slop3.js/post/color-grade",
+      "exports": ["ColorGrade"],
+      "task": "Tone map a linear HDR frame, composite an overlay and apply a film look.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Use a separate target for display color. Specify the tone curve, exposure multiplier and look. Supply an optional auto-exposure texture and a foreground overlay with alpha coverage. Dispose the pass on teardown.",
+      "example": "examples/post-color-grade.ts"
+    },
+    {
+      "import": "slop3.js/post/bloom",
+      "exports": ["Bloom"],
+      "task": "Composite a soft HDR bloom in place before tone mapping.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Configure subtle or strong at the target resolution. Render into the original HDR target. Choose off to release intermediate targets and dispose on teardown.",
+      "example": "examples/post-bloom.ts"
+    },
+    {
+      "import": "slop3.js/post/webgpu-light",
+      "exports": ["combineLight", "localLight", "sunLens"],
+      "task": "Build Three.js WebGPU nodes for contact lighting, indirect bounce and sun optics.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Choose the lighting flags once per chain. Evaluate localLight with scene, depth, UV, inverse projection, projection, sun and strength. Reconstruct the reduced buffer with combineLight before adding sunLens.",
+      "example": "examples/post-webgpu-light.ts"
+    },
+    {
+      "import": "slop3.js/post/webgpu-lens",
+      "exports": ["optics", "wetLens"],
+      "task": "Build WebGPU post nodes for wet glass, heat, motion blur and defocus.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Use optics with scene color, sampler, depth, UV, near and far, reprojection, shutter and time. Apply wetLens to graded color with aspect, seconds and a vector of rain, frost and underwater strengths.",
+      "example": "examples/post-webgpu-lens.ts"
+    },
+    {
+      "import": "slop3.js/post/webgpu-grading",
+      "exports": ["curves", "grade", "present"],
+      "task": "Grade HDR color, blend a sharp overlay and present a WebGPU image.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Build grade with linear input, an optional foreground with coverage alpha, color settings, effects, aspect and a scalar exposure node. Exposure in the settings is in stops. Apply present to display color with time and pixel dimensions.",
+      "example": "examples/post-webgpu-grading.ts"
+    },
+    {
+      "import": "slop3.js/post/webgpu-temporal",
+      "exports": ["adaptExposure", "resolveTemporal"],
+      "task": "Append temporal antialiasing and adaptive exposure to a Three.js WebGPU pass chain.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Construct once per view size with a FullscreenPasses instance. Supply normalized depth and a current-to-previous clip matrix for resolveTemporal. Adapt using elapsed seconds. Set the validity node to zero after cuts or stale frames. The chain owns all targets.",
+      "example": "examples/post-webgpu-temporal.ts"
+    },
+    {
+      "import": "slop3.js/three/screen-reflections",
+      "exports": ["ScreenReflections"],
+      "task": "Blend traced screen reflections into glossy Three.js materials.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Use FrameHistory uniforms and a standard or physical material. Apply once per material and toggle with set. Prepare history before drawing and capture the resulting color afterwards. Dispose the materials and history separately.",
+      "example": "examples/three-screen-reflections.ts"
+    },
+    {
+      "import": "slop3.js/three/height-shadows",
+      "exports": ["TerrainRayShadows"],
+      "task": "Mask direct sunlight with a sampled terrain heightfield in WebGL.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Supply heightfield uniforms, integer base height and an optional voxel exposure identifier. Apply to a lit material. Terrain and voxel modes expect existing heightfield GLSL. Use structure mode for standalone objects. Configure, setPeak and update with sun direction and strength.",
+      "example": "examples/three-height-shadows.ts"
+    },
+    {
+      "import": "slop3.js/three/arm-reach",
+      "exports": ["armReach"],
+      "task": "Reach a moving world-space handle with two rigid arm links.",
+      "requires": ["three r183"],
+      "contract": "Build one solver per arm. Link rest axes point down local Y. Use uniform world scale, local forearm length and a bend vector in shoulder-parent space. Supply the desired world grip each frame. Only joint rotations change.",
+      "example": "examples/three-arm-reach.ts"
+    },
+    {
+      "import": "slop3.js/terrain/coast",
+      "exports": ["CoastalProfile"],
+      "task": "Shape beaches, submerged shelves and the deep floor of a finite island map.",
+      "requires": [],
+      "contract": "Set sea, shelf and bottom heights in grid cells. Coast accepts signed shore distance and inland relief. Floor limits depth near the outer edge. Bed adds a shelf weight 0–1 and bank height. Seabed heights are integers.",
+      "example": "examples/terrain-coast.ts"
+    },
+    {
+      "import": "slop3.js/simulation/phase-choices",
+      "exports": ["PhaseChoices"],
+      "task": "Seek to any phase of a seeded, weighted schedule without replaying prior events.",
+      "requires": [],
+      "contract": "Supply keys with finite nonnegative weights and a positive total, plus an integer seed. Read integer phases in any order. Even phases are independent. Odd phases avoid both neighbors if another choice has positive weight.",
+      "example": "examples/simulation-phase-choices.ts"
+    },
+    {
+      "import": "slop3.js/simulation/lightning",
+      "exports": ["stormFlash"],
+      "task": "Synchronize lightning, silent cloud flickers and delayed thunder on a shared clock.",
+      "requires": [],
+      "contract": "Pass one integer seed, time in seconds and two storm and sheet intensity samplers in 0–1. Both read the discharge time. Flash intensity can exceed one. Bearings use radians. Play thunder once per returned slot, including slot zero.",
+      "example": "examples/simulation-lightning.ts"
+    },
+    {
+      "import": "slop3.js/simulation/precipitation",
+      "exports": ["rainbowStrength", "surfaceCover"],
+      "task": "Recover wet ground and snow on a shared weather clock and estimate rainbow visibility.",
+      "requires": [],
+      "contract": "Supply previous, next and current precipitation in 0–1, elapsed seconds and optional positive dry, settle and melt durations. Use normalized cloud and fog and the sun's vertical direction for the rainbow.",
+      "example": "examples/simulation-precipitation.ts"
+    },
+    {
+      "import": "slop3.js/webgl/volume-fog",
+      "exports": ["MAX_VOLUME_STEPS", "materialVolumeSun", "standaloneVolumeSun", "volumeFogShader"],
+      "task": "Integrate shadowed volumetric fog over a terrain height texture in GLSL.",
+      "requires": ["WebGL 2 context"],
+      "contract": "Pass integer grid and repeating tile spans, sea height and integer ceiling. Declare groundMistOrigin, groundMistDrift, groundMistFloor, groundMistPattern, groundMistAmount, groundMistColor and daylight first. Append standaloneVolumeSun for a comparison sampler or materialVolumeSun for Three.js PCF. Composite with eye and world offset.",
+      "example": "examples/webgl-volume-fog.ts"
+    },
+    {
+      "import": "slop3.js/three/volume-fog",
+      "exports": ["VolumetricFog"],
+      "task": "Bind directional light, depth comparison and quality uniforms for volumetric fog.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Spread uniforms into your material. Update steps and exposure per frame, then supply a directional light, unit direction and strength. Dispose only releases the fallback depth texture. Pair with webgl/volume-fog.",
+      "example": "examples/three-volume-fog.ts"
+    },
+    {
+      "import": "slop3.js/three/torch",
+      "exports": ["torchFlame"],
+      "task": "Create an additive billboard flame and halo with independently seeded motion.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Pass the seed and an optional shared time uniform in seconds. Update its value before rendering. Optional names identify the body and glow. Dispose both child geometries and materials when retired.",
+      "example": "examples/three-torch.ts"
+    },
+    {
+      "import": "slop3.js/simulation/health",
+      "exports": ["ExposureHealth", "validHealth"],
+      "task": "Apply delayed exposure, instant damage, healing and a nonlethal drain to a health pool.",
+      "requires": [],
+      "contract": "Supply maximum health and grace seconds. Tick with nonnegative seconds and a signed rate per second. Delayed ticks accumulate exposure and immediate ticks clear it. Hurt returns survival. Drain returns whether health changed. Validate snapshots against the same limits.",
+      "example": "examples/simulation-health.ts"
+    },
+    {
+      "import": "slop3.js/geometry/drape",
+      "exports": ["faceSurface"],
+      "task": "Project a flat decal across the folds of a triangulated surface.",
+      "requires": [],
+      "contract": "Supply packed XYZ points and ABC-swatch records. Keep positions stable while using the surface. frontAt returns the nearest facing depth along +Z, with a fallback outside the mesh. Pass a convex counterclockwise XY outline and Z lift to drape. Each front-facing facet contributes a separate piece with swatch zero. Use a single visible sheet to avoid overlapping decals.",
+      "example": "examples/geometry-drape.ts"
+    },
+    {
+      "import": "slop3.js/three/canvas-sprite",
+      "exports": ["canvasSprite", "disposeLabel", "wrapText"],
+      "task": "Create a camera-facing canvas label with a bottom pivot and wrap measured text.",
+      "requires": ["three r183", "Browser DOM"],
+      "contract": "Pass a painted canvas, positive world units per pixel and whether the label writes depth. The material uses the canvas as sRGB. Call wrapText after choosing the font. It splits on spaces and preserves a single oversized word. Remove the sprite from your scene and call disposeLabel when done.",
+      "example": "examples/three-canvas-sprite.ts"
+    },
+    {
+      "import": "slop3.js/post/hdr-repair",
+      "exports": ["HdrRepair"],
+      "task": "Repair nonfinite HDR samples before bloom, temporal history or exposure measurement.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Render to a separate, equally sized linear texture. Values are capped at 4096. Invalid samples inherit the mean of finite cardinal neighbors or opaque black when surrounded by invalid values. The caller owns both textures. Dispose the pass on teardown.",
+      "example": "examples/post-hdr-repair.ts"
+    },
+    {
+      "import": "slop3.js/post/webgpu-atmosphere",
+      "exports": ["ScreenLight"],
+      "task": "Compose depth-based reflections and sunlit mist with an optional moving shadow map.",
+      "requires": ["three r183", "WebGPU device"],
+      "contract": "Choose reflection and haze settings when building the TSL graph. Use single-sample color and depth. Update the perspective camera and world light, mist and wetness before drawing. The pass owns a single-sample depth fallback for use without a shadow map, including on an MSAA canvas. Call dispose on teardown.",
+      "example": "examples/post-webgpu-atmosphere.ts"
+    },
+    {
+      "import": "slop3.js/three/surface-paint",
+      "exports": ["paintCreases", "withHairSheen"],
+      "task": "Paint sculpted creases and masked strand highlights on a Three.js standard material.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Call paintCreases inside onBeforeCompile with a paintCavity float attribute per vertex. Apply withHairSheen to the fragment shader only with a map. Its optional mask is trusted GLSL. Use a distinct customProgramCacheKey for each shader variant.",
+      "example": "examples/three-surface-paint.ts"
+    },
+    {
+      "import": "slop3.js/three/sculpt-batch",
+      "exports": ["SculptBatch"],
+      "task": "Batch sculpted triangles, plates, boxes and pixel accents by shared finish.",
+      "requires": ["three r183", "WebGL 2 context"],
+      "contract": "Provide unique finish keys in draw order, a material resolver, a default finish and an optional plate finish. Materials should enable vertex colors. Each mesh call snapshots the accumulated parts into independent geometry with normals, box UVs, colors and paintCavity. Dispose geometry per mesh and manage shared materials separately.",
+      "example": "examples/three-sculpt-batch.ts"
+    },
+    {
       "import": "slop3.js/webgl/multisample",
       "exports": ["GlMultisample"],
       "task": "Resolve a multisampled WebGL 2 color pass to the canvas and reuse the attachment across frames.",
@@ -1307,10 +2275,10 @@
     },
     {
       "import": "slop3.js/three/native-pass",
-      "exports": ["installNativePass"],
+      "exports": ["activeDevice", "installNativePass"],
       "task": "Insert raw WebGPU commands after Three.js clears its render pass and before opaque draws.",
       "requires": ["three r183", "WebGPU device"],
-      "contract": "Use an initialized WebGPURenderer with one color target and depth. Match pass formats and sample count. Return draw statistics and call the returned detach function at teardown.",
+      "contract": "Use an initialized WebGPURenderer with one color target and depth. Match pass formats and sample count. Return draw statistics and call the returned detach function at teardown. Call activeDevice on the initialized renderer and its canvas to share its actual device, including on WebKit without getConfiguration.",
       "example": "examples/three-native-pass.ts"
     },
     {
@@ -1363,10 +2331,10 @@
     },
     {
       "import": "slop3.js/three/shader-feature",
-      "exports": ["ShaderFeature", "patchChunk"],
+      "exports": ["ShaderFeature", "patchChunk", "skipDarkPointLights"],
       "task": "Toggle a material shader patch across a group without losing earlier patches or cached variants.",
       "requires": ["three r183", "WebGL 2 context"],
-      "contract": "Subclass ShaderFeature and implement patch(shader). Give each shader variant a unique stable name. Call apply(material) once per material and set(enabled) to invalidate active materials only on changes. A disposed material stops receiving updates until reapplied. patchChunk replaces the first literal match of each pair in order and throws if missing. Dispose materials yourself.",
+      "contract": "Subclass ShaderFeature and implement patch(shader). Give each shader variant a unique stable name. Call apply(material) once per material and set(enabled) to invalidate active materials only on changes. A disposed material stops receiving updates until reapplied. patchChunk replaces the first literal match of each pair in order and throws if missing. Dispose materials yourself. Call skipDarkPointLights before compiling any WebGL material to skip invisible point lights across the shared Three.js ShaderChunk. The opt-in patch is idempotent and reports a changed loop.",
       "example": "examples/three-shader-feature.ts"
     },
     {
@@ -1523,10 +2491,10 @@
     },
     {
       "import": "slop3.js/three/capture",
-      "exports": ["CaptureSchedule", "captureSize"],
+      "exports": ["CaptureSchedule", "captureRatio", "captureSize"],
       "task": "Fit an offscreen target and schedule camera captures.",
       "requires": ["three r183"],
-      "contract": "Give captureSize a positive viewport, two pixel limits and a scale. Only the schedule needs a Three.js camera. Keep one per camera. Use seconds for times and intervals. due also considers frame availability, position and rotation. Call record only after a successful capture with its cost in milliseconds. reset forces the next one.",
+      "contract": "Give captureSize a positive viewport, two pixel limits and a scale. Only the schedule needs a Three.js camera. Keep one per camera. Use seconds for times and intervals. due also considers frame availability, position and rotation. Call record only after a successful capture with its cost in milliseconds. reset forces the next one. Use captureRatio to obtain the unrounded pixel ratio under the same two-axis budget.",
       "example": "examples/three-capture.ts"
     },
     {
@@ -1827,10 +2795,10 @@
     },
     {
       "import": "slop3.js/voxel/ray",
-      "exports": ["firstVoxel"],
+      "exports": ["firstVoxel", "visitVoxels"],
       "task": "Find the first solid cell on a finite ray.",
       "requires": [],
-      "contract": "Use unit cells and a nonzero direction of any length. Supply a nonnegative reach in world units and an occupancy test. A miss or zero direction returns undefined. The hit reports distance, cell and entry axis (X, Y, Z as 0, 1, 2, or -1 inside). Exact ties cross all tied faces with X first.",
+      "contract": "Use unit cells and a nonzero direction of any length. Supply a nonnegative reach in world units and an occupancy test. A miss or zero direction returns undefined. The hit reports distance, cell and entry axis (X, Y, Z as 0, 1, 2, or -1 inside). Exact ties cross all tied faces with X first. For custom local geometry, visitVoxels passes a borrowed cell and unit direction, entry and exit distances and the entry axis. Return undefined to keep walking, or any other value to stop.",
       "example": "examples/voxel-ray.ts"
     },
     {

@@ -1,18 +1,17 @@
+import { mix, smooth as ease } from '../animation/interpolation.js'
 import { hashAt } from './hash.js'
 import type { RGB } from './surface.js'
 
 export type { RGB, Sample } from './surface.js'
 export { addGrain } from './grain.js'
-export { hashAt }
+export { hashAt, mix }
 
 export const wrap = (coordinate: number, period = 1) => ((coordinate % period) + period) % period
 export const clamp = (value: number) => Math.min(1, Math.max(0, value))
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export const fraction = (value: number) => value - Math.floor(value)
 
 export function smooth(low: number, high: number, value: number) {
-  const t = clamp((value - low) / (high - low))
-  return t * t * (3 - 2 * t)
+  return ease((value - low) / (high - low))
 }
 
 export function tint(a: RGB, b: RGB, value: number): RGB {

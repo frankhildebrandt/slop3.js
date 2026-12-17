@@ -66,7 +66,7 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   }, { id, fraction })
   assert.equal(await count('forge'), 0, 'Offscreen scenes must start lazily')
   const names = await page.locator('[data-track]').evaluateAll(items => items.map(item => item.dataset.track))
-  assert.equal(names.length, 67)
+  assert.equal(names.length, 79)
   const style = await page.addStyleTag({ content: '[data-chapter] figcaption { opacity: 0 }' })
   for (const name of names) {
     await move(name, .5)
@@ -102,7 +102,9 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   await chapter(names[0]).locator('canvas[data-ready]').waitFor()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1120, height: 760 })
-  for (const name of ['courier', 'puddles', 'breach', 'lamplight', 'driftmine', 'orbiter', 'cenote', 'koi', 'cypress', 'prism', 'atoll', 'monarch', 'citadel', 'sakura', 'ravine', 'sonar', 'orrery', 'mooncap', 'neonport', 'viaduct', 'aether', 'firebird', 'sunstag', 'skiff', 'filigree', 'emberfox', 'peacock', 'standard', 'windfish', 'icebreaker', 'pagoda', 'ridge', 'compass', 'lotus', 'morpho', 'rush', 'vault', 'mantas', 'metro', 'tides', 'orbit', 'windmill', 'lanterns', 'observatory', 'breakwater', 'paperboat', 'sugar', 'aerostat', 'highpass', 'clockwork', 'vinyl', 'jetstream', 'tidepool', 'velocity', 'caldera', 'solstice', 'porcelain', 'ocean']) {
+  const pinned = await page.locator('[data-track]:has([data-follow])').evaluateAll(nodes => nodes.map(n => n.dataset.track))
+  assert.ok(pinned.length >= 70 && pinned.includes('uplift') && pinned.includes('ocean'))
+  for (const name of pinned) {
     const scene = chapter(name)
     const slider = scene.getByRole('slider')
     const resume = scene.getByRole('button', { name: 'Follow scrolling again' })
@@ -120,6 +122,8 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
     await resume.click()
     await turn(0)
   }
+  await move('ocean', .5)
+  await chapter('ocean').locator('canvas[data-ready]').waitFor()
   const frozen = await count('meadow')
   const active = await count('ocean')
   await page.waitForFunction(n => window.drawCounts.ocean > n + 4, active)

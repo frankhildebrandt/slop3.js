@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict'
+import { dragCamera, observeAudio, playClip } from './test-input.mjs'
 import catalog from '../../agents.json' with { type: 'json' }
 
 const threeGl = ['three/shader-feature', 'three/screen-pass', 'three/temporal-value']
+const studies = ['geometry/drape', 'three/canvas-sprite', 'three/sculpt-batch', 'three/surface-paint',
+  'post/webgpu-atmosphere', 'post/hdr-repair', 'voxel/surfaces', 'three/detail-textures', 'three/morph-targets']
 
 async function checkControl(page, id) {
   const image = () => page.locator('#viewport').screenshot()
   const before = await image()
   const slider = page.locator('#controls input[type=range]').first()
   const value = await slider.inputValue()
-  await slider.press(Number(value) > 50 ? 'Home' : 'End')
+  const middle = await slider.evaluate(el => (Number(el.min) + Number(el.max)) / 2)
+  await slider.press(Number(value) > middle ? 'Home' : 'End')
   const after = await image()
   assert.ok(!before.equals(after), id + ' must change the rendered pixels')
   if (id === 'webgl/cavity-paint' || id === 'webgl/color-remap') {
@@ -76,11 +80,12 @@ export async function checkExamples(browser, url, observeDevice) {
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => { if (r.status() >= 400) errors.push(r.url()) })
   await page.addInitScript(observeDevice)
+  await page.addInitScript(observeAudio)
   const canvas = page.locator('#viewport canvas')
   await page.goto(url)
   const effects = await page.locator('[data-chapter] .modules a').evaluateAll(links =>
     links.map(link => link.pathname.split('/snippets/')[1].slice(0, -1)))
-  assert.equal(new Set(effects).size, 224)
+  assert.equal(new Set(effects).size, 272)
   for (const recipe of catalog.modules) {
     const id = recipe.import.slice('slop3.js/'.length)
     console.log('Testing', id)
@@ -95,16 +100,18 @@ export async function checkExamples(browser, url, observeDevice) {
       assert.equal(await canvas.getAttribute('data-backend'), 'webgpu', id)
       assert.ok(await canvas.evaluate(el => !!el.getContext('webgpu')), id)
     }
-    if (threeGl.includes(id)) {
+    if (id === 'input/canvas') await dragCamera(page, canvas)
+    if (id.startsWith('audio/')) await playClip(page)
+    if (recipe.requires.includes('WebGL 2 context') && !effects.includes(id)) {
       assert.equal(await canvas.getAttribute('data-backend'), 'webgl2', id)
       assert.equal(await canvas.evaluate(el => el.getContext('webgl2').getError()), 0, id)
-      if (id === 'three/shader-feature') {
-        const before = await canvas.screenshot()
-        await page.getByRole('switch', { name: 'Enamel stripes' }).click()
-        assert.ok(!before.equals(await canvas.screenshot()), 'Shader toggle changed no pixels')
-      }
     }
-    if (effects.includes(id) || threeGl.includes(id) || ['voxel/surfaces', 'three/detail-textures', 'three/morph-targets'].includes(id)) await checkControl(page, id)
+    if (id === 'three/shader-feature') {
+      const before = await canvas.screenshot()
+      await page.getByRole('switch', { name: 'Enamel stripes' }).click()
+      assert.ok(!before.equals(await canvas.screenshot()), 'Shader toggle changed no pixels')
+    }
+    if (effects.includes(id) || threeGl.includes(id) || studies.includes(id)) await checkControl(page, id)
     await page.setViewportSize({ width: 320, height: 740 })
     await page.waitForFunction(() => document.getElementById('viewport').clientWidth < 320)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, id + ' overflows a phone')

@@ -8,7 +8,7 @@ test('all scene controls point to public examples and every preview override has
   const controls = new Set<string>()
   const all = Object.values(scenes)
   expect(all.filter(scene => scene.language === 'glsl')).toHaveLength(22)
-  expect(all.filter(scene => scene.language !== 'glsl')).toHaveLength(45)
+  expect(all.filter(scene => scene.language !== 'glsl')).toHaveLength(57)
   for (const scene of all) {
     const defaults = initial(scene)
     for (const { module } of scene.dials) {
@@ -36,8 +36,13 @@ test('all scene controls point to public examples and every preview override has
     expect(initial(scene)).toEqual(defaults)
   }
   const webgl = demos.filter(demo => runtime(demo) === 'WebGL 2').map(demo => demo.id)
-  expect(webgl.filter(id => !linked.has(id))).toEqual(['webgl/batches', 'voxel/webgl-sections', 'webgl/multisample', 'webgl/program',
-    'three/shader-feature', 'three/screen-pass', 'three/temporal-value'])
-  expect(linked.size).toEqual(224)
+  const dedicated = webgl.filter(id => !linked.has(id))
+  expect(dedicated).toHaveLength(38)
+  for (const id of dedicated) {
+    const demo = demos.find(entry => entry.id === id)!
+    expect(hasRendererChoice(recipe(demo)), id).toBe(false)
+    expect(demo.load, id).toBeTypeOf('function')
+  }
+  expect(linked.size).toEqual(272)
   for (const key of Object.keys(previewValues)) expect(controls.has(key), key).toBe(true)
 })

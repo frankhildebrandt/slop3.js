@@ -1,6 +1,6 @@
 # slop3.js
 
-Small ES modules for streaming terrain, building, animating and rendering 3D geometry, baking procedural materials and composing weather, lighting, water and camera effects. Pick a task, import its subpath and keep your own camera, render loop and materials. Only modules under `three/` import Three.js.
+Small TypeScript modules for 3D rendering, procedural worlds, physics, input, navigation and sound. Import a single task by its public subpath. Keep your own loop, scene and game rules. Only the adapters under `three/` and the Three.js passes under `post/` need Three.js r183.
 
 [Website](https://frankhildebrandt.github.io/slop3.js/) · [WebGL 2 and WebGPU scenes](https://frankhildebrandt.github.io/slop3.js/#scenes) · [Module catalog](https://frankhildebrandt.github.io/slop3.js/modules/) · [TypeScript snippets](https://frankhildebrandt.github.io/slop3.js/snippets/) · [Agent guide](https://frankhildebrandt.github.io/slop3.js/agents/)
 
@@ -23,7 +23,7 @@ npm run dev
 
 Open the local URL printed by Vite. Each module has an interactive demo with live counts, controls and a copyable TypeScript example. Start with **Voxel Surfaces** and turn off **Cull hidden faces** to see how the triangle count changes. Use the sidebar or the left and right arrow keys to switch demos. Append a module path such as `#three/batches` to the URL to open it directly.
 
-The badge names the API used by the recipe. The status beside the mode selector names the renderer running the preview. CPU examples use Canvas 2D. All 71 GLSL effects have a WebGPU preview. The WebGL program, multisampling, batch and voxel section examples use WebGL 2 directly. So do the Three.js material patch, screen pass and temporal meter. WebGPU needs a secure context such as localhost or HTTPS.
+The badge names the API used by the recipe. The status beside the mode selector names the renderer running the preview. CPU examples use Canvas 2D. The 71 dual-renderer GLSL effects have WebGPU previews. Examples that exercise the WebGL 2 API or a WebGL-only render target directly keep that API. The WebGPU recipes can fall back to WebGL 2 for the visual preview. The source panel always shows the original import. Audio examples draw their signal or timing on the CPU. Press **Listen** to play a short sample and **Stop** to close the audio context. WebGPU needs a secure context such as localhost or HTTPS.
 
 **Performance** starts with WebGPU at full quality and switches to WebGL 2 if the adapter, device or drawing surface fails. **Fallback** uses WebGL 2 directly. The website remembers the choice locally when possible. **WebGL 2 · Auto** means Performance is still selected. Press Performance again to retry. If neither API starts, the website keeps its still images and example code available.
 
@@ -60,12 +60,24 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the seven family illustrations and all 67 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the ten family illustrations and all 79 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. WebGL contexts for distant chapters and cards are released as you scroll. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 224 modules in 67 compositions. The [45 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same public module APIs as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 272 modules in 79 compositions. The [57 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same public module APIs as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
+| [Ridge Rider](https://frankhildebrandt.github.io/slop3.js/#scene-uplift) | Bank above the ridge. Adjust pressure on the wings as the air rises over the rocks. |
+| [Glass Harmonics](https://frankhildebrandt.github.io/slop3.js/#scene-resonator) | Retune the organ. Each sliding ring traces a different note in a silent bank of pipes. |
+| [Last Cabin](https://frankhildebrandt.github.io/slop3.js/#scene-funicular) | Follow the red cable car across the pass as the suspension cable sags. |
+| [Lost Bearings](https://frankhildebrandt.github.io/slop3.js/#scene-cartographer) | Change the compass course of a small ship and watch the dashed route turn on the chart. |
+| [Waterworks](https://frankhildebrandt.github.io/slop3.js/#scene-sluice) | Lift the gate between two reservoirs and let water flow through the opening. |
+| [Clover Crossing](https://frankhildebrandt.github.io/slop3.js/#scene-hare) | Guide a hare along the shortest walkable route and over the last high step. |
+| [Midnight Express](https://frankhildebrandt.github.io/slop3.js/#scene-boxcar) | Ride a railcar around a curve on an elevated railway. |
+| [Into the Abyss](https://frankhildebrandt.github.io/slop3.js/#scene-angler) | Move the attention of an anglerfish between the swimmers it can see. |
+| [One Small Step](https://frankhildebrandt.github.io/slop3.js/#scene-moonwalk) | Sweep a walking rig through a full stride. The forward hand keeps its grip on the flagpole. |
+| [Stormwatch](https://frankhildebrandt.github.io/slop3.js/#scene-headland) | Change a passing rain shower to snow beside a working lighthouse. |
+| [The Last Seal](https://frankhildebrandt.github.io/slop3.js/#scene-tumbler) | Hold the dial to charge the locks and slide the eight seals out of the way. |
+| [Crystal Vault](https://frankhildebrandt.github.io/slop3.js/#scene-hollow) | Carve a vaulted chamber above an underground river and change the spacing between two crystal beds. |
 | [Cloud Courier](https://frankhildebrandt.github.io/slop3.js/#scene-courier) | Bank a mail plane over a sea of clouds and draw a ribbon of sunlight along its route. |
 | [Rain Check](https://frankhildebrandt.github.io/slop3.js/#scene-puddles) | Turn the wind under a duckling’s umbrella and watch rain gather on the pavement. |
 | [Whale Song](https://frankhildebrandt.github.io/slop3.js/#scene-breach) | Follow a humpback through the surface and adjust the swell and light on the water. |
@@ -152,6 +164,127 @@ Both commands return JSON and work offline. The second includes a complete, type
 
 | Task | Import | Example |
 | --- | --- | --- |
+| Match eased departures and arrivals to a constant-speed middle leg | `slop3.js/animation/cruise` | [cruiseSpeed, steadyLeg, travel](examples/animation-cruise.ts) |
+| Blend numbers, ease a ramp and interpolate headings across a full turn | `slop3.js/animation/interpolation` | [angleDifference, mix, smooth](examples/animation-interpolation.ts) |
+| Fade a lazy looping sound layer and smooth its low-pass cutoff | `slop3.js/audio/ambient` | [AmbientLoop](examples/audio-ambient.ts) |
+| Scatter synthesized stereo chimes on a musical scale at a frame-independent rate | `slop3.js/audio/chimes` | [ChimeCloud](examples/audio-chimes.ts) |
+| Resolve and play one music cue per group with cancellation, pause and cooldown | `slop3.js/audio/cues` | [CuePlayer](examples/audio-cues.ts) |
+| Cache compressed sample bytes by version with an HTTP fallback | `slop3.js/audio/files` | [SampleFiles](examples/audio-files.ts) |
+| Emit footsteps, splashes, landings and climbing cues from measured travel | `slop3.js/audio/footfalls` | [FootfallClock](examples/audio-footfalls.ts) |
+| Mix named Web Audio channels with independent world and menu routes | `slop3.js/audio/mixer` | [AudioMixer](examples/audio-mixer.ts) |
+| Synthesize inharmonic chimes, a struck bowl or a swelling organ pipe | `slop3.js/audio/partials` | [ring, voiceBowl, voiceOrganPipe](examples/audio-partials.ts) |
+| Prefetch compressed samples, serialize decodes and limit concurrent Web Audio voices | `slop3.js/audio/samples` | [SampleBank](examples/audio-samples.ts) |
+| Generate seeded sound, smooth noise and synthesize continuous pitch sweeps | `slop3.js/audio/signal` | [generator, monoBuffer, normalize](examples/audio-signal.ts) |
+| Compute distance falloff and stereo pan for a Y-up listener | `slop3.js/audio/spatial` | [stereoField](examples/audio-spatial.ts) |
+| Build percussive impacts, fine crackle and short granular taps without sample files | `slop3.js/audio/textures` | [crackle, granularTap, impact](examples/audio-textures.ts) |
+| Smooth camera height over stairs, airborne motion and landings between simulation ticks | `slop3.js/camera/step-pose` | [StepPose](examples/camera-step-pose.ts) |
+| Sample suspended rope spans and semicircular terminal turns | `slop3.js/geometry/cable` | [cablePoint, spanPoint, terminalRopePoint](examples/geometry-cable.ts) |
+| Round turns in an axis-aligned grid path for both geometry and moving vehicles | `slop3.js/geometry/grid-track` | [GridTrack, pointOnTurn, railTurn](examples/geometry-grid-track.ts) |
+| Project a flat decal across the folds of a triangulated surface | `slop3.js/geometry/drape` | [faceSurface](examples/geometry-drape.ts) |
+| Repair nonfinite HDR samples before bloom, temporal history or exposure measurement | `slop3.js/post/hdr-repair` | [HdrRepair](examples/post-hdr-repair.ts) |
+| Compose depth-based reflections and sunlit mist with an optional moving shadow map | `slop3.js/post/webgpu-atmosphere` | [ScreenLight](examples/post-webgpu-atmosphere.ts) |
+| Create a camera-facing canvas label with a bottom pivot and wrap measured text | `slop3.js/three/canvas-sprite` | [canvasSprite, disposeLabel, wrapText](examples/three-canvas-sprite.ts) |
+| Batch sculpted triangles, plates, boxes and pixel accents by shared finish | `slop3.js/three/sculpt-batch` | [SculptBatch](examples/three-sculpt-batch.ts) |
+| Paint sculpted creases and masked strand highlights on a Three.js standard material | `slop3.js/three/surface-paint` | [paintCreases, withHairSheen](examples/three-surface-paint.ts) |
+| Pick translated boxes and capped vertical cylinders with a sight ray | `slop3.js/geometry/intersections` | [cylinderEntry, intersectBox](examples/geometry-intersections.ts) |
+| Keep short presses until a simulation tick, read opposing axes and detect double taps | `slop3.js/input/buttons` | [Buttons, DoubleTap](examples/input-buttons.ts) |
+| Route keyboard, drag, relative mouse and wheel events to a focused game canvas | `slop3.js/input/canvas` | [CanvasControls, isEditableTarget](examples/input-canvas.ts) |
+| Track held interactions with separate progress, repeat pulses and a one-shot blocked hint | `slop3.js/input/hold` | [HoldCycle](examples/input-hold.ts) |
+| Map mouse and local movement input to a Y-up view and planar velocity | `slop3.js/input/look` | [movementAxes, turnLook, viewDirection](examples/input-look.ts) |
+| Request, release and recover pointer lock with optional fullscreen keyboard capture | `slop3.js/input/pointer-lock` | [PointerLock](examples/input-pointer-lock.ts) |
+| Measure the shortest gap between rectangular zones along a closed grid track | `slop3.js/navigation/circuits` | [measureCircuit, railGap, railWindows](examples/navigation-circuits.ts) |
+| Plot a compass course with a lateral offset on an east/south plane | `slop3.js/navigation/course` | [chartDistance, courseFrom, pointOnCourse](examples/navigation-course.ts) |
+| Locate walkable floor heights and the nearest safe stand in square rings | `slop3.js/navigation/footing` | [ringStand, supportHeight](examples/navigation-footing.ts) |
+| Fit closed route elevations between fixed stops, terrain samples and slope limits | `slop3.js/navigation/grades` | [alignRunningGrade, rampEnvelope, terrainGuide](examples/navigation-grades.ts) |
+| Join connected paths into branch-to-branch polylines, including closed loops | `slop3.js/navigation/lines` | [traceLines](examples/navigation-lines.ts) |
+| Index static map features for deterministic circular proximity queries | `slop3.js/navigation/neighbors` | [Neighborhood](examples/navigation-neighbors.ts) |
+| Index axis-aligned track sections and interpolate sampled elevations | `slop3.js/navigation/track-profile` | [profileDistance, profileHeight, trackProfile](examples/navigation-track-profile.ts) |
+| Fit, pan and zoom a map about a screen-space anchor | `slop3.js/navigation/viewport` | [ChartViewport](examples/navigation-viewport.ts) |
+| Route a walker over stepped ground or choose a reachable wandering destination | `slop3.js/navigation/walk` | [findPath, wanderPath](examples/navigation-walk.ts) |
+| Find budgeted weighted routes with a heuristic, route metadata and stale-node filtering | `slop3.js/navigation/weighted-path` | [weightedPath](examples/navigation-weighted-path.ts) |
+| Sample ridge lift, lee turbulence and prevailing wind over a heightfield | `slop3.js/physics/airflow` | [Airflow](examples/physics-airflow.ts) |
+| Check a feet-anchored box against full or custom-shaped voxel cells | `slop3.js/physics/cells` | [bodyBounds, boxOverlapsCell, intersectsCells](examples/physics-cells.ts) |
+| Generate wind-aligned cloud streets and sample lift under their footprints | `slop3.js/physics/cloud-streets` | [STREET_HALF_LENGTH, STREET_HALF_WIDTH, cloudStreets](examples/physics-cloud-streets.ts) |
+| Simulate a banked glider, flare, sink and vertical lift independently of the world | `slop3.js/physics/glider` | [GliderFlight](examples/physics-glider.ts) |
+| Accumulate horizontal impulses with separate air and ground drag | `slop3.js/physics/impulse` | [HorizontalImpulse](examples/physics-impulse.ts) |
+| Convert movement to ladder ascent, lateral sliding and detachment | `slop3.js/physics/ladder` | [ladderVelocity](examples/physics-ladder.ts) |
+| Find and animate a two-stage ledge climb using a body clearance callback | `slop3.js/physics/ledge` | [climbFrame, findClimb](examples/physics-ledge.ts) |
+| Check pedestrian clearance along a route and against a rotated box | `slop3.js/physics/obstacles` | [orientedOverlap, pathClear](examples/physics-obstacles.ts) |
+| Sweep a moving body along one axis and settle on stairs or against walls | `slop3.js/physics/sweep` | [AxisSweep](examples/physics-sweep.ts) |
+| Sample seeded updrafts that drift, expand and weaken with altitude | `slop3.js/physics/thermals` | [ThermalField](examples/physics-thermals.ts) |
+| Meter HDR luminance and adapt exposure on the GPU | `slop3.js/post/auto-exposure` | [AutoExposure](examples/post-auto-exposure.ts) |
+| Composite a soft HDR bloom in place before tone mapping | `slop3.js/post/bloom` | [Bloom](examples/post-bloom.ts) |
+| Tone map a linear HDR frame, composite an overlay and apply a film look | `slop3.js/post/color-grade` | [ColorGrade](examples/post-color-grade.ts) |
+| Focus on the center of the image and blur distant or near surfaces | `slop3.js/post/depth-of-field` | [DepthOfField, focusSamples](examples/post-depth-of-field.ts) |
+| Smooth a rendered display buffer using either FXAA or SMAA | `slop3.js/post/edge-smoothing` | [EdgeSmoothing](examples/post-edge-smoothing.ts) |
+| Select a single film transform for a custom WebGL display pass | `slop3.js/post/film-looks` | [filmLookShader](examples/post-film-looks.ts) |
+| Keep half-resolution color and distance for screen-space reflections | `slop3.js/post/frame-history` | [FrameHistory](examples/post-frame-history.ts) |
+| Share camera history, sun position, screen noise and depth uniforms across post passes | `slop3.js/post/frame-view` | [FrameView, reprojectionShader, screenNoiseShader](examples/post-frame-view.ts) |
+| Refract the scene above hot highlights at the sampled depth | `slop3.js/post/heat-haze` | [HeatHaze](examples/post-heat-haze.ts) |
+| Gather indirect color from nearby surfaces in screen space | `slop3.js/post/indirect-light` | [IndirectLight](examples/post-indirect-light.ts) |
+| Extract lens ghosts and anamorphic streaks from bright HDR regions | `slop3.js/post/lens-flare` | [LensFlare](examples/post-lens-flare.ts) |
+| Distort a rendered lens with drops, frost or water | `slop3.js/post/lens-weather` | [LensWeather](examples/post-lens-weather.ts) |
+| Scatter bright sky through a radial mask around the projected sun | `slop3.js/post/light-shafts` | [LightShafts](examples/post-light-shafts.ts) |
+| Reproject scene depth to estimate shutter travel and camera blur | `slop3.js/post/motion-blur` | [MotionBlur](examples/post-motion-blur.ts) |
+| Sharpen display color and apply time-varying film grain on the canvas | `slop3.js/post/present` | [Present](examples/post-present.ts) |
+| Composite ambient occlusion and trace short contact shadows | `slop3.js/post/screen-shading` | [ScreenShading](examples/post-screen-shading.ts) |
+| Resolve color into alternating history targets with projection jitter | `slop3.js/post/temporal-aa` | [TemporalAntialiasing](examples/post-temporal-aa.ts) |
+| March directional light through fog with optional shadow comparisons | `slop3.js/post/volumetric-light` | [VolumetricLight](examples/post-volumetric-light.ts) |
+| Grade HDR color, blend a sharp overlay and present a WebGPU image | `slop3.js/post/webgpu-grading` | [curves, grade, present](examples/post-webgpu-grading.ts) |
+| Build WebGPU post nodes for wet glass, heat, motion blur and defocus | `slop3.js/post/webgpu-lens` | [optics, wetLens](examples/post-webgpu-lens.ts) |
+| Build Three.js WebGPU nodes for contact lighting, indirect bounce and sun optics | `slop3.js/post/webgpu-light` | [combineLight, localLight, sunLens](examples/post-webgpu-light.ts) |
+| Append temporal antialiasing and adaptive exposure to a Three.js WebGPU pass chain | `slop3.js/post/webgpu-temporal` | [adaptExposure, resolveTemporal](examples/post-webgpu-temporal.ts) |
+| Attribute CPU stalls and long frame intervals to the preceding frame and its phases | `slop3.js/render/frame-times` | [FrameTimes](examples/render-frame-times.ts) |
+| Measure display refresh and one-second frame pacing without a renderer | `slop3.js/render/pacing` | [FrameStats, measureRefreshRate, nextFrame](examples/render-pacing.ts) |
+| Track bounded integer resources with atomic credits and debits | `slop3.js/simulation/balance` | [Balance](examples/simulation-balance.ts) |
+| Apply delayed exposure, instant damage, healing and a nonlethal drain to a health pool | `slop3.js/simulation/health` | [ExposureHealth, validHealth](examples/simulation-health.ts) |
+| Plan atomic stack exchanges and move items across inventories | `slop3.js/simulation/inventory` | [SlotInventory](examples/simulation-inventory.ts) |
+| Synchronize lightning, silent cloud flickers and delayed thunder on a shared clock | `slop3.js/simulation/lightning` | [stormFlash](examples/simulation-lightning.ts) |
+| Drain a finite resource and emit periodic ticks while empty | `slop3.js/simulation/meter` | [DepletingMeter](examples/simulation-meter.ts) |
+| Seek to any phase of a seeded, weighted schedule without replaying prior events | `slop3.js/simulation/phase-choices` | [PhaseChoices](examples/simulation-phase-choices.ts) |
+| Recover wet ground and snow on a shared weather clock and estimate rainbow visibility | `slop3.js/simulation/precipitation` | [rainbowStrength, surfaceCover](examples/simulation-precipitation.ts) |
+| Predict a monotonic server clock with a bounded lead between broadcasts | `slop3.js/simulation/prediction` | [PredictionClock](examples/simulation-prediction.ts) |
+| Track objectives, tallies and completion for a bounded set of quests | `slop3.js/simulation/quests` | [QuestLog](examples/simulation-quests.ts) |
+| Choose nonrepeating variations independently for each surface, voice or animation | `slop3.js/simulation/selection` | [VariationPicker](examples/simulation-selection.ts) |
+| Interpolate adjacent authoritative poses and recycle the two snapshot maps | `slop3.js/simulation/snapshots` | [SnapshotPair](examples/simulation-snapshots.ts) |
+| Compact stackable items while preserving pinned slots | `slop3.js/simulation/stack-order` | [sortStacks](examples/simulation-stack-order.ts) |
+| Advance fixed simulation ticks with a catch-up cap and interpolated rendering | `slop3.js/simulation/step` | [FixedStep](examples/simulation-step.ts) |
+| Stabilize NPC attention with a switch threshold and expiring priority | `slop3.js/simulation/threat` | [ThreatTable](examples/simulation-threat.ts) |
+| Measure UTF-8 packet traffic and ping latency without opening a socket | `slop3.js/simulation/traffic` | [NetworkStats, utf8Length](examples/simulation-traffic.ts) |
+| Time dialogue reveals with Unicode code points and sentence pauses | `slop3.js/simulation/typewriter` | [Typewriter](examples/simulation-typewriter.ts) |
+| Budget deterministic simulation work and wake jobs when a dependency loads | `slop3.js/simulation/work` | [DeferredWork, workBatch](examples/simulation-work.ts) |
+| Shape beaches, submerged shelves and the deep floor of a finite island map | `slop3.js/terrain/coast` | [CoastalProfile](examples/terrain-coast.ts) |
+| Generate seeded coastlines, archipelagos, offshore shelves and inland landmarks | `slop3.js/terrain/islands` | [IslandShape](examples/terrain-islands.ts) |
+| Generate deterministic continuous terrain and point samples from text seeds | `slop3.js/terrain/noise` | [hashAt, noise, seedHash](examples/terrain-noise.ts) |
+| Transfer an immutable terrain path lookup in a single typed array | `slop3.js/terrain/path-table` | [packPaths, pathAt](examples/terrain-path-table.ts) |
+| Modulate terrain heights with basins, ridges, valleys, dunes and terraces | `slop3.js/terrain/relief` | [expandedRelief, rockTerraces, smoothRelief](examples/terrain-relief.ts) |
+| Trace a long, connected mountain ridge inside an island footprint | `slop3.js/terrain/ridge` | [mountainSpine](examples/terrain-ridge.ts) |
+| Sample a widening river channel and carve its bed and banks into a heightfield | `slop3.js/terrain/river` | [RiverChannel, riverbed](examples/terrain-river.ts) |
+| Reach a moving world-space handle with two rigid arm links | `slop3.js/three/arm-reach` | [armReach](examples/three-arm-reach.ts) |
+| Trace and denoise ambient occlusion from a WebGL perspective depth texture | `slop3.js/three/depth-occlusion` | [AmbientOcclusion, occlusionScale](examples/three-depth-occlusion.ts) |
+| Illuminate a WebGL scene with diffuse irradiance from a live HDR sky | `slop3.js/three/diffuse-sky` | [DiffuseSky](examples/three-diffuse-sky.ts) |
+| Smooth the finished opaque WebGL framebuffer with a single FXAA pass | `slop3.js/three/framebuffer-fxaa` | [ImageAntialiasing](examples/three-framebuffer-fxaa.ts) |
+| Mask direct sunlight with a sampled terrain heightfield in WebGL | `slop3.js/three/height-shadows` | [TerrainRayShadows](examples/three-height-shadows.ts) |
+| Bake a procedural motion into synchronized Three.js rotation and pivot tracks | `slop3.js/three/pose-tracks` | [PoseTracks](examples/three-pose-tracks.ts) |
+| Read live per-pass TSL values without a per-object update callback | `slop3.js/three/render-uniforms` | [dataTexture, renderFloat, renderVector](examples/three-render-uniforms.ts) |
+| Blend traced screen reflections into glossy Three.js materials | `slop3.js/three/screen-reflections` | [ScreenReflections](examples/three-screen-reflections.ts) |
+| Snap a directional shadow map to texels and limit redraws to changes inside its last frustum | `slop3.js/three/shadow-map` | [ShadowMap](examples/three-shadow-map.ts) |
+| Warm a Three.js WebGL scene one texture or shader compilation per frame | `slop3.js/three/startup` | [RenderStartup](examples/three-startup.ts) |
+| Fit a two-link leg to a rolling outsole during a stride | `slop3.js/three/stride-leg` | [solveStrideLeg](examples/three-stride-leg.ts) |
+| Create an additive billboard flame and halo with independently seeded motion | `slop3.js/three/torch` | [torchFlame](examples/three-torch.ts) |
+| Bind directional light, depth comparison and quality uniforms for volumetric fog | `slop3.js/three/volume-fog` | [VolumetricFog](examples/three-volume-fog.ts) |
+| Schedule a planar WebGL reflection with clipping and a reusable projection matrix | `slop3.js/three/webgl-mirror` | [WebGLMirror](examples/three-webgl-mirror.ts) |
+| Capture an HDR WebGPU mirror with oblique clipping and edge-faded TSL lookup | `slop3.js/three/webgpu-mirror` | [WebGPUMirror](examples/three-webgpu-mirror.ts) |
+| Stamp clipped solid voxel boxes and reusable shapes into custom storage | `slop3.js/voxel/brush` | [VoxelBrush](examples/voxel-brush.ts) |
+| Carve continuous seeded chambers and curved passages across voxel tiles | `slop3.js/voxel/caves` | [CaveVolume, caveTube](examples/voxel-caves.ts) |
+| Plan lossless liquid displacement before inserting a solid voxel | `slop3.js/voxel/displacement` | [DisplacementSearch](examples/voxel-displacement.ts) |
+| Map rectangular voxel layers to numeric addresses and back | `slop3.js/voxel/lattice` | [CellLattice, cardinalOffsets, faceOffsets](examples/voxel-lattice.ts) |
+| Simulate finite-volume liquid with falling cells, refillable sources and pressure | `slop3.js/voxel/liquid` | [LiquidFlow](examples/voxel-liquid.ts) |
+| Balance communicating voxel reservoirs and drive flow through lower outlets | `slop3.js/voxel/pressure` | [LiquidPressure](examples/voxel-pressure.ts) |
+| Compress sparse and dense voxel tiles into transferable material runs | `slop3.js/voxel/runs` | [RUN_SIDE, RunLayout, packRuns](examples/voxel-runs.ts) |
+| Test a grid sight line while leaving the observer and target cells open | `slop3.js/voxel/sight` | [clearSight](examples/voxel-sight.ts) |
+| Integrate shadowed volumetric fog over a terrain height texture in GLSL | `slop3.js/webgl/volume-fog` | [MAX_VOLUME_STEPS, materialVolumeSun, standaloneVolumeSun](examples/webgl-volume-fog.ts) |
+| Reuse WebGPU samplers across texture atlases, depth comparisons and repeating detail maps | `slop3.js/webgpu/samplers` | [LinearSamplers](examples/webgpu-samplers.ts) |
 | Integrate horizontal wind without a jump after a paused frame | `slop3.js/animation/drift` | [Drift](examples/animation-drift.ts) |
 | Schedule grid refreshes for a moving eye and reuse the overlap when the world is unchanged | `slop3.js/render/sample-window` | [SampleWindow](examples/render-sample-window.ts) |
 | Slide a precipitation roof, heat mask and optional ground channels across a voxel world | `slop3.js/terrain/weather-grid` | [WeatherGrid](examples/terrain-weather-grid.ts) |
@@ -309,7 +442,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Blend a filtered 3D light volume into direct illumination at open and sheltered surfaces | `slop3.js/webgpu/light-volume` | [lightVolumeWgsl](examples/webgpu-light-volume.ts) |
 | Soften projected shadows with four comparison taps and an explicit bias | `slop3.js/webgpu/shadow-filter` | [shadowFilterWgsl](examples/webgpu-shadow-filter.ts) |
 | Track resident grid cells and rebuild a narrow signed distance band around changed coverage | `slop3.js/voxel/coverage` | [coverageBand](examples/voxel-coverage.ts) |
-| Find the first solid cell on a finite ray | `slop3.js/voxel/ray` | [firstVoxel](examples/voxel-ray.ts) |
+| Visit clipped voxel intervals or return the first solid cell | `slop3.js/voxel/ray` | [firstVoxel, visitVoxels](examples/voxel-ray.ts) |
 | Test which voxel faces a flood can reach | `slop3.js/voxel/reach` | [CellReach](examples/voxel-reach.ts) |
 | Place seeded swarms on a weighted height map | `slop3.js/voxel/scatter` | [scatterPatches](examples/voxel-scatter.ts) |
 | Dither detailed terrain into a distant color survey at streaming boundaries | `slop3.js/webgpu/terrain-blend` | [terrainBlendWgsl](examples/webgpu-terrain-blend.ts) |
@@ -403,7 +536,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Light flowing tiles and flickering embers | `slop3.js/webgl/emissive-tiles` | [flowEmissionGlsl](examples/webgl-emissive-tiles.ts) |
 | Blend terrain at detail and streaming boundaries | `slop3.js/webgl/terrain-blend` | [terrainBlendGlsl](examples/webgl-terrain-blend.ts) |
 | Sample colored voxel lighting in a 3D texture | `slop3.js/webgl/light-volume` | [lightSampleGlsl](examples/webgl-light-volume.ts) |
-| Toggle a GLSL material patch without replacing previous hooks | `slop3.js/three/shader-feature` | [ShaderFeature](examples/three-shader-feature.ts) |
+| Toggle a GLSL material patch without replacing previous hooks | `slop3.js/three/shader-feature` | [ShaderFeature, patchChunk, skipDarkPointLights](examples/three-shader-feature.ts) |
 | Draw a full-screen triangle with a Three.js WebGLRenderer | `slop3.js/three/screen-pass` | [ScreenPainter](examples/three-screen-pass.ts) |
 | Smooth a GPU measurement without reading pixels on the CPU | `slop3.js/three/temporal-value` | [TemporalValue](examples/three-temporal-value.ts) |
 | Wrap two linear tile views without copying their storage | `slop3.js/three/detail-textures` | [detailTextures](examples/three-detail-textures.ts) |
@@ -411,7 +544,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Merge temporary geometries into a single mesh per material reference | `slop3.js/three/assembly` | [Assembly](examples/three-assembly.ts) |
 | Write moving colored particles into one Three.js instanced mesh | `slop3.js/three/particle-instances` | [ParticleInstances](examples/three-particle-instances.ts) |
 | Snap an orthographic shadow target and schedule redraws | `slop3.js/three/shadow-focus` | [ShadowFocus](examples/three-shadow-focus.ts) |
-| Fit an offscreen target and schedule camera captures | `slop3.js/three/capture` | [CaptureSchedule, captureSize](examples/three-capture.ts) |
+| Fit an offscreen target and schedule camera captures | `slop3.js/three/capture` | [CaptureSchedule, captureSize, captureRatio](examples/three-capture.ts) |
 | Cut or retessellate static Three.js geometry with material groups and linear attributes | `slop3.js/three/reshape` | [reshapeGeometry](examples/three-reshape.ts) |
 | Measure a morphed skin in bind space by height and dominant joints | `slop3.js/three/bind-bounds` | [BindBounds](examples/three-bind-bounds.ts) |
 | Convert indexed surface arrays into a Three.js skin with smooth UV seams | `slop3.js/three/skin-geometry` | [skinGeometry](examples/three-skin-geometry.ts) |
@@ -422,7 +555,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Shade surfaces with a reusable directional shadow map | `slop3.js/three/directional-shadows` | [DirectionalShadows](examples/three-directional-shadows.ts) |
 | Chain HDR fullscreen effects and resolve MSAA depth | `slop3.js/three/fullscreen-passes` | [FullscreenPasses](examples/three-fullscreen-passes.ts) |
 | Prepare cached WebGPU views of packed Three.js geometry | `slop3.js/three/geometry-views` | [GeometryViews](examples/three-geometry-views.ts) |
-| Insert native draws into an existing Three.js pass | `slop3.js/three/native-pass` | [installNativePass](examples/three-native-pass.ts) |
+| Insert native draws into an existing Three.js pass | `slop3.js/three/native-pass` | [installNativePass, activeDevice](examples/three-native-pass.ts) |
 | Mirror a camera across a plane with optional WebGPU clipping | `slop3.js/three/planar-reflection` | [PlanarReflection](examples/three-planar-reflection.ts) |
 | Project a linear HDR cube map onto a Three.js light probe | `slop3.js/three/sky-harmonics` | [projectCubeFaces](examples/three-sky-harmonics.ts) |
 | Capture the sky for rough surface reflections | `slop3.js/three/sky-probe` | [SkyProbe](examples/three-sky-probe.ts) |
@@ -431,6 +564,43 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Offset a projection for temporal AA and reproject into the previous frame | `slop3.js/three/temporal-camera` | [CameraHistory](examples/three-temporal-camera.ts) |
 | Coalesce small Three.js uniform uploads | `slop3.js/three/uniform-uploads` | [batchUniformUploads](examples/three-uniform-uploads.ts) |
 | Upload a tightly packed RGBA8 Data3DTexture to WebGPU in one write | `slop3.js/three/volume-uploads` | [batchVolumeUploads](examples/three-volume-uploads.ts) |
+
+## Build a game loop
+
+Keep a separate [fixed clock](examples/simulation-step.ts) for each independent simulation. Give the clock elapsed seconds and a maximum number of ticks per frame. Read `blend` for render interpolation. Call `reset()` when leaving the scene. The renderer can have its own [frame cap](examples/render-pacing.ts). Use [frame times](examples/render-frame-times.ts) to report where the previous frame went.
+
+```ts
+import { FixedStep } from 'slop3.js/simulation/step'
+import { AxisSweep } from 'slop3.js/physics/sweep'
+import { HorizontalImpulse } from 'slop3.js/physics/impulse'
+
+const clock = new FixedStep(1 / 60, 6)
+const feet: [number, number, number] = [0, 0, 0]
+const body = new AxisSweep(([x, y]) => y >= 0 && x < 5)
+const push = new HorizontalImpulse({ ground: .15, air: .8, rest: .01 })
+
+export function tick(seconds: number, speed: number) {
+  clock.advance(seconds, dt => {
+    const [dx] = push.step(dt, true)
+    body.move(feet, 0, dt * speed + dx)
+  })
+  return feet[0]
+}
+```
+
+Replace the example wall with [cell collision](examples/physics-cells.ts) and supply your own collision shapes. Measure actual travel after the sweep for the [footfall clock](examples/audio-footfalls.ts). Use [buttons](examples/input-buttons.ts) to consume one press at a time and [canvas controls](examples/input-canvas.ts) to attach keyboard or pointer events. Dispose the binding on teardown. Keep the mapping from gestures to game actions in the application.
+
+Choose [walk](examples/navigation-walk.ts) for equal-cost stands, [weighted path](examples/navigation-weighted-path.ts) for a costed graph or [grid track](examples/geometry-grid-track.ts) for vehicles on a known route. Offer cumulative costs to the weighted search. Pass a zero heuristic for Dijkstra or a lower bound for A*. Measure a [circuit](examples/navigation-circuits.ts) once per track revision.
+
+For shared server and client code, the package exposes TypeScript sources for portable imports through the optional `slop3-source` export condition. Use it with a source dependency checker that resolves TypeScript. Ordinary consumers receive compiled ESM and declarations. The portable graph compiles against ES2022 without DOM or Node globals. It includes the terrain, cell, movement and simulation kernels used in the example. Read the export map to check each subpath.
+
+## Add sound
+
+[Generate PCM](examples/audio-signal.ts) and [calculate pan](examples/audio-spatial.ts) without a browser. Create or resume an AudioContext after a user gesture. Connect a [mixer](examples/audio-mixer.ts) to its destination. A [sample bank](examples/audio-samples.ts) deduplicates reads and serializes decoding. [Sample files](examples/audio-files.ts) can cache compressed clips across page loads with a project-specific cache prefix and a version. Keep track URLs, volume policy and the choice of effects in the caller. Stop ambient loops and dispose the mixer before closing the context.
+
+## Compose a camera pass
+
+For Three.js r183 on WebGL 2, render a linear HDR frame with depth. Update [FrameView](examples/post-frame-view.ts) after moving the camera. Write each pass into a separate target. Reset [frame history](examples/post-frame-history.ts) on resize or cuts. Convert linear HDR to display color once with [ColorGrade](examples/post-color-grade.ts) and finish with [Present](examples/post-present.ts). On WebGPU, select the [light](examples/post-webgpu-light.ts), [lens](examples/post-webgpu-lens.ts), [grading](examples/post-webgpu-grading.ts) or [temporal](examples/post-webgpu-temporal.ts) nodes for a [fullscreen chain](examples/three-fullscreen-passes.ts). Dispose the chain and all caller-owned targets when a view closes.
 
 ## Start on the CPU
 
@@ -808,7 +978,7 @@ Read stdin with `-`. Entry points default to `vertex` and `fragment`. The comman
 
 Keep bindings in group 0 and check that the buffer layout matches std140. For generated intermediate textures use `--offscreen` to preserve WGSL row order. Canvas passes use the full drawing-buffer height. Supply known mip counts with `--levels sky=7`. The converter handles raw 2D depth loads with integer coordinates separately from comparison sampling. Keep these in separate shaders. Specialize override constants before conversion. Storage buffers, compute passes and render bundles require a renderer-specific implementation.
 
-The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 45 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
+The [build script](tools/build-shaders.mjs) compiles the hero, model, texture and tile shaders and the 57 WGSL scenes. The compiler stays out of browser bundles. In a WGSL preview select Fallback and choose **Download GLSL passes** for the ordered array of programs used by that composition. The [WebGL stage](demo/gl/stage.ts) binds textures, uniforms and draw state. Without floating-point color attachments it normally uses RGBA8, which can clip bright highlights. The example code remains the original recipe.
 
 [Light speed](demo/gpu/effects/velocity.ts) needs light above 1.6 for its heat distortion. On devices without float attachments it stores linear radiance divided by 8 and exposure divided by 2 in RGB10_A2 targets. Pass 8 as the final argument to `adaptScaled` and `heatHazeScaled` to recover the original scene units. Decode the old exposure before metering and encode the new value again. For floating-point textures use 1 for both scales. The original `adapt` and `heatHaze` functions still expect linear HDR input.
 
@@ -833,7 +1003,7 @@ The [gallery compiler](tools/compile-wgsl.mjs) handles the fullscreen GLSL sourc
 
 ## Use WebGL 2 fragment shaders
 
-The 71 shader modules under `webgl/` provide GLSL ES 3.00. Most exports are source strings. Call `surfaceDetailGlsl(layout)` once to specialize the lookup for your atlas. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
+The 72 shader modules under `webgl/` provide GLSL ES 3.00. Most exports are source strings. Call `surfaceDetailGlsl(layout)` once to specialize the lookup for your atlas. You own the WebGL 2 context, shader header, uniforms, vertex shader, textures and framebuffer. All library functions use the `s3` prefix. This complete fragment shader draws a starfield with the aurora moving above it.
 
 ```ts
 import { skyNoiseGlsl, auroraGlsl } from 'slop3.js/webgl/aurora'

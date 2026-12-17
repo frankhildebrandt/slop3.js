@@ -4,6 +4,7 @@ import { sweep } from 'slop3.js/geometry/sweep'
 import { roundedBox } from 'slop3.js/geometry/rounded-box'
 import { partition } from '../../../demo/voxel/partition.js'
 import { trefoil } from '../../../examples/geometry-sweep.js'
+import { arcade, lens, speaker } from './instruments.js'
 import { mountains } from './terrain.js'
 import { finish, Model, smooth } from './mesh.js'
 
@@ -109,6 +110,9 @@ export const families = {
   materials: { build: stone, pose: { yaw: .6, pitch: .26, height: 2.29, spacing: 0 } },
   voxel: { build: village, pose: { yaw: .58, pitch: .56, height: 35, spacing: 0 } },
   terrain: { build: mountains, pose: { yaw: .51, pitch: .48, height: 2.94, spacing: 0 } },
+  play: { build: arcade, pose: { yaw: -.45, pitch: .47, height: 3.03, spacing: .19 } },
+  audio: { build: speaker, pose: { yaw: .45, pitch: .22, height: 3.17, spacing: .29 } },
+  post: { build: lens, pose: { yaw: -.63, pitch: .38, height: 3.12, spacing: .43 } },
   webgpu: { build: processor, pose: { yaw: .55, pitch: .53, height: 3.6, spacing: .62 } },
   webgl: { build: display, pose: { yaw: .42, pitch: .22, height: 2.98, spacing: .4 } },
   three: { build: geodesic, pose: { yaw: .65, pitch: .37, height: 2.34, spacing: 0 } },

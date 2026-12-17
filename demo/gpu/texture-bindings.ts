@@ -26,11 +26,11 @@ function tile(device: GPUDevice, warm: boolean) {
   return { texture, warm, repeats: 0 }
 }
 
-export default async function textureBindings(demo: DemoContext) {
+export default async function textureBindings(demo: DemoContext, sampler?: (device: GPUDevice) => () => GPUSampler) {
   const { signal, canvas, onDispose, toggle, stats } = demo
   const repeats = demo.slider('Repeats', 1, 12, 4)
   const swap = toggle('Warm tile', false)
-  const smooth = toggle('Linear filter', false)
+  const smooth = sampler ? () => true : toggle('Linear filter', false)
   if (demo.backend === 'webgl2') {
     const { tiles } = await import('../gl/tiles.js')
     const draw = await tiles(demo, size, pattern)
@@ -42,7 +42,10 @@ export default async function textureBindings(demo: DemoContext) {
   context.configure({ device, format, alphaMode: 'premultiplied' })
   const image = blit(device, format)
   const cool = tile(device, false), warm = tile(device, true)
-  const nearest = device.createSampler(), linear = device.createSampler({ magFilter: 'linear', minFilter: 'linear' })
+  const choose = sampler?.(device) ?? (() => {
+    const nearest = device.createSampler(), linear = device.createSampler({ magFilter: 'linear', minFilter: 'linear' })
+    return () => smooth() ? linear : nearest
+  })()
   onDispose(() => {
     image.dispose()
     cool.texture.destroy()
@@ -63,7 +66,7 @@ export default async function textureBindings(demo: DemoContext) {
     const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] })
     const side = .9 * Math.min(canvas.width, canvas.height)
     pass.setViewport((canvas.width - side) / 2, (canvas.height - side) / 2, side, side, 0, 1)
-    const group = image.draw(pass, active.texture, smooth() ? linear : nearest)
+    const group = image.draw(pass, active.texture, choose())
     if (group === previous) hits++
     else changes++
     previous = group

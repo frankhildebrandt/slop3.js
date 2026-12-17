@@ -11,7 +11,7 @@ export function session(entry: Entry, start: Start, error: (reason: unknown) => 
   const lifetime = new AbortController()
   const { signal } = lifetime
   const kind = runtime(entry)
-  if (kind === 'CPU') {
+  if (kind !== 'WebGPU' && kind !== 'WebGL 2') {
     function fail(reason: unknown) {
       if (signal.aborted) return
       lifetime.abort()

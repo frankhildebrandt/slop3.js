@@ -60,3 +60,11 @@ export function installNativePass(renderer: WebGPURenderer, world: Scene, draw: 
     backend.beginRender = beginRender
   }
 }
+
+/** WebKit can omit getConfiguration. Three's initialized WebGPU backend owns the same device. */
+export function activeDevice(renderer: WebGPURenderer, canvas: HTMLCanvasElement): GPUDevice {
+  const device = canvas.getContext('webgpu')?.getConfiguration?.()?.device
+  if (device) return device
+  if ('device' in renderer.backend && renderer.backend.device) return renderer.backend.device as GPUDevice
+  throw new Error('The active WebGPU device is unavailable.')
+}

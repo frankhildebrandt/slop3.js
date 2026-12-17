@@ -42,7 +42,9 @@ async function measure(path, symbols, excludedFunctions = []) {
   const subpath = path.slice('slop3.js/'.length)
   if (webgpuThree.has(subpath)) {
     assert.deepEqual(chunk.imports.toSorted(), ['three/tsl', 'three/webgpu'])
-    assert.deepEqual(files, [subpath + '.js'])
+    const expected = [subpath + '.js']
+    if (subpath === 'three/directional-shadows') expected.push('three/render-uniforms.js')
+    assert.deepEqual(files.toSorted(), expected.sort())
   }
   if (publicThree.has(subpath)) {
     assert.deepEqual(chunk.imports, ['three'])
@@ -70,9 +72,25 @@ async function measure(path, symbols, excludedFunctions = []) {
     if (subpath === 'three/temporal-value') expected.push('three/temporal-value.js', 'webgl/auto-exposure.js')
     assert.deepEqual(files.toSorted(), expected)
   }
-  if (!path.startsWith('slop3.js/three/')) {
+  if (!path.startsWith('slop3.js/three/') && !path.startsWith('slop3.js/post/')) {
     assert.deepEqual(chunk.imports, [])
     assert.ok(files.every(file => !file.startsWith('three/')))
+  }
+  if (subpath.startsWith('post/')) {
+    const gpu = subpath.startsWith('post/webgpu-')
+    const other = gpu ? /^(?:webgl\/|three\/(?!render-uniforms\.js$))/ : /^webgpu\//
+    assert.ok(!files.some(file => other.test(file)), subpath + ' includes an unrelated backend')
+    const support = ['post/frame-view.js', 'post/film-looks.js']
+    for (const file of files) {
+      if (file.startsWith('post/')) assert.ok(file === subpath + '.js' || support.includes(file), subpath + ' includes ' + file)
+    }
+    assert.equal(chunk.imports.includes('three/tsl'), gpu)
+    assert.ok(gzipSync(chunk.code).length <= 3200, subpath + ' exceeded its compressed size budget')
+  }
+  if (/^(physics|input|navigation|simulation|audio)\//.test(subpath)) {
+    assert.ok(gzipSync(chunk.code).length <= 2500, subpath + ' exceeded its compressed size budget')
+    const helpers = ['materials/hash.js', 'animation/interpolation.js', 'navigation/course.js', 'audio/signal.js']
+    assert.ok(files.every(file => file === subpath + '.js' || helpers.includes(file)), files.join(', '))
   }
   if (subpath === 'three/capture') {
     assert.deepEqual(chunk.imports, [])
@@ -128,6 +146,10 @@ for (const item of modules) {
   if (path.startsWith('terrain/')) {
     const expected = [path + '.js']
     if (['terrain/mesh', 'terrain/edges', 'terrain/surface-map', 'terrain/blend', 'terrain/skirts'].includes(path)) expected.push('terrain/grid.js')
+    if (path === 'terrain/noise') expected.push('materials/hash.js', 'animation/interpolation.js')
+    if (['terrain/relief', 'terrain/river', 'terrain/coast'].includes(path)) expected.push('animation/interpolation.js')
+    if (path === 'terrain/islands') expected.push('materials/hash.js', 'terrain/noise.js', 'animation/interpolation.js',
+      'terrain/submarine-shelf.js', 'terrain/island-silhouette.js')
     assert.deepEqual(files.toSorted(), expected.sort())
   }
   if (path === 'voxel/block-faces') assert.deepEqual(files.toSorted(), ['voxel/block-faces.js', 'voxel/tile-atlas.js'])
@@ -141,7 +163,7 @@ for (const item of modules) {
     'voxel/ray', 'voxel/reach', 'voxel/scatter', 'lighting/visibility', 'lighting/palette', 'lighting/columns',
     'geometry/chamfer', 'geometry/billboards', 'animation/particles', 'animation/travel',
     'geometry/clip', 'geometry/subdivide', 'geometry/silhouette', 'animation/quadruped', 'animation/rowing',
-    'geometry/cavity', 'geometry/sculpt', 'animation/drape', 'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
+    'geometry/cavity', 'geometry/sculpt', 'geometry/drape', 'animation/drape', 'animation/blink', 'animation/slider-crank', 'voxel/coverage', 'lighting/voxel-field', 'materials/stroke-mask'].includes(path)) {
     assert.deepEqual(files, [path + '.js'])
   }
   if (path === 'lighting/budget' || path === 'lighting/clusters') {
@@ -221,16 +243,16 @@ assert.deepEqual((await measure('slop3.js/geometry/loft', ['loftContours'])).sor
   ['geometry/loft-contours.js', 'geometry/sections.js'])
 assert.deepEqual((await measure('slop3.js/voxel/surfaces', ['SurfaceBuffer'])).sort(),
   ['geometry/position-bounds.js', 'voxel/surfaces.js', 'voxel/tile-atlas.js'])
-assert.deepEqual((await measure('slop3.js/materials', ['layer'])).sort(), ['materials/layers.js', 'materials/patterns.js'])
+assert.deepEqual((await measure('slop3.js/materials', ['layer'])).sort(), ['animation/interpolation.js', 'materials/layers.js', 'materials/patterns.js'])
 assert.deepEqual((await measure('slop3.js/materials', ['bakeMaterial'])).sort(), ['materials/bake.js', 'materials/surface.js'])
 assert.deepEqual((await measure('slop3.js/materials/patterns', ['addGrain'])).sort(), ['materials/grain.js', 'materials/hash.js'])
 assert.deepEqual((await measure('slop3.js/materials/modifiers', ['materialChain'])).sort(),
-  ['detail-fields', 'hash', 'height-filters', 'layers', 'modifier-blend', 'modifier-colors', 'modifier-fields',
-    'modifier-grid', 'modifier-uv', 'modifiers', 'patterns'].map(file => 'materials/' + file + '.js'))
+  ['animation/interpolation.js', ...['detail-fields', 'hash', 'height-filters', 'layers', 'modifier-blend',
+    'modifier-colors', 'modifier-fields', 'modifier-grid', 'modifier-uv', 'modifiers', 'patterns'].map(file => 'materials/' + file + '.js')])
 assert.deepEqual((await measure('slop3.js/materials/finishes', ['clothFinish'])).sort(),
-  ['materials/bake-finish.js', 'materials/bake.js', 'materials/finishes.js', 'materials/hash.js', 'materials/patterns.js', 'materials/surface.js'])
+  ['animation/interpolation.js', 'materials/bake-finish.js', 'materials/bake.js', 'materials/finishes.js', 'materials/hash.js', 'materials/patterns.js', 'materials/surface.js'])
 assert.deepEqual((await measure('slop3.js/materials/presets', ['marble'])).sort(),
-  ['materials/hash.js', 'materials/patterns.js', 'materials/presets/preset.js', 'materials/presets/stone.js'])
+  ['animation/interpolation.js', 'materials/hash.js', 'materials/patterns.js', 'materials/presets/preset.js', 'materials/presets/stone.js'])
 assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureCache'])).sort(),
   ['materials/cache-bytes.js', 'materials/cache.js'])
 assert.deepEqual((await measure('slop3.js/materials/cache', ['TextureStore'])).sort(),
@@ -241,6 +263,7 @@ for (const [path, name] of [['edges', 'edgeHeight'], ['surface-map', 'sampleSurf
 }
 
 await measure('slop3.js/three/capture', ['CaptureSchedule'])
+await measure('slop3.js/three/capture', ['captureRatio'])
 await measure('slop3.js/three/capture', ['captureSize'])
 await measure('slop3.js/webgpu/film-stock', ['analogFilmWgsl'], ['tealOrange', 'bleachBypass', 'nordicFilm'])
 await measure('slop3.js/webgpu/refraction-window', ['lensRippleWgsl'], ['waterIndex', 'airWindow', 'waterTransmission'])

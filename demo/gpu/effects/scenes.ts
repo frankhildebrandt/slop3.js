@@ -39,6 +39,126 @@ export interface Program {
 }
 
 export const scenes: Record<string, Scene> = {
+  uplift: {
+    title: 'Ridge Rider', start: 2.45,
+    dials: [
+      { label: 'Bank', value: 67, module: 'physics/glider' },
+      { label: 'Slope wind', value: 59, module: 'physics/airflow' },
+      { label: 'Thermals', value: 65, module: 'physics/thermals' },
+      { label: 'Cloud streets', value: 76, module: 'physics/cloud-streets' },
+    ],
+    load: () => import('./uplift.js'),
+  },
+  resonator: {
+    title: 'Glass Harmonics', start: 1.64,
+    dials: [
+      { label: 'Pitch', value: 53, module: 'audio/partials' },
+      { label: 'Breath', value: 34, module: 'audio/signal' },
+      { label: 'Pan', value: 47, module: 'audio/spatial' },
+      { label: 'Attack', value: 78, module: 'audio/textures' },
+    ],
+    load: () => import('./resonator.js'),
+  },
+  funicular: {
+    title: 'Last Cabin', start: 3.24,
+    dials: [
+      { label: 'Crossing', value: 54, module: 'geometry/cable' },
+      { label: 'Departure', value: 51, module: 'animation/cruise' },
+      { label: 'Sag', value: 63, module: 'animation/interpolation' },
+      { label: 'Snowline', value: 71, module: 'terrain/noise' },
+    ],
+    load: () => import('./funicular.js'),
+  },
+  cartographer: {
+    title: 'Lost Bearings', start: 4.2,
+    dials: [
+      { label: 'Heading', value: 37, module: 'navigation/course' },
+      { label: 'Scale', value: 46, module: 'navigation/viewport' },
+      { label: 'Tide', value: 43, module: 'terrain/islands' },
+      { label: 'Shoals', value: 78, module: 'terrain/coast' },
+    ],
+    load: () => import('./cartographer.js'),
+  },
+  sluice: {
+    title: 'Waterworks', start: 2.2,
+    dials: [
+      { label: 'Valve', value: 53, module: 'voxel/liquid' },
+      { label: 'Head', value: 61, module: 'voxel/pressure' },
+      { label: 'Piston', value: 38, module: 'voxel/displacement' },
+      { label: 'Grid', value: 74, module: 'voxel/lattice' },
+    ],
+    load: () => import('./sluice.js'),
+  },
+  hare: {
+    title: 'Clover Crossing', start: 1.2,
+    dials: [
+      { label: 'Hop', value: 42, module: 'navigation/walk' },
+      { label: 'Landing', value: 64, module: 'navigation/footing' },
+      { label: 'Push', value: 56, module: 'physics/impulse' },
+      { label: 'Step', value: 37, module: 'physics/ledge' },
+    ],
+    load: () => import('./hare.js'),
+  },
+  boxcar: {
+    title: 'Midnight Express', start: 1.52,
+    dials: [
+      { label: 'Rail position', value: 52, module: 'geometry/grid-track' },
+      { label: 'Grades', value: 49, module: 'navigation/grades' },
+      { label: 'Elevation', value: 75, module: 'navigation/track-profile' },
+      { label: 'Signal', value: 45, module: 'navigation/circuits' },
+    ],
+    load: () => import('./boxcar.js'),
+  },
+  angler: {
+    title: 'Into the Abyss', start: 2.34,
+    dials: [
+      { label: 'Target', value: 68, module: 'simulation/threat' },
+      { label: 'Range', value: 56, module: 'navigation/neighbors' },
+      { label: 'Visibility', value: 52, module: 'voxel/sight' },
+      { label: 'Glow radius', value: 80, module: 'geometry/intersections' },
+    ],
+    load: () => import('./angler.js'),
+  },
+  moonwalk: {
+    title: 'One Small Step', start: 3.5,
+    dials: [
+      { label: 'Stride', value: 42, module: 'three/stride-leg' },
+      { label: 'Reach', value: 59, module: 'three/arm-reach' },
+      { label: 'Flag', value: 64, module: 'three/pose-tracks' },
+      { label: 'Tracks', value: 55, module: 'audio/footfalls' },
+    ],
+    load: () => import('./moonwalk.js'),
+  },
+  headland: {
+    title: 'Stormwatch', start: 7.27,
+    dials: [
+      { label: 'Weather', value: 66, module: 'simulation/precipitation' },
+      { label: 'Lightning', value: 73, module: 'simulation/lightning' },
+      { label: 'Clouds', value: 42, module: 'simulation/phase-choices' },
+      { label: 'Cliffs', value: 63, module: 'terrain/relief' },
+    ],
+    load: () => import('./headland.js'),
+  },
+  tumbler: {
+    title: 'The Last Seal', start: 4.22,
+    dials: [
+      { label: 'Charge', value: 72, module: 'input/hold' },
+      { label: 'Double tap', value: 28, module: 'input/buttons' },
+      { label: 'Seals', value: 75, module: 'simulation/quests' },
+      { label: 'Ticks', value: 52, module: 'simulation/step' },
+    ],
+    load: () => import('./tumbler.js'),
+  },
+  hollow: {
+    title: 'Crystal Vault', start: 2.77,
+    dials: [
+      { label: 'Vault', value: 48, module: 'voxel/caves' },
+      { label: 'Gates', value: 64, module: 'voxel/brush' },
+      { label: 'Stones', value: 57, module: 'voxel/runs' },
+      { label: 'River', value: 55, module: 'terrain/river' },
+    ],
+    load: () => import('./hollow.js'),
+  },
   courier: {
     title: 'Cloud Courier', start: 2.8,
     dials: [
