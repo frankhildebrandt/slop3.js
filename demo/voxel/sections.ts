@@ -46,7 +46,6 @@ export default async function voxelSections(demo: DemoContext) {
   let chunks = terrain
   const zoom = slider('Zoom', .7, 5, 1, .1)
   const pan = slider('Pan', -24, 24, 0, .5)
-  const orbit = toggle('Orbit', true)
   const showSections = toggle('Section colors', false)
   let yaw = .65
   const up = Math.cos(.52), tilt = Math.sin(.52)
@@ -57,7 +56,7 @@ export default async function voxelSections(demo: DemoContext) {
       for (const chunk of chunks) scene.remove(chunk)
       chunks = next
     }
-    if (orbit()) yaw += dt * .18
+    yaw += dt * .18
     const c = Math.cos(yaw), s = Math.sin(yaw)
     const scale = Math.min(width / 21, height / 19) * zoom()
     const projection = [scale / width, 0, 0, 0, 0, scale / height, 0, 0, 0, 0, .01, 0, 0, 0, .5, 1]

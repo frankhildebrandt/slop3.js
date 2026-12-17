@@ -23,7 +23,7 @@ export const animate: Animation = () => {
     const { gain, pan } = stereoField([values[10] * 14 - 7, 0, 2.5], [0, 0, 0], 0, 16)
     data.set([gain, pan, root, values[9]])
     pipes.forEach((samples, i) => {
-      const t = (time * .064 + .76 + i * .093 + values[3] * .421) % 1
+      const t = (time * .012 + .76 + i * .093 + values[3] * .421) % 1
       const at = Math.floor(t * length)
       const aim = .81 + (i - 4) * pan * .083
       const body = samples[at] * (.57 + values[9] * .43)

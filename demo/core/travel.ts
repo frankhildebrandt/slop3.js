@@ -1,13 +1,12 @@
 import { courier } from '../../examples/animation-travel.js'
 import type { DemoContext } from '../context.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { marker, stroke } from './route-drawing.js'
 
 export default function travel(demo: DemoContext) {
   const phase = demo.slider('Journey', 0, 100, 43)
   const top = demo.slider('Speed limit', 24, 145, 80), ramp = demo.slider('Acceleration', 12, 93, 36)
   still(demo, [phase, top, ramp], (ctx, progress, speed, acceleration) => {
-    belowStats(ctx)
     const { run, stops } = courier(speed, acceleration)
     const seconds = run.duration * progress / 100, distance = run.at(seconds)
     const x = 4.8 * progress - 240

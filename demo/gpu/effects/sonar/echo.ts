@@ -20,7 +20,7 @@ export const echo = /* wgsl */ `
 
   @fragment fn fragment(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
     let p = screen(pixel.xy);
-    let q = p+.025*u.look;
+    let q = p/min(1.,1.126*u.size.x/u.size.y)+.025*u.look;
     let loc = u.knobs.xy;
     let d = q-loc;
     let r = length(d);

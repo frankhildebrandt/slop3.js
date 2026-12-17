@@ -1,8 +1,7 @@
 import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
 import { fitDiagram } from '../core/light-drawing.js'
-import { gem, label } from './blocks.js'
-import { grid, plate, samples, trace } from './scales.js'
+import { plotSignal } from './oscilloscope.js'
 
 type Play = (context: AudioContext) => void | (() => void) | Promise<void>
 
@@ -78,20 +77,8 @@ export function waveform(demo: DemoContext, controls: Array<() => number>, build
   if (audition) listen(demo, 1300, context => sound(context, render()))
   still(demo, controls, ctx => {
     const data = render()
-    const envelope = new Float32Array(121)
-    for (let i = 0; i < data.length; i++) {
-      const bin = Math.floor(i / data.length * envelope.length)
-      envelope[bin] = Math.max(envelope[bin], Math.abs(data[i]))
-    }
-    const peak = Math.max(.001, ...envelope)
     fitDiagram(ctx)
-    grid(ctx)
-    trace(ctx, samples(data.subarray(0, 512), -64, 64 / peak), gem[1])
-    envelope.forEach((value, i) => {
-      const h = Math.max(.9, 48 * value / peak)
-      plate(ctx, i * 4 - 242, 84 - h, 3, 2 * h, i < 10 ? gem[3] : gem[2], 1)
-    })
-    label(ctx, [0, 158], 'AMPLITUDE  ·  ' + data.length + ' SAMPLES')
+    const peak = plotSignal(ctx, data, sampleRate)
     demo.stats({ Peak: peak.toFixed(3), Duration: Math.round(data.length / sampleRate * 1000) + ' ms' })
   })
 }

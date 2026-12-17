@@ -4,7 +4,7 @@ import { still } from '../still.js'
 import { fitDiagram, glow, ring } from '../core/light-drawing.js'
 import { marker } from '../core/route-drawing.js'
 import { gem } from './blocks.js'
-import { grid } from './scales.js'
+import { atlas } from './atlas.js'
 import type { Point } from '../drawing.js'
 
 export default function preview(demo: DemoContext) {
@@ -13,13 +13,13 @@ export default function preview(demo: DemoContext) {
   still(demo, [xInput, radiusInput], (ctx, x, radius) => {
     fitDiagram(ctx)
     const { points, hits } = nearby(x, radius)
-    grid(ctx)
-    marker(ctx, [x * 2.25, 0], radius * 2.25, '#3266a846')
-    ring(ctx, [x * 2.25, 0], radius * 2.25, gem[2])
+    atlas(ctx)
+    marker(ctx, [x * 1.95, 0], radius * 1.95, '#3266a846')
+    ring(ctx, [x * 1.95, 0], radius * 1.95, gem[2])
     points.forEach(([u, v], i) => {
-      const p: Point = [u * 2.25, v * 2.25]
+      const p: Point = [u * 1.95, v * 1.95]
       if (hits.includes(i)) glow(ctx, p, 24, gem[1])
-      else marker(ctx, p, 5, gem[5])
+      else marker(ctx, p, 5, '#cab6ff')
     })
     demo.stats({ Neighbors: hits.length, Total: points.length })
   })

@@ -1,6 +1,6 @@
 import { knee } from '../../examples/animation-two-bone.js'
 import type { DemoContext } from '../context.js'
-import { amber, board, cream, disc, ice, ink, link, rivet } from './instruments.js'
+import { amber, board, cream, disc, ice, ink, link, rivet, strut } from './instruments.js'
 
 export default function twoBone({ canvas, slider, frame, stats }: DemoContext) {
   const reach = slider('Foot position', -170, 195, 87)
@@ -25,9 +25,7 @@ export default function twoBone({ canvas, slider, frame, stats }: DemoContext) {
     disc(ctx, x, drop, 6, ink)
     link(ctx, -45, 0, 45, 0, cream, 15)
     for (const [u, v, color] of [[0, 0, ice], [joint.toeX, -joint.toeY, amber]] as const) {
-      link(ctx, u, v, joint.x, -joint.y, ink, 32)
-      link(ctx, u, v, joint.x, -joint.y, color, 26)
-      link(ctx, u, v, joint.x, -joint.y, ink, 7)
+      strut(ctx, [u, v], [joint.x, -joint.y], color, 27)
       rivet(ctx, u, v, 14, color)
     }
     rivet(ctx, joint.x, -joint.y, 21, cream)

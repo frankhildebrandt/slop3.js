@@ -3,7 +3,7 @@ export function playback(canvas: HTMLCanvasElement, controls: HTMLElement, signa
   const viewport = canvas.parentElement!
   const toggle = document.querySelector<HTMLButtonElement>('[data-play-demo]')
   const media = matchMedia('(prefers-reduced-motion: reduce)')
-  let running = true
+  let running = !media.matches, animated = true
   let draw: ((dt: number) => void) | undefined
   let visible = false, last = 0, next = 0
   function request() {
@@ -17,7 +17,7 @@ export function playback(canvas: HTMLCanvasElement, controls: HTMLElement, signa
     try {
       draw(dt)
       if (!viewport.hasAttribute('data-ready') && canvas.ariaBusy !== 'true') viewport.dataset.ready = ''
-      if (running) request()
+      if (running && animated) request()
     } catch (reason) {
       fail(reason)
     }
@@ -46,8 +46,8 @@ export function playback(canvas: HTMLCanvasElement, controls: HTMLElement, signa
   document.addEventListener('visibilitychange', () => { last = 0; request() }, { signal })
   for (const event of ['input', 'change', 'click']) controls.addEventListener(event, request, { signal })
   viewport.addEventListener('click', request, { signal })
+  viewport.addEventListener('change', request, { signal })
   canvas.addEventListener('resetcamera', request, { signal })
-  canvas.addEventListener('wheel', request, { signal, passive: true })
   canvas.addEventListener('pointermove', event => { if (event.buttons) request() }, { signal })
   signal.addEventListener('abort', () => {
     visibility.disconnect()
@@ -56,7 +56,9 @@ export function playback(canvas: HTMLCanvasElement, controls: HTMLElement, signa
   })
   return {
     request,
-    frame(callback: (dt: number) => void) {
+    frame(callback: (dt: number) => void, mode?: 'on-demand') {
+      animated = mode !== 'on-demand'
+      if (toggle) toggle.hidden = !animated
       draw = callback
       request()
     },

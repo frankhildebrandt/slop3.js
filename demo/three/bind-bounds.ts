@@ -1,6 +1,6 @@
 import { measure } from '../../examples/three-bind-bounds.js'
 import type { DemoContext } from '../context.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { drawStrip, strip } from './ribbon.js'
 
 export default function bounds(demo: DemoContext) {
@@ -9,7 +9,6 @@ export default function bounds(demo: DemoContext) {
   const model = strip(.8), scale = 146
   demo.onDispose(() => model.dispose())
   still(demo, [level, bend, () => Number(upper())], (ctx, center, angle, hinge) => {
-    belowStats(ctx)
     const joint = hinge ? 'hinge' : 'base'
     const q = measure(model.mesh, joint, center / 100)
     ctx.translate(-134, 0)

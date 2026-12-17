@@ -70,5 +70,5 @@ export default function boxCulling({ canvas, slider, toggle, frame, stats, onDis
     ctx.lineWidth = 2
     ctx.strokeRect(camera.left, top, 420, height())
     stats({ 'Sphere hits': hits, Rejected: hits - drawn, Drawn: drawn })
-  })
+  }, 'on-demand')
 }

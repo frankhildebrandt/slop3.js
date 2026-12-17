@@ -36,7 +36,8 @@ const lens = [camera, sources, ...shimmer, ...streaks, /* wgsl */ `
   @fragment fn fragment(@builtin(position) p: vec4f) -> @location(0) vec4f {
     let uv = p.xy / u.size;
     let z = textureLoad(depth,vec2i(p.xy),0);
-    let shift = refractHeat(uv,image,linear,depth,u.time,u.knobs.z,u.radianceScale);
+    let strength = u.knobs.z * select(5., 13., u.focus == 3.);
+    let shift = refractHeat(uv,image,linear,depth,u.time,strength,u.radianceScale);
     let blur = shutter(uv,shift,image,linear,z,motion(),u.knobs.w)*u.radianceScale;
     let gain = mix(1.,textureLoad(exposure,vec2i(0),0).x*min(2.,u.radianceScale),u.knobs.y);
     var corona = vec3f(0.);

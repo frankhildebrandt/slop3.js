@@ -12,6 +12,11 @@ export function skyFinish(hdr = true) {
       material.colorNode = vec3(color(0x12214e)).add(probe.reflection(normalWorld, roughness).mul(12))
       return material
     },
+    /** Recapture a manual sky edit immediately, even when the clock is paused. */
+    invalidate() {
+      probe.enabled = false
+      probe.enabled = true
+    },
     update: (renderer: WebGPURenderer, sky: Material, view: Camera, seconds: number) =>
       probe.update(renderer, sky, view, seconds),
     dispose() { probe.dispose(); dome.dispose() },

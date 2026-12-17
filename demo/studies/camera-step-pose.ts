@@ -4,6 +4,7 @@ import { still } from '../still.js'
 import { fitDiagram, glow } from '../core/light-drawing.js'
 import { stroke, marker } from '../core/route-drawing.js'
 import { gem } from './blocks.js'
+import { hangar, platform } from './hangar.js'
 import { plate } from './scales.js'
 
 export default function preview(demo: DemoContext) {
@@ -13,12 +14,17 @@ export default function preview(demo: DemoContext) {
     fitDiagram(ctx)
     const { body, eyeBase } = stairCamera(rise, blend)
     const x = body[0] * 360 - 180
-    plate(ctx, -234, 99, 234, 34, gem[0])
-    plate(ctx, 0, 99 - rise * 147, 234, rise * 147 + 34, gem[2])
+    hangar(ctx)
+    platform(ctx, -640, 99, 640)
+    platform(ctx, 0, 99 - rise * 147, 640)
     stroke(ctx, [[-180, 90], [180, 90 - rise * 147]], 3, gem[5])
     marker(ctx, [x, 90 - body[1] * 147], 12, gem[4])
-    stroke(ctx, [[x, 90 - body[1] * 147], [x, -71 - eyeBase * 147]], 2, '#cde4ff7a')
-    glow(ctx, [x, -71 - eyeBase * 147], 36, gem[1])
+    stroke(ctx, [[x, 90 - body[1] * 147], [x, -40 - eyeBase * 147]], 2, '#cde4ff7a')
+    const y = -40 - eyeBase * 147
+    plate(ctx, x - 31, y - 18, 54, 36, '#f1a059', 8)
+    plate(ctx, x - 22, y - 21, 21, 7, '#ecf1dc', 2)
+    marker(ctx, [x, y], 16, '#151e38')
+    glow(ctx, [x, y], 28, gem[1])
     demo.stats({ Body: body[1].toFixed(2), Camera: eyeBase.toFixed(2) })
   })
 }

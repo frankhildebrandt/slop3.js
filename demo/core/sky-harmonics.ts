@@ -74,5 +74,5 @@ export default function skyHarmonics({ canvas, frame, slider, stats }: DemoConte
     const top = probe.getIrradianceAt(new Vector3(0, 1, 0), new Vector3())
     const luminance = (.2126 * top.x + .7152 * top.y + .0722 * top.z) / Math.PI
     stats({ Texels: faces.length * size * size, Coefficients: probe.coefficients.length, 'Top luminance': luminance })
-  })
+  }, 'on-demand')
 }

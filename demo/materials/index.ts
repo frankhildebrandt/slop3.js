@@ -1,7 +1,8 @@
 import { cells, fbm, smooth, tint } from 'slop3.js/materials/patterns'
 import type { DemoContext } from '../context.js'
 import { gallery, image, preview } from './preview.js'
-import { illuminate, maps } from './shading.js'
+import { sphere } from './sphere.js'
+import { maps } from './shading.js'
 
 /** Separate glazed tesserae with a narrow, luminous metal inlay. */
 function mosaic(count: number, seed: number, glow: boolean) {
@@ -27,6 +28,6 @@ export default function materialDemo(context: DemoContext) {
     return gallery([
       { label: 'Color', image: image(data.color) }, { label: 'Normal', image: image(data.normal) },
       { label: 'ORM', image: image(data.orm) }, { label: 'Emission', image: image(data.emissive) },
-    ], illuminate(data, 2.36))
+    ], sphere(data, .18, 464), 'sphere')
   })
 }

@@ -1,11 +1,13 @@
 import type { Frame } from '../gpu/effects/render.js'
-import type { ScreenProgram, GlslScene } from '../gpu/effects/scenes.js'
+import type { ScreenProgram } from '../gpu/effects/scenes.js'
 import { pass, target } from './pass.js'
 
-async function compose(gl: WebGL2RenderingContext, { fragment, post, historySeconds, volume }: ScreenProgram,
-  signal?: AbortSignal) {
-  const fields = volume && await import('./volume.js')
-  signal?.throwIfAborted()
+/** Reset inherited pipeline state before drawing a fullscreen program on a shared canvas. */
+export function glView(gl: WebGL2RenderingContext, { fragment, post, historySeconds, volume }: ScreenProgram,
+  fields?: typeof import('./volume.js')) {
+  gl.activeTexture(gl.TEXTURE0)
+  gl.disable(gl.BLEND)
+  gl.disable(gl.DEPTH_TEST)
   let releaseField: (() => void) | undefined
   const base = pass(gl, fragment)
   let finish: ReturnType<typeof pass> | undefined
@@ -66,20 +68,4 @@ async function compose(gl: WebGL2RenderingContext, { fragment, post, historySeco
     releaseField?.()
   }
   return { draw, dispose, release }
-}
-
-/** Own the programs for a single canvas session. The host remounts it on context restore. */
-export async function glView(canvas: HTMLCanvasElement, scene: GlslScene, signal?: AbortSignal) {
-  const { default: program } = await scene.load()
-  signal?.throwIfAborted()
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
-  if (!gl) throw new Error('WebGL 2 unavailable. Enable graphics acceleration to run this example.')
-  const view = await compose(gl, program, signal)
-  return {
-    ...view,
-    destroy() {
-      view.dispose()
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
-    },
-  }
 }

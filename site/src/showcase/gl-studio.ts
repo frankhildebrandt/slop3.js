@@ -49,7 +49,7 @@ export async function glStudio() {
         gl.deleteSampler(brush.sampler)
         gl.deleteBuffer(vertices)
         gl.deleteBuffer(indices)
-        gl.getExtension('WEBGL_lose_context')?.loseContext()
+        if (canvas.dataset.model === 'cube' && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext()
       },
     }
   }

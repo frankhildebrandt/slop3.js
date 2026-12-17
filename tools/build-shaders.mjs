@@ -48,11 +48,11 @@ await save('backdrop', [compile(waveSource, { fragment: 'pixel' })])
 
 const entries = { vertex: 'vs', fragment: 'fs' }
 const imageInputs = '@group(0) @binding(0) var albedo: texture_2d<f32>; @group(0) @binding(1) var imageSampler: sampler;'
-await save('texture-bindings', [compile(imageShader(imageInputs), entries)])
+await save('texture-bindings', [false, true].map(border => compile(imageShader(imageInputs, border), entries)))
 await save('tiles', [0, 1].map(value => compile(tileShader().replace('override warm: f32;', 'const warm: f32 = ' + value + '.;'), entries)))
 
 /** Visit the same render graph as the runtime, without allocating a device or drawing. */
-let count = 5, passes = 0
+let count = 6, passes = 0
 for (const [id, scene] of Object.entries(scenes)) {
   const { default: program } = await scene.load()
   if (scene.language === 'glsl') {

@@ -1,13 +1,12 @@
 import { sail } from '../../examples/geometry-subdivide.js'
 import type { DemoContext } from '../context.js'
 import { path } from '../drawing.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 
 export default function subdivide(demo: DemoContext) {
   const span = demo.slider('Max span', 7, 100, 24), wind = demo.slider('Billow', 0, 100, 75)
   const yaw = demo.slider('View', -35, 60, 32)
   still(demo, [span, wind, yaw], (ctx, step, pull, turn) => {
-    belowStats(ctx)
     const faces = sail(step / 100), angle = turn * Math.PI / 180
     ctx.translate(-128, -7)
     ctx.lineCap = 'round'

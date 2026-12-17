@@ -41,7 +41,7 @@ export const animate: Animation = () => {
     const at = i === 3 && climb ? climbFrame(climb, t * .41) : undefined
     const arc = Math.sin(t * Math.PI)
     const u = at ? (at.horizontal - .8) / .81 : t + .5 * thrust * arc
-    const y = at ? at.y * .286 * (1 - .166 * t) : (b[1] - a[1]) * u
+    const y = (b[1] - a[1]) * (at && climb ? at.y / climb.top : u)
     data.set([a[0] + u, .081 + a[1] + y + arc * (.314 + .673 * thrust), a[2] + (b[2] - a[2]) * u, t])
     data.set([b[2] - a[2], arc, thrust, i], 4)
   }

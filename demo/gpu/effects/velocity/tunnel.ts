@@ -35,11 +35,13 @@ export const tunnel = /* wgsl */ `
     let seam = smoothstep(.003,.021,.5-d);
     let r = length(p.xy)-radius;
     let accents = select(plasma,pink,fract(ring*.2)<.32);
-    let light = select(accents,gold,fract(ring*.14286)>.63);
+    let hot = fract(ring*.14286) > select(.63, .28, u.focus == 3.);
+    let light = select(accents,gold,hot);
     let radiance = .53 + .47 * smoothstep(.05,.1,d);
     let wear = vec3f(.046,.091,.163)*(.4+n) * (1.+cos(r*36.)*.32);
     let warning = pulse(fract(turn*128.)-.5,.23) * step(abs(r-.42),.061);
-    var surface = wear + light * (pulse(r-.07,.077)*radiance + pulse(r-.28,.021)*.48);
+    let width = select(.077, .16, hot && u.focus == 3.);
+    var surface = wear + light * (pulse(r-.07,width)*radiance + pulse(r-.28,.021)*.48);
     surface += (vec3f(1.6,2.6,3.9)*pulse(r-.14,.026) + warning) * step(.38,n);
     return surface * seam;
   }

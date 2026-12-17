@@ -88,5 +88,5 @@ export default function uniformBlock({ canvas, frame, slider, stats }: DemoConte
     ctx.restore()
     ctx.translate(stacked ? 0 : 145, stacked ? 115 : 0)
     table(ctx, block.data, changed)
-  })
+  }, 'on-demand')
 }

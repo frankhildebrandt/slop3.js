@@ -10,6 +10,7 @@ export default function preview(demo: DemoContext) {
     const surface = water.material = floor.clone()
     const reflections = mirror(history, surface)
     return {
+      historyFrames: 1,
       prepare(amount, _, enabled) {
         surface.roughness = .03 + .3 * amount
         surface.metalness = .7

@@ -26,11 +26,14 @@ export const plumage = /* glsl */ `
     float radius = .062 + .123 * (1.-smoothstep(-.427,-.068,p.y));
     float x = (p.x-axis)/radius;
     float neck = max(abs(p.x-axis)-radius, p.y-.15);
+    float breast = length((p-vec2(-.041,-.396))*vec2(.97,.904))-.178;
+    if (p.y < -.39) neck = breast;
     float skull = length(head*vec2(.945,1.05))-.095;
     float d = min(skull,neck)-.019*falloff(head*vec2(12.,15.));
     bg *= 1.-.75*exp(-33.*max(0.,d));
     if (d > .004) return bg;
     float facing = mix(x,head.x*9.,smoothstep(.055,.137,p.y));
+    facing = mix(facing,(p.x+.041)/.179,1.-smoothstep(-.383,-.243,p.y));
     vec3 plumage = mix(vec3(.024,.063,.36),vec3(.01,.415,.971),falloff(vec2(facing+.31,.43)));
     plumage += vec3(.02,.43,.255)*exp(-19.*abs(d))*smoothstep(-.68,.48,p.x*6.);
     vec2 scales = vec2(facing*3.84, p.y*28.);
@@ -59,6 +62,7 @@ export const plumage = /* glsl */ `
     plumage = mix(plumage,vec3(.99,.59,.178),ink(length(e)-.0147));
     plumage = mix(plumage,vec3(.016,.031,.08),ink(length(e-vec2(.003,0.))-.0115));
     plumage += vec3(1.)*ink(length(e-vec2(.006,.006))-.0047);
+    plumage *= .41+.59*smoothstep(-.59,-.34,p.y);
     plumage += vec3(.92,.655,.117)*exp(-630.*abs(d)) * smoothstep(.08,.21,p.y);
     return mix(bg, plumage, ink(d));
   }

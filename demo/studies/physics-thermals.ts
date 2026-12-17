@@ -1,10 +1,12 @@
 import { updraft } from '../../examples/physics-thermals.js'
 import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
-import { fitDiagram } from '../core/light-drawing.js'
+import { fitDiagram, glow } from '../core/light-drawing.js'
 import { stroke } from '../core/route-drawing.js'
 import { gem } from './blocks.js'
-import { grid, trace, samples } from './scales.js'
+import { alpine, trail } from './alpine.js'
+import { paint, wash } from './paint.js'
+import { samples } from './scales.js'
 
 export default function preview(demo: DemoContext) {
   const heightInput = demo.slider('Altitude', 5, 430, 105, 5)
@@ -12,11 +14,18 @@ export default function preview(demo: DemoContext) {
   still(demo, [heightInput, eastInput], (ctx, height, east) => {
     fitDiagram(ctx)
     const lift = updraft(east, height)
-    grid(ctx)
+    alpine(ctx, true)
     const peak = Math.max(0, ...lift)
     const line = samples(lift, 109, 190 / Math.max(4, peak))
-    line.forEach(([x, y], i) => stroke(ctx, [[x, 109], [x, y]], 5, (i % 3 ? gem[2] : gem[5]) + '88'))
-    trace(ctx, line, gem[1], lift.indexOf(peak))
+    paint(ctx, [[-242, 109], ...line, [242, 109]], wash(ctx, -60, 109, '#fff0a8e8', '#ff6a3d92', '#ae2c892a'))
+    stroke(ctx, [[-248, 109], [248, 109]], 2, '#fff3c996')
+    for (const [x, y] of line) {
+      if (y > 103) continue
+      stroke(ctx, [[x, 109], [x, y]], 2, '#fff5a863')
+      if (y < 64) paint(ctx, [[x, y + 8], [x - 3, y + 19], [x + 3, y + 19]], '#fff1beac')
+    }
+    trail(ctx, line, '#ffefab')
+    if (peak) glow(ctx, line[lift.indexOf(peak)], 33, gem[4])
     demo.stats({ Peak: peak.toFixed(2), Altitude: height })
   })
 }

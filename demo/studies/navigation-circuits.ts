@@ -1,8 +1,9 @@
+import { atlas, rail } from './atlas.js'
 import { spacing } from '../../examples/navigation-circuits.js'
 import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
 import { fitDiagram } from '../core/light-drawing.js'
-import { stroke, marker } from '../core/route-drawing.js'
+import { marker } from '../core/route-drawing.js'
 import { gem, label } from './blocks.js'
 import { plate } from './scales.js'
 import type { Point } from '../drawing.js'
@@ -14,8 +15,9 @@ export default function preview(demo: DemoContext) {
     fitDiagram(ctx)
     const { gap } = spacing(x, z)
     const state: Point[] = [[-189, -126], [189, -126], [189, 126], [-189, 126], [-189, -126]]
-    stroke(ctx, state, 19, gem[0])
-    stroke(ctx, state, 3, gem[2])
+    atlas(ctx)
+    rail(ctx, state)
+    plate(ctx, -92, -58, 184, 130, '#09192dcc', 14)
     for (let i = 0; i <= 12; i++) marker(ctx, [i * 31.5 - 189, -126], 4, gem[6])
     for (let i = 0; i <= 8; i++) marker(ctx, [-189, i * 31.5 - 126], 4, gem[6])
     plate(ctx, x * 31.5 - 189, -138, 31.5, 24, gem[4])

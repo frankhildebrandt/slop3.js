@@ -1,6 +1,6 @@
 import { piston } from '../../examples/animation-slider-crank.js'
 import type { DemoContext } from '../context.js'
-import { amber, board, cream, disc, ice, ink, link, rivet } from './instruments.js'
+import { amber, board, cream, disc, ice, ink, link, rivet, strut } from './instruments.js'
 
 export default function sliderCrank({ canvas, slider, frame, stats }: DemoContext) {
   const radius = slider('Crank radius', 18, 78, 63)
@@ -25,8 +25,7 @@ export default function sliderCrank({ canvas, slider, frame, stats }: DemoContex
     }
     rivet(ctx, 0, 0, 24)
     link(ctx, -28, -height, 28, -height, cream, 37)
-    link(ctx, reach, -lift, 0, -height, ink, 24)
-    link(ctx, reach, -lift, 0, -height, ice, 17)
+    strut(ctx, [reach, -lift], [0, -height], ice, 21)
     rivet(ctx, reach, -lift, 13)
     rivet(ctx, 0, -height, 10, cream)
     stats({ 'Rod tilt': Math.round(tilt * 180 / Math.PI) + '°', Height: height.toFixed(1) + ' mm' })

@@ -19,7 +19,8 @@ function block(material: MeshBasicNodeMaterial, t: number, step: number) {
   const sun = new Vector3(-.5, .7, .5).normalize()
   for (let i = 0; i < normal.count; i++) {
     const diffuse = new Vector3().fromBufferAttribute(normal, i).dot(sun)
-    uv.setXY(i, .5 + .5 * Math.cos(t), .62 + .38 * diffuse)
+    const light = .49 + .45 * diffuse + .5 * Math.max(0, diffuse) ** 14
+    uv.setXY(i, .5 + .5 * Math.cos(t), light)
   }
   const mesh = new Mesh(geometry, material)
   mesh.position.copy(position)
@@ -40,7 +41,8 @@ export default async function batches(demo: DemoContext) {
   const { scene, camera, renderer, device, render, animate } = await view(demo, 9.6, 9)
   demo.signal.throwIfAborted()
   const material = new MeshBasicNodeMaterial()
-  material.colorNode = mix(color(0x17dfdb), color(0x553bff), uv().x).mul(uv().y)
+  material.colorNode = mix(color(0x39e6ed), color(0x7854ff), uv().x).mul(uv().y)
+    .add(color(0xe4f9ff).mul(uv().y.pow(8).mul(.17)))
   const direct = material.clone()
   const count = 180
   const step = 2 * Math.PI / count
@@ -60,10 +62,9 @@ export default async function batches(demo: DemoContext) {
 
   const visible = demo.slider('Visible meshes', 1, count, count)
   const batch = demo.toggle('Batch draws', true)
-  const rotate = demo.toggle('Rotate', true)
   let time = 0
   animate(dt => {
-    if (rotate()) time += dt
+    time += dt
     camera.position.x = Math.sin(time * .5) * 4
     camera.lookAt(0, 0, 0)
     camera.rotateZ(time * .14)

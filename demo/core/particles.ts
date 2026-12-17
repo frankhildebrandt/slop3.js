@@ -1,13 +1,12 @@
 import { fountain } from '../../examples/animation-particles.js'
 import type { DemoContext } from '../context.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { marker, stroke } from './route-drawing.js'
 
 export default function particles(demo: DemoContext) {
   const age = demo.slider('Time (ms)', 100, 2060, 990), gravity = demo.slider('Gravity', 125, 390, 260)
   const count = demo.slider('Emissions', 8, 145, 70)
   still(demo, [age, gravity, count], (ctx, ms, g, n) => {
-    belowStats(ctx)
     ctx.translate(0, 160)
     const pool = fountain(n, g)
     const steps = Math.ceil(.06 * ms)

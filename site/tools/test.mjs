@@ -5,8 +5,9 @@ import { checkGlsl } from '../../tools/check-glsl.mjs'
 import { checkOptics } from '../../tools/check-optics.mjs'
 import { checkSwell } from '../../tools/check-swell.mjs'
 import { checkFallback, checkMode, checkRetry } from './test-fallback.mjs'
+import { checkTouchScroll } from './test-input.mjs'
 import { checkExamples } from './test-examples.mjs'
-import { checkLandscapes, pauseRace } from './test-landscapes.mjs'
+import { checkLandscapes, checkSceneLinks, pauseRace } from './test-landscapes.mjs'
 import { withBrowser } from './browser.mjs'
 
 /** Count submissions from each backend and keep the real devices available for loss tests. */
@@ -15,9 +16,13 @@ function observeDevice() {
   window.devices = 0
   window.gpuErrors = []
   window.glScenes = []
+  const seen = new WeakSet()
   const get = HTMLCanvasElement.prototype.getContext
   HTMLCanvasElement.prototype.getContext = function (api, ...args) {
-    if (api === 'webgl2' && this.dataset.landscape) window.glScenes.push(this.dataset.landscape)
+    if (api === 'webgl2' && this.dataset.landscape && !seen.has(this)) {
+      seen.add(this)
+      window.glScenes.push(this.dataset.landscape)
+    }
     return get.call(this, api, ...args)
   }
   for (const method of ['drawArrays', 'drawArraysInstanced', 'drawElements']) {
@@ -195,6 +200,15 @@ await withBrowser('preview', async (browser, url) => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
   assert.equal(await page.locator('[data-track] .tune:visible').count(), 0)
   assert.deepEqual(new Set(await page.locator('[data-scene-api]').allTextContents()), new Set(['Still']))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(url + '?still#scene-tumbler')
+  await page.locator('[data-renderer=static]').waitFor()
+  const poster = page.locator('#scene-tumbler img')
+  await poster.evaluate(image => image.decode())
+  assert.equal(await poster.evaluate(image => image.naturalWidth), 640, 'Use the portrait camera on phones')
+  assert.ok(Math.abs((await page.locator('#scene-tumbler').boundingBox()).y) < 1, 'Keep a deep link after fallback')
+  await checkSceneLinks(browser, url)
+  await checkTouchScroll(browser, url)
   await checkExamples(browser, url, observeDevice)
   assert.deepEqual(errors, [])
   console.log('Verified the animated views, keyboard, drag, pause, reduced motion, device loss and mobile posters.')

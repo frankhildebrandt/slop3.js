@@ -1,5 +1,6 @@
 import { Spring } from 'slop3.js/animation/spring'
 import { assemblyMotion, explodedSpacing, solidSpacing } from '../../../examples/animation-spring.js'
+import { dragCanvas } from '../../../demo/drag.js'
 import type { Pose } from './studio.js'
 
 export function cubePose(spacing: number, blueprint: number): Pose {
@@ -16,39 +17,25 @@ export function orbit(canvas: HTMLCanvasElement, signal: AbortSignal, requestDra
   const spacing = assemblyMotion()
   const blueprint = new Spring()
   const yaw = new Spring(), pitch = new Spring()
-  let left = 0, top = 0
-  let pointer: number | undefined
   let intro = !rotation.x && !rotation.y
   const readMode = () => figure.querySelector<HTMLInputElement>('input:checked')!.value
-  const takeControl = () => { intro = false }
-  figure.addEventListener('pointerdown', takeControl, { signal })
-  figure.addEventListener('keydown', takeControl, { signal })
+  function takeControl() {
+    intro = false
+    requestDraw()
+  }
 
   function turn(dx: number, dy: number) {
     rotation.x += dx
     rotation.y = Math.max(-1.67, Math.min(.77, rotation.y + dy))
-    requestDraw()
+    takeControl()
   }
 
   function reset() {
     rotation.x = rotation.y = 0
-    requestDraw()
+    takeControl()
   }
 
-  canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return
-    canvas.setPointerCapture(event.pointerId)
-    pointer = event.pointerId
-    left = event.clientX
-    top = event.clientY
-  }, { signal })
-  canvas.addEventListener('pointermove', event => {
-    if (pointer !== event.pointerId) return
-    turn((left - event.clientX) * .01, (event.clientY - top) * .008)
-    left = event.clientX
-    top = event.clientY
-  }, { signal })
-  canvas.addEventListener('lostpointercapture', () => { pointer = undefined }, { signal })
+  dragCanvas(canvas, signal, (dx, dy) => turn(-dx * .01, dy * .008))
   canvas.addEventListener('dblclick', reset, { signal })
   canvas.addEventListener('keydown', event => {
     switch (event.key) {
@@ -61,7 +48,7 @@ export function orbit(canvas: HTMLCanvasElement, signal: AbortSignal, requestDra
     }
     event.preventDefault()
   }, { signal })
-  figure.addEventListener('change', requestDraw, { signal })
+  figure.addEventListener('change', takeControl, { signal })
   figure.querySelector('[data-reset]')!.addEventListener('click', reset, { signal })
 
   return (time: number, dt: number, staticPose: boolean) => {

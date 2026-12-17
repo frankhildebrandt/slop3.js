@@ -73,5 +73,5 @@ export default function ranges({ canvas, slider, toggle, frame, stats }: DemoCon
     ctx.fillStyle = next ? '#164dbb' : '#ac4112'
     const message = next ? `F starts at offset ${next.start}` : `No gap fits ${request()} elements`
     ctx.fillText(message, width / 2, 136)
-  })
+  }, 'on-demand')
 }

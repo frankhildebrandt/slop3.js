@@ -95,5 +95,5 @@ export default function geometry({ canvas, slider, toggle, frame, stats }: DemoC
     }
     const [min, max] = mesh.bounds
     stats({ Vertices: points.length, Triangles: triangles.length / 3, 'Y span': (max[1] - min[1]).toFixed(1) })
-  })
+  }, 'on-demand')
 }

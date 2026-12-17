@@ -1,4 +1,5 @@
 import type { DemoContext } from '../../context.js'
+import { dragCanvas } from '../../drag.js'
 import { icon } from '../../icons.js'
 import type { BakedMaps } from './bake.worker.js'
 import { draw, outputs, preview, width, type View } from './preview.js'
@@ -41,7 +42,7 @@ function baker(onDispose: DemoContext['onDispose'], receive: (result: BakedMaps 
   return submit
 }
 
-export default function studio({ canvas, controls, frame, request, onDispose, setExample, stats }: DemoContext) {
+export default function studio({ canvas, controls, frame, request, onDispose, setExample, signal, stats }: DemoContext) {
   let recipe: Recipe = structuredClone(recipes['Blue agate'])
   let angle = 0, bakedAngle = 0
   let active: View = 'Sphere'
@@ -74,14 +75,7 @@ export default function studio({ canvas, controls, frame, request, onDispose, se
   status.role = 'status'
   toolbar.append(hint, tabs.channels, download)
   canvas.parentElement!.append(toolbar, status, tabs.group)
-  canvas.onpointerdown = event => {
-    if (active !== 'Sphere') return
-    canvas.setPointerCapture(event.pointerId)
-    const start = event.clientX, initial = angle
-    canvas.onpointermove = move => {
-      if (canvas.hasPointerCapture(move.pointerId)) angle = initial + 2 * (move.clientX - start) / canvas.clientWidth
-    }
-  }
+  dragCanvas(canvas, signal, dx => { angle += 2 * dx / canvas.clientWidth }, () => active === 'Sphere')
 
   let result: BakedMaps | string | Error | undefined
   const submit = baker(onDispose, data => {
@@ -132,5 +126,5 @@ export default function studio({ canvas, controls, frame, request, onDispose, se
     const enabled = recipe.modifiers.filter(node => node.enabled !== false).length
     stats({ Resolution: width + ' × ' + width, Active: recipe.modifiers.length ? enabled + '/' + recipe.modifiers.length : 0 })
     draw(canvas, material.views, active)
-  })
+  }, 'on-demand')
 }

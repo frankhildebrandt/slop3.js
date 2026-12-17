@@ -1,7 +1,7 @@
 import { rails } from '../../examples/geometry-offset-curve.js'
 import type { DemoContext } from '../context.js'
 import type { Point } from '../drawing.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { stroke } from './route-drawing.js'
 
 const project = ([x, y, z]: number[]): Point => [x * .94 + z * .18, .61 * z - .76 * y]
@@ -10,7 +10,6 @@ export default function offsetCurve(demo: DemoContext) {
   const gauge = demo.slider('Gauge', 25, 98, 61), rise = demo.slider('Climb', 0, 159, 79)
   const shift = demo.slider('Bend', -115, 115, 96)
   still(demo, [gauge, rise, shift], (ctx, width, climb, bend) => {
-    belowStats(ctx)
     const rows = rails(width, climb, bend)
     for (const { tie } of rows.filter((_, i) => i % 2 === 0)) {
       const edge = tie.map(project)

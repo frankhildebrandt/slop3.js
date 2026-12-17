@@ -18,7 +18,7 @@ const { id, title, runtime, recipe } = Astro.props.entry
     <div id="stats"></div>
     <div id="message" role="status"></div>
     <div class="camera-tools">
-      <span id="hint"><Fragment set:html={icon('mouse')} />Drag to orbit</span>
+      <span id="hint"><Fragment set:html={icon('mouse')} />Drag to orbit <span>· Scroll to zoom</span></span>
       <button type="button" id="home" aria-label="Reset camera" title="Reset camera" set:html={icon('camera')} />
       <button type="button" data-play-demo aria-label="Pause preview">
         <Icon name="pause" /><Icon name="play" />

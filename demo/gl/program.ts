@@ -2,6 +2,8 @@ import { fullscreen } from '../../examples/webgl-program.js'
 import { context } from './context.js'
 import type { DemoContext } from '../context.js'
 
+export const fullBleed = true
+
 const vertex = `#version 300 es
 void main() {
   gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);

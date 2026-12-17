@@ -85,7 +85,7 @@ async function gpuWaves(demo: DemoContext) {
 
 /** Upload in back-to-front order once. Only the visibility list and wave uniforms change. */
 export default async function webgpu(demo: DemoContext) {
-  const { canvas, slider, toggle } = demo
+  const { canvas, slider } = demo
   const cells = 1 + 3 * maxRadius * (maxRadius + 1)
   const batches = demo.backend === 'webgl2'
     ? (await import('../../examples/webgl-batches.js')).waves(contextFor(demo), cells * 14, cells * indices.length)
@@ -103,12 +103,11 @@ export default async function webgpu(demo: DemoContext) {
   }
   const radius = slider('Visible radius', 3, maxRadius, 9)
   const height = slider('Wave height', 0, 3, 1.5, .1)
-  const play = toggle('Animate', true)
   let time = 0, previousRadius = 0
   let visible: MeshHandle[] = []
   const wave = new Float32Array(4)
   demo.frame(dt => {
-    if (play()) time += dt * 1.9
+    time += dt * 1.9
     if (previousRadius !== radius()) {
       previousRadius = radius()
       visible = field.filter(cell => cell.radius <= previousRadius).map(cell => cell.handle)

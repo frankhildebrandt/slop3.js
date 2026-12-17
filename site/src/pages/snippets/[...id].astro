@@ -95,7 +95,7 @@ const next = modules[index + 1]
     .library { width: min(93%, 1640px); grid-template-columns: clamp(225px, 17vw, 286px) minmax(0, 1fr); gap: 3vw }
     .example:not(:has([data-scene="materials/modifiers"])) {
       display: grid;
-      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
       gap: clamp(16px, 1.55vw, 26px);
     }

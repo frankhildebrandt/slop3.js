@@ -1,5 +1,5 @@
 import type { MaterialMaps } from 'slop3.js/materials'
-import { image } from '../preview.js'
+import { image } from './preview.js'
 
 type Maps = MaterialMaps<'color' | 'normal' | 'orm' | 'emissive'>
 
@@ -17,9 +17,10 @@ function softbox(half: number, spread: number) {
   return (spread / d) ** 2
 }
 
-/** Wrap four tiles around the equator and two from pole to pole. Rotation is in radians. */
-export function sphere({ color, normal, orm, emissive }: Maps, angle: number, size = 560) {
+/** Wrap four tiles around the equator. Rotate the model and studio lights independently, in radians. */
+export function sphere({ color, normal, orm, emissive }: Maps, angle: number, size = 560, light = 0) {
   const width = Math.sqrt(color.length / 4)
+  const c = Math.cos(light), s = Math.sin(light)
   const pixels = new Uint8ClampedArray(size * size * 4)
   const radius = size / 2
   for (let row = 0; row < size; row++) {
@@ -46,8 +47,10 @@ export function sphere({ color, normal, orm, emissive }: Maps, angle: number, si
       const tz = read(normal, i + 2, dx, dy, fx, fy) - 127.5
       const length = Math.sqrt(tx * tx + ty * ty + tz * tz)
       const radial = tz - ty * y / rowRadius
-      const nx = (x * radial + tx * z / rowRadius) / length
-      const ny = (y * tz + ty * rowRadius) / length
+      const localX = (x * radial + tx * z / rowRadius) / length
+      const localY = (y * tz + ty * rowRadius) / length
+      const nx = localX * c - localY * s
+      const ny = localX * s + localY * c
       const nz = (z * radial - tx * x / rowRadius) / length
 
       const occlusion = read(orm, i, dx, dy, fx, fy) / 255

@@ -36,7 +36,12 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
     const { field, input } = rangeField(...args)
     controls.append(field)
     fields.set(label, input)
-    return () => input.valueAsNumber
+    return Object.assign(() => input.valueAsNumber, {
+      set(value: number) {
+        input.valueAsNumber = value
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      },
+    })
   }
 
   function toggle(label: string, initial: boolean) {
@@ -77,23 +82,26 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
     controls.replaceChildren()
     message.textContent = 'Loading…'
 
+    let resized = false
     function resize() {
+      resized = false
       const max = viewport.closest('[data-live-demo]') ? 1600 : Infinity
-      const scale = Math.min(devicePixelRatio, 2, max / Math.max(1, canvas.clientWidth, canvas.clientHeight))
+      const side = Math.max(1, canvas.clientWidth, canvas.clientHeight)
+      const scale = Math.min(2, max / side, Math.max(devicePixelRatio, 840 / side))
       const width = Math.max(1, Math.round(canvas.clientWidth * scale))
       const height = Math.max(1, Math.round(canvas.clientHeight * scale))
       if (canvas.width !== width) canvas.width = width
       if (canvas.height !== height) canvas.height = height
-      request()
     }
 
     const context: DemoContext = {
       backend, fail, canvas, controls, setExample, signal, slider, toggle, request, stats: showStats,
-      frame(draw) {
+      frame(draw, mode) {
         frame(dt => {
+          if (resized) resize()
           elapsed += dt
           draw(dt, elapsed)
-        })
+        }, mode)
       },
       onDispose(release) {
         if (signal.aborted) release()
@@ -101,10 +109,14 @@ export function mount(entry: Entry, setExample: DemoContext['setExample']) {
       },
     }
 
-    const { default: setup } = await entry.load()
+    const { default: setup, fullBleed } = await entry.load()
     if (signal.aborted) return
+    viewport.toggleAttribute('data-metrics', !fullBleed)
     resize()
-    const observer = new ResizeObserver(resize)
+    const observer = new ResizeObserver(() => {
+      resized = true
+      request()
+    })
     observer.observe(viewport)
     context.onDispose(() => observer.disconnect())
     try {

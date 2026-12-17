@@ -42,7 +42,7 @@ export function motion<T>(canvas: HTMLCanvasElement, draw: (pose: T) => void, pl
       last = 0
       return
     }
-    if (run && last && now - last < interval) return schedule()
+    if (run && last && now - last < (dirty ? 15 : interval)) return schedule()
     const dt = last && run ? Math.min((now - last) / 1000, .08) : 0
     last = run ? now : 0
     elapsed += dt

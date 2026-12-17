@@ -81,6 +81,11 @@ const fragment = [camera, ...waves, ...optics, ...clouds, /* wgsl */ `
     let grain = textureSampleLevel(field, linear, vec3f(direction.xz / max(.047, ray.y) * .15 - u.time * .003, .5), 0.).r;
     var color = mix(sky, mix(shadow, cloud.rgb * cloud.rgb * vec3f(1.14, .72, .73) * (.54 + .68 * grain), .85) + lining, cloud.a);
     color += iceAndRain(ray, sun) * mix(1.14, .14, cloud.a);
+    let towardRainbow = smoothstep(.16, .83, -sun.z);
+    let band = (ray.x + sun.x) / max(.05, ray.y + sun.y);
+    let gaps = textureSampleLevel(field, linear, vec3f(.11 * band + .003 * u.time, .27, .61), 0.).r;
+    let shafts = (1. - .89 * cloud.a) * (.04 + .23 * smoothstep(.39, .73, gaps));
+    color += vec3f(1., .68, .47) * (shafts * u.knobs.w * towardRainbow);
     return Layer(vec4f(color, 1.), select(1., .86, cloud.a > .62));
   }
 `].join('\n')
@@ -112,11 +117,16 @@ const post = [camera, waveSource.phases, ...sunlight, /* wgsl */ `
     let rays = scatter(color, depth, frag.xy / u.size, uv, power);
     let scene = textureLoad(color, vec2i(frag.xy), 0).rgb;
     let st = screen(frag.xy) + vec2f(0., horizon());
-    let offset = .173 * min(1.65, u.size.x / u.size.y) + .032 * sin(u.time * .12) - .05 * u.look.x;
-    let p = vec2f(st.x + offset - 2.8 * u.knobs.z, st.y + .029) * (6.5 - u.travel * 1.4);
+    let heading = smoothstep(0.,1.,u.knobs.z);
+    let offset = mix(.173,-.156,heading)*min(1.65,u.size.x/u.size.y)+.032*sin(u.time*.12)-.05*u.look.x;
+    let p = vec2f(st.x + offset, st.y + .049) * (6.5 - u.travel * 1.4);
     let boat = yacht(p);
     let shadow = yacht(vec2f(p.x + .13 * sin(p.y * 57. + u.time), -p.y * 1.6)) * .35;
-    let color = mix(film(scene * .84 + rays), vec3f(.046, .025, .052), max(boat, shadow));
+    let canvas = smoothstep(.108,.151,p.y)*smoothstep(.007,.026,abs(p.x));
+    let stripe = smoothstep(.008,.015,abs(p.y-.406-.284*p.x));
+    let bright = vec3f(1.138,.719,.331)*(.436+.34*stripe+.21*cos(p.x*19.));
+    let sail = mix(vec3f(.046,.025,.052),bright,canvas*(.236+.764*heading));
+    let color = mix(film(scene * .84 + rays),sail,max(boat,shadow));
     return finish(color, frag.xy);
   }
 `].join('\n')

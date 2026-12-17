@@ -4,9 +4,10 @@ import { strandSheen } from '../../examples/webgl-strand-sheen.js'
 import { shapes } from './shapes.js'
 import { source } from './source.js'
 import { plumage } from './plumage.js'
+import { perch } from './perch.js'
 import { train } from './train.js'
 
-const fragment = source(shapes, skyNoiseGlsl, cavityPaint, strandSheen, train, plumage, /* glsl */ `
+const fragment = source(shapes, skyNoiseGlsl, cavityPaint, strandSheen, train, perch, plumage, /* glsl */ `
   vec3 garden(vec2 p, vec3 sun) {
     float ring = abs(length(p-vec2(0.,-.304))-.792);
     vec3 color = mix(vec3(.01,.013,.087),vec3(.045,.369,.278),.83*falloff((p-vec2(.41,.21))*1.72));
@@ -25,16 +26,21 @@ const fragment = source(shapes, skyNoiseGlsl, cavityPaint, strandSheen, train, p
 
   void main() {
     vec2 uv = (gl_FragCoord.xy - size*.5) / size.y;
-    float zoom = (.87 + .26 * travel) * min(1.,size.x/size.y*1.05);
+    float spread = smoothstep(.02,.71,dial.z);
+    float fit = min(.98, size.x / size.y * mix(.91,.611,spread));
+    float zoom = mix(min(.844, fit*.846),fit,travel);
     vec2 p = uv / zoom + look*.021;
+    p.y -= .107*(1.-smoothstep(.59,.87,zoom));
     vec3 sun = normalize(vec3(1.93*dial.w-1.,.61,.84));
-    vec3 color = garden(uv-look*.024,sun);
+    vec3 color = garden(p-look*.024,sun);
     vec2 root = p + vec2(.01*sin(time+.3),.303);
     for (int i=0; i<5; i++) {
       color = plume(color,root,float(i),sun,1.);
       color = plume(color,root,float(i),sun,0.);
     }
-    color = crown(color,p-vec2(.016*sin(time*.81),.008*sin(time*1.5)));
+    color = roost(color,p);
+    float sway = smoothstep(-.44,.05,p.y);
+    color = crown(color,p-sway*vec2(.016*sin(time*.81),.008*sin(time*1.5)));
     color *= 1. - .38*dot(uv,uv);
     pixel = vec4(color+(s3Hash(gl_FragCoord.xy)-.5)*.024,1.);
   }

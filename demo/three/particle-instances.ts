@@ -1,7 +1,7 @@
 import { BoxGeometry, Color, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three'
 import { confetti } from '../../examples/three-particle-instances.js'
 import type { DemoContext } from '../context.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { solid } from './solid.js'
 
 export default function instances(demo: DemoContext) {
@@ -15,7 +15,6 @@ export default function instances(demo: DemoContext) {
     mesh.dispose()
   })
   still(demo, [time, speed, yaw], (ctx, ms, spin, angle) => {
-    belowStats(ctx)
     confetti(mesh, spin)(ms / 1000)
     const hues: number[] = [], parts = []
     for (let i = 0; i < mesh.count; i++) {

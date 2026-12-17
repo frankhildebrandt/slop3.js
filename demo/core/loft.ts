@@ -1,6 +1,7 @@
 import { loft, loftContours, type Ring } from 'slop3.js/geometry/loft'
 import type { DemoContext } from '../context.js'
 import { drawing, path } from '../drawing.js'
+import { studio } from '../studio.js'
 import { drawSections } from './section-mesh.js'
 
 /** Only an open vase needs an inward-facing lip. */
@@ -30,24 +31,24 @@ function solid(rings: Ring[], sides: number) {
 }
 
 function profile(ctx: CanvasRenderingContext2D, rings: Ring[]) {
-  ctx.fillStyle = '#2863ed12'
+  ctx.fillStyle = '#4aa9eb24'
   const left = rings.map(({ y, radius }) => [-radius[0], -y] as const)
   const right = rings.map(({ y, radius }) => [radius[0], -y] as const)
   path(ctx, [...left, ...right.slice().reverse()])
   ctx.closePath()
   ctx.fill()
-  ctx.strokeStyle = '#2463eb'
+  ctx.strokeStyle = '#7de6ff'
   ctx.lineWidth = 2
   ctx.stroke()
   ctx.lineWidth = 1
   for (const [i, point] of left.entries()) {
-    ctx.strokeStyle = '#2463eb75'
+    ctx.strokeStyle = '#76cadcb0'
     path(ctx, [point, right[i]])
     ctx.stroke()
     for (const [x, y] of [point, right[i]]) {
       ctx.beginPath()
       ctx.arc(x, y, 3, 0, 2 * Math.PI)
-      ctx.fillStyle = rings[i].swatch === 2 ? '#ef761a' : '#164dbb'
+      ctx.fillStyle = rings[i].swatch === 2 ? '#ffc46e' : '#adf6ff'
       ctx.fill()
     }
   }
@@ -67,17 +68,18 @@ export default function loftDemo({ canvas, slider, toggle, stats, frame }: DemoC
     const rings = vase(body(), neck(), !contours())
     const mesh = contours() ? solid(rings, sides()) : loft(rings, sides(), 0, true)
     const stacked = canvas.width < canvas.height * 1.2
-    const ctx = stacked ? drawing(canvas, 360, 780) : drawing(canvas, 660, 435)
-    ctx.font = stacked ? '600 20px system-ui' : '600 16px system-ui'
+    const ctx = stacked ? drawing(canvas, 360, 780) : drawing(canvas, 660, 398)
+    studio(ctx)
+    ctx.font = stacked ? '600 23px system-ui' : '600 18px system-ui'
     ctx.textAlign = 'center'
-    ctx.translate(stacked ? 0 : -163, stacked ? -160 : 6)
+    ctx.translate(stacked ? 0 : -163, stacked ? -185 : -9)
     profile(ctx, rings)
-    ctx.fillStyle = '#344d74'
-    ctx.fillText('Side profile', 0, 171)
-    ctx.translate(stacked ? 0 : 326, stacked ? 340 : 0)
-    drawSections(ctx, mesh, [215, 187, 29], wire())
-    ctx.fillStyle = '#344d74'
+    ctx.fillStyle = '#d8eaf5'
+    ctx.fillText('Side profile', 0, 177)
+    ctx.translate(stacked ? 0 : 326, stacked ? 351 : 0)
+    drawSections(ctx, mesh, [207, 183, 36], wire())
+    ctx.fillStyle = '#d8eaf5'
     ctx.fillText(contours() ? 'Closed contours' : 'Open rings', 0, 171)
     stats({ Sections: rings.length, Vertices: mesh.points.length / 3, Triangles: mesh.triangles.length / 4 })
-  })
+  }, 'on-demand')
 }

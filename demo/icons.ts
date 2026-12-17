@@ -1,4 +1,6 @@
 const shapes = {
+  play: '<path d="M6 4l13 8-13 8Z"/>',
+  pause: '<path d="M7 5v14M17 5v14"/>',
   aurora: '<path d="M3 17V8m4 7V4m5 16V7m5 10V4m4 10V6M3 12q4-7 9 1t9-4"/>',
   moon: '<path d="M21 13a9 9 0 0 1-10-10 9.2 9.2 0 1 0 10 10Z"/><path d="M17 2v6m-3-3h6"/>',
   stars: '<path d="m9 4 2 7 6 2-6 2-2 7-2-7-5-2 5-2zM18 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>',

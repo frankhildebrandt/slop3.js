@@ -2,10 +2,11 @@ import type { Point } from '../drawing.js'
 import { marker, stroke } from '../core/route-drawing.js'
 import { glow } from '../core/light-drawing.js'
 import { gem, label } from './blocks.js'
+import { wash, type Ink } from './paint.js'
 
 type Pen = CanvasRenderingContext2D
 
-export function plate(ctx: Pen, x: number, y: number, width: number, height: number, ink: string, radius = 6) {
+export function plate(ctx: Pen, x: number, y: number, width: number, height: number, ink: Ink, radius = 6) {
   ctx.fillStyle = ink
   ctx.beginPath()
   ctx.roundRect(x, y, width, height, radius)
@@ -49,7 +50,10 @@ export function bars(ctx: Pen, values: number[], maximum: number, colors = [gem[
     const x = -240 + (i + .5) * pitch
     const h = Math.min(228, v / maximum * 228)
     plate(ctx, x - w / 2, -110, w, 228, '#5d9aff26')
-    if (h > 0) plate(ctx, x - w / 2, 118 - h, w, h, colors[i % colors.length])
+    if (h > 0) {
+      const color = colors[i % colors.length]
+      plate(ctx, x - w / 2, 118 - h, w, h, wash(ctx, 118 - h, 118, color, color + '88'))
+    }
     if (values.length < 10) label(ctx, [x, 97 - h], String(+v.toFixed(2)))
   })
 }

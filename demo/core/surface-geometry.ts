@@ -1,6 +1,7 @@
 import { SurfaceGeometry } from 'slop3.js/three/surface-geometry'
 import { cubeFaces, SurfaceBuffer } from 'slop3.js/voxel/surfaces'
 import type { DemoContext } from '../context.js'
+import { studio } from '../studio.js'
 import { drawing, path, type Point } from '../drawing.js'
 
 function pyramid(tiers: number, height: number, stats: DemoContext['stats']) {
@@ -23,6 +24,7 @@ function pyramid(tiers: number, height: number, stats: DemoContext['stats']) {
 function paint(canvas: HTMLCanvasElement, geometry: SurfaceGeometry, wire: boolean, bounds: boolean) {
   const { min, max } = geometry.boundingBox!
   const ctx = drawing(canvas, 590, 330 + max.y * 30)
+  studio(ctx)
   const project = (x: number, y: number, z: number): Point => [(x - z) * 24, (x + z) * 11 - (y - max.y / 2) * 30 + 20]
   const { position, normal } = geometry.attributes
   const indices = geometry.index!.array
@@ -31,8 +33,8 @@ function paint(canvas: HTMLCanvasElement, geometry: SurfaceGeometry, wire: boole
     const a = indices[i], b = indices[i + 1], c = indices[i + 2]
     if (normal.getX(a) + normal.getY(a) + normal.getZ(a) <= 0) continue
     const level = Math.max(position.getY(a), position.getY(b), position.getY(c)) / max.y
-    const light = 35 + 9 * level + 23 * normal.getY(a) + 10 * normal.getZ(a)
-    ctx.fillStyle = `hsl(${level === 1 ? 28 : 227 - 44 * level} 86% ${light}%)`
+    const light = 22 + 15 * level + 28 * normal.getY(a) + 15 * normal.getZ(a)
+    ctx.fillStyle = `hsl(${level === 1 ? 36 : 213 - 32 * level} 72% ${light}%)`
     ctx.strokeStyle = wire ? '#ffffffa6' : ctx.fillStyle
     path(ctx, [point(a), point(b), point(c)])
     ctx.closePath()
@@ -40,7 +42,7 @@ function paint(canvas: HTMLCanvasElement, geometry: SurfaceGeometry, wire: boole
     ctx.stroke()
   }
   if (!bounds) return
-  ctx.strokeStyle = '#344e80'
+  ctx.strokeStyle = '#acd2eb'
   ctx.setLineDash([6, 5])
   ctx.lineWidth = 1.5
   for (const y of [min.y, max.y]) {
@@ -73,5 +75,5 @@ export default function surfaceGeometry({ canvas, slider, toggle, frame, stats, 
       geometry = pyramid(tiers(), height(), stats)
     }
     paint(canvas, geometry, wire(), bounds())
-  })
+  }, 'on-demand')
 }

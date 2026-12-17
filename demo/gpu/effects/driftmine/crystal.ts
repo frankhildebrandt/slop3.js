@@ -25,13 +25,26 @@ export const crystal = /* wgsl */ `
     let cold = step(.63,v.world.w);
     let ink = mix(vec3f(.582,.194,1.091),vec3f(.047,.807,1.02),cold);
     let edgeLight = max(.0,dot(n,vec3f(.32,.79,.42)));
-    let stripe = smoothstep(.39,.58,sin(p.y*16.+p.x*3.11));
+    let facet = max(abs(p.x),max(abs(.5*p.x+.866025*p.z),abs(.5*p.x-.866025*p.z)));
+    let grain = hash(floor(p.xz*87.)+floor(p.y*481.)*21.);
+    let band = p.y+.146*p.x-.075*p.z+.52*v.world.w+.0025*grain;
+    let fold = sin(17.*band+1.3*sin(24.*band+4.*p.z));
+    let stripe = .5+.5*fold;
+    let vein = pow(saturate(1.-abs(fold)),9.);
+    let split = pow(saturate(facet+.116*p.y),12.);
+    let rift = hash(floor(vec2f(2.*p.x-p.z,band*38.+fold*.75)));
+    let inclusions = vec2f(p.x-p.z,band)*vec2f(32.,51.);
+    let sparkle = step(.969,hash(floor(inclusions)))*exp(-6.*length(fract(inclusions)-.5));
     let flicker = .923+.077*cos(7.*v.local.w+u.time*1.94);
-    let light = .19+.611*edgeLight+.11*stripe+.19*smoothstep(.12,.99,p.y);
+    let light = .071+.497*edgeLight+.118*stripe+.23*smoothstep(.12,.99,p.y);
     var color = ink*light*flicker*(.32+.68*v.local.w)+.124*edge(n);
-    color += pow(saturate(n.y+.19*n.z),7.)*vec3f(.971,.629,1.21);
+    let glint = vein*(.048+.096*rift)+.19*split+.071*rift+1.79*sparkle;
+    color += glint*mix(ink,vec3f(.71,.876,1.09),.34);
+    color += pow(saturate(n.y+.19*n.z),9.)*vec3f(.781,.432,.935);
+    color += vec3f(.738,.51,.881)*exp(-108.*abs(p.y-.78));
+    color *= smoothstep(-1.6,-.52,v.world.y)*.864+.136;
     color += .29*vec3f(1.,.65,.194)*v.world.x*exp(-.86*abs(v.world.z-1.41));
     let fog = smoothstep(-12.,-1.2,v.world.z);
-    return finish(mix(vec3f(.148,.109,.371),color,fog),v.clip.xy);
+    return pigment(mix(vec3f(.148,.109,.371),color,fog));
   }
 `

@@ -31,9 +31,11 @@ export async function rendererFor(demo: DemoContext) {
 export async function view(demo: DemoContext, width: number, height: number) {
   const { canvas, renderer, device, animate, hdr } = await rendererFor(demo)
   const scene = new Scene()
-  const key = new DirectionalLight(0xfff4de, 2.3)
+  const key = new DirectionalLight(0xffecd4, 2.55)
   key.position.set(-4, 6, 3)
-  scene.add(key, new HemisphereLight(0xf2f8ff, 0xa2b9ff, 1.55))
+  const rim = new DirectionalLight(0x9fe5ff, 1.65)
+  rim.position.set(3, 1, -4)
+  scene.add(key, rim, new HemisphereLight(0xd4eaff, 0xa488c0, .94))
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 20)
   camera.position.z = 10
 

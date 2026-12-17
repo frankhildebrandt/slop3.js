@@ -15,6 +15,7 @@ export default function preview(demo: DemoContext) {
       const x = (i % 5 - 2) * 101, y = (Math.floor(i / 5) - .5) * 133
       plate(ctx, x - 44, y - 53, 88, 106, i < pinned ? gem[4] : gem[0])
       plate(ctx, x - 40, y - 49, 80, 98, '#10243f')
+      for (let k = 0; k < size; k++) plate(ctx, x - 31, y + 19 - 22 * k, 62, 18, '#2b4265')
       if (slot) for (let j = 0; j < slot.count; j++) plate(ctx, x - 31, y + 19 - 22 * j, 62, 18, gem[slot.id])
     })
     demo.stats({ Reserved: pinned, Free: result.filter(v => !v).length })

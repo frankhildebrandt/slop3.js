@@ -27,12 +27,12 @@ const fragment = source(shapes, veils, clouds, streamer, /* glsl */ `
 
   void main() {
     vec2 uv = (gl_FragCoord.xy - size*.5) / size.y;
-    float scale = min(1., size.x / size.y * .91);
+    float scale = min(1., size.x / size.y * .823);
     vec2 p = uv - look * .042;
     vec2 sun = vec2(.41 * scale, .085 + dial.w * .36);
     vec3 sky = daybreak(p, sun);
     vec2 drift = vec2(.061 * (travel - .5), .013 * sin(.92 * time) + .12 * (travel - .5));
-    p = (uv + look * .036 - drift) / scale;
+    p = uv / scale + look * .036 - drift;
     sky = carp(sky, p - vec2(-.402, .336), .35, .085 + .054 * sin(.84 * time), 2.4, vec3(.079,.294,.52));
     sky = carp(sky, p - vec2(-.123, -.219), .474, -.015 + .038 * cos(1.27 * time), 3.8, vec3(.996,.565,.111));
     sky = carp(sky, p - vec2(-.421,.018), .848, .132 + .036 * cos(.76*time), .85, vec3(.97,.186,.151));

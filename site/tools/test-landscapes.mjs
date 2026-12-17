@@ -1,5 +1,57 @@
 import assert from 'node:assert/strict'
 
+/** A deep link must land on the same chapter before and after the first device starts. */
+export async function checkSceneLinks(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.goto(url + '#scene-moonwalk')
+  async function current(id) {
+    const track = page.locator('#scene-' + id)
+    await track.locator('canvas[data-ready]').waitFor()
+    assert.ok(Math.abs((await track.boundingBox()).y) < 1, 'Jump to ' + id)
+    return track
+  }
+  const scene = await current('moonwalk')
+  await scene.getByRole('link', { name: 'Next scene' }).click()
+  await (await current('headland')).getByRole('link', { name: 'Previous scene' }).click()
+  await current('moonwalk')
+  const slider = scene.getByRole('slider')
+  const original = await slider.boundingBox()
+  await slider.press('End')
+  assert.deepEqual(await slider.boundingBox(), original, 'Manual input must not move the thumb track')
+  await scene.getByRole('button', { name: 'Pause all scenes' }).click()
+  await scene.getByRole('button', { name: 'Reset control' }).click()
+  assert.equal(await slider.inputValue(), await slider.getAttribute('value'))
+  await page.setViewportSize({ width: 820, height: 390 })
+  assert.equal(await scene.locator('figure').evaluate(el => getComputedStyle(el).position), 'relative')
+  await current('moonwalk')
+  await page.setViewportSize({ width: 390, height: 844 })
+  const windfish = page.locator('#scene-windfish')
+  const fraction = .35
+  await windfish.evaluate((track, progress) => scrollBy(0, track.getBoundingClientRect().top
+    + progress * (track.offsetHeight - innerHeight)), fraction)
+  await windfish.locator('canvas[data-ready]').waitFor()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await current('windfish')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1180, height: 720 })
+  await page.waitForFunction(progress => {
+    const { top, height } = document.getElementById('scene-windfish').getBoundingClientRect()
+    return height > innerHeight && Math.abs(top + progress * (height - innerHeight)) < 1
+  }, fraction)
+
+  await windfish.getByRole('slider').press('End')
+  await windfish.getByRole('button', { name: 'Pause all scenes' }).click()
+  const top = (await windfish.boundingBox()).y
+  await windfish.locator('.modules a').first().click()
+  await page.waitForSelector('#viewport[data-ready]')
+  await page.goBack()
+  await windfish.locator('canvas[data-ready]').waitFor()
+  assert.ok(Math.abs((await windfish.boundingBox()).y - top) <= 1, 'Return to the same part of the chapter')
+  assert.equal(await windfish.getByRole('slider').inputValue(), '100')
+  assert.ok(await windfish.getByRole('button', { name: 'Play all scenes' }).isVisible())
+  await page.close()
+}
+
 /** Read each reduced-motion frame before the browser clears its drawing buffer. */
 function sampleFrames() {
   const images = window.firstFrames = {}
@@ -67,6 +119,8 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   assert.equal(await count('forge'), 0, 'Offscreen scenes must start lazily')
   const names = await page.locator('[data-track]').evaluateAll(items => items.map(item => item.dataset.track))
   assert.equal(names.length, 79)
+  assert.equal(await page.locator('[data-chapter]').evaluateAll(items => items.every(
+    item => getComputedStyle(item).position !== 'sticky')), true, 'Reduced motion must skip sticky scrolling')
   const style = await page.addStyleTag({ content: '[data-chapter] figcaption { opacity: 0 }' })
   for (const name of names) {
     await move(name, .5)
@@ -98,13 +152,15 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   }
   await style.evaluate(element => element.remove())
   assert.equal(await chapter(names[0]).locator('canvas[data-ready]').count(), 0, 'Offscreen target should be released')
+  assert.equal(await chapter(names[0]).locator('[data-scene-api]').textContent(), 'Still', 'Release distant scenes')
   await move(names[0], .5)
   await chapter(names[0]).locator('canvas[data-ready]').waitFor()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 1120, height: 760 })
-  const pinned = await page.locator('[data-track]:has([data-follow])').evaluateAll(nodes => nodes.map(n => n.dataset.track))
-  assert.ok(pinned.length >= 70 && pinned.includes('uplift') && pinned.includes('ocean'))
-  for (const name of pinned) {
+  const spans = await page.locator('[data-track]').evaluateAll(items => items.map(item =>
+    item.offsetHeight - item.querySelector('figure').offsetHeight))
+  assert.ok(spans[0] > 0 && spans.every(span => span === spans[0]), 'Every scene gets the same scroll distance')
+  for (const name of names) {
     const scene = chapter(name)
     const slider = scene.getByRole('slider')
     const resume = scene.getByRole('button', { name: 'Follow scrolling again' })
@@ -113,6 +169,8 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
     await slider.press('Home')
     await resume.click()
     await turn(0)
+    await move(name, .5)
+    await turn(50)
     await move(name, 1)
     await turn(100)
     await slider.press('ArrowLeft')
@@ -120,7 +178,7 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
     await frames()
     assert.equal(await slider.inputValue(), '99', 'Manual changes take priority over scrolling')
     await resume.click()
-    await turn(0)
+    await turn(2)
   }
   await move('ocean', .5)
   await chapter('ocean').locator('canvas[data-ready]').waitFor()
@@ -129,12 +187,13 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   await page.waitForFunction(n => window.drawCounts.ocean > n + 4, active)
   assert.equal(await count('meadow'), frozen)
   await page.setViewportSize({ width: 320, height: 700 })
-  await page.locator('a[href="#scene-caldera"]').click()
+  await page.locator('nav a[href="#scene-caldera"]').click()
   await chapter('caldera').locator('canvas[data-ready]').waitFor()
   assert.ok(Math.abs((await chapter('caldera').boundingBox()).y) < 1)
-  assert.ok((await chapter('caldera').locator('.tune').boundingBox()).y < 630)
+  const controls = await chapter('caldera').locator('.tune').boundingBox()
+  assert.ok(controls.y + controls.height <= 700)
   await chapter('caldera').getByRole('link', { name: 'Back to all scenes' }).click()
-  await page.locator('a[href="#scene-velocity"]').click()
+  await page.locator('nav a[href="#scene-velocity"]').click()
   await chapter('velocity').locator('canvas[data-ready]').waitFor()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
   await page.setViewportSize({ width: 375, height: 800 })

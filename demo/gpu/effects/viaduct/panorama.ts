@@ -66,7 +66,7 @@ export const panorama = /* wgsl */ `
 
   @fragment fn fragment(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
     let p = screen(pixel.xy);
-    let q = p/min(1.12,.855*u.size.x/u.size.y);
+    let q = p/min(1.12,.819*u.size.x/u.size.y)+vec2f(max(0.,track.cars[0].x-.341),0.);
     var c = arches(valley(p),q);
     for (var i=4;i>=0;i--) {
       let pose = track.cars[i];

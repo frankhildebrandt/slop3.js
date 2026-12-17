@@ -10,7 +10,7 @@ export interface Entry {
   controlsTitle?: string
   icon: Icon
   description: string
-  load(): Promise<{ default: Demo }>
+  load(): Promise<{ default: Demo; fullBleed?: boolean }>
 }
 
 export function recipe({ id }: Pick<Entry, 'id'>) {

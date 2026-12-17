@@ -26,26 +26,27 @@ function tile(device: GPUDevice, warm: boolean) {
   return { texture, warm, repeats: 0 }
 }
 
-export default async function textureBindings(demo: DemoContext, sampler?: (device: GPUDevice) => () => GPUSampler) {
+type Samplers = (device: GPUDevice) => { face: GPUSampler; detail: GPUSampler }
+
+export default async function textureBindings(demo: DemoContext, samplers?: Samplers) {
   const { signal, canvas, onDispose, toggle, stats } = demo
   const repeats = demo.slider('Repeats', 1, 12, 4)
   const swap = toggle('Warm tile', false)
-  const smooth = sampler ? () => true : toggle('Linear filter', false)
+  const alternate = samplers ? toggle('Repeat at seams', true) : toggle('Linear filter', false)
   if (demo.backend === 'webgl2') {
     const { tiles } = await import('../gl/tiles.js')
-    const draw = await tiles(demo, size, pattern)
-    return demo.frame(() => draw(swap(), repeats(), smooth()))
+    const draw = await tiles(demo, size, pattern, !!samplers)
+    return demo.frame(() => draw(swap(), repeats(), alternate()), 'on-demand')
   }
   const { device, context, animate } = await gpu(demo)
   signal.throwIfAborted()
   const format = navigator.gpu.getPreferredCanvasFormat()
   context.configure({ device, format, alphaMode: 'premultiplied' })
-  const image = blit(device, format)
+  const image = blit(device, format, !!samplers)
   const cool = tile(device, false), warm = tile(device, true)
-  const choose = sampler?.(device) ?? (() => {
-    const nearest = device.createSampler(), linear = device.createSampler({ magFilter: 'linear', minFilter: 'linear' })
-    return () => smooth() ? linear : nearest
-  })()
+  const pair = samplers?.(device)
+  const choices = pair ? [pair.face, pair.detail]
+    : [device.createSampler(), device.createSampler({ magFilter: 'linear', minFilter: 'linear' })]
   onDispose(() => {
     image.dispose()
     cool.texture.destroy()
@@ -66,12 +67,12 @@ export default async function textureBindings(demo: DemoContext, sampler?: (devi
     const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }] })
     const side = .9 * Math.min(canvas.width, canvas.height)
     pass.setViewport((canvas.width - side) / 2, (canvas.height - side) / 2, side, side, 0, 1)
-    const group = image.draw(pass, active.texture, choose())
+    const group = image.draw(pass, active.texture, choices[Number(alternate())])
     if (group === previous) hits++
     else changes++
     previous = group
     pass.end()
     device.queue.submit([encoder.finish()])
     stats({ Uploads: uploads, 'Groups created': changes, 'Cache hits': hits })
-  })
+  }, 'on-demand')
 }

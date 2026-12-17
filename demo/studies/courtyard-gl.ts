@@ -19,6 +19,8 @@ interface Filter {
   /** Keep drawing the input if the filter supplies its own bypass view. */
   bypass?: boolean
   displayColor?: boolean
+  /** Samples to draw before a still or the first frame after a cut. */
+  historyFrames?: number
   prepare?(amount: number, time: number, enabled: boolean): void
   /** Return null after drawing directly to the screen. */
   draw?(amount: number, time: number): Texture | null | void
@@ -52,7 +54,7 @@ export function exhibit(demo: DemoContext, setup: (stage: Stage) => Filter, titl
   const gl = new WebGLRenderer({ canvas, context })
   const amount = demo.slider(title, 0, 1, initial, .01)
   const enabled = demo.toggle('Effect', true)
-  const art = courtyard()
+  const art = courtyard(gl)
   const { scene, camera } = art
   const view = new FrameView()
   const slot = textureSlot()
@@ -71,7 +73,8 @@ export function exhibit(demo: DemoContext, setup: (stage: Stage) => Filter, titl
     painter.dispose()
     gl.dispose()
   })
-  demo.frame((_, time) => {
+  let lastActive = false
+  demo.frame((dt, time) => {
     const { width, height } = canvas
     if (!filter || width !== input.width || height !== input.height) {
       filter?.dispose()
@@ -80,23 +83,30 @@ export function exhibit(demo: DemoContext, setup: (stage: Stage) => Filter, titl
       input.depthTexture!.image.height = height
       output.setSize(width, height)
       gl.setSize(width, height, false)
+      lastActive = false
       view.reset()
       filter = setup({ ...art, gl, width, height, input, output, depth: input.depthTexture!, view })
     }
     const value = amount(), active = enabled()
-    art.pose(width / height, time, value)
-    filter.prepare?.(value, time, active)
-    view.update(camera, input.depthTexture!, width, height, art.sun, time)
-    gl.setRenderTarget(input)
-    gl.render(scene, camera)
-    gl.setRenderTarget(null)
-    const result = active || filter.bypass === false ? filter.draw?.(value, time) : input.texture
-    if (result !== null) {
-      displayColor.value = active && !!filter.displayColor
-      slot.value = result ?? input.texture
-      painter.draw(gl, material, null)
+    const history = active && (!dt || !lastActive) ? filter.historyFrames ?? 0 : 0
+    if (history) view.reset()
+    lastActive = active
+    for (let i = history; i >= 0; i--) {
+      const t = time - i / 60
+      art.pose(width / height, t, value)
+      filter.prepare?.(value, t, active)
+      view.update(camera, input.depthTexture!, width, height, art.sun, t)
+      gl.setRenderTarget(input)
+      gl.render(scene, camera)
+      gl.setRenderTarget(null)
+      const result = active || filter.bypass === false ? filter.draw?.(value, t) : input.texture
+      if (!i && result !== null) {
+        displayColor.value = active && !!filter.displayColor
+        slot.value = result ?? input.texture
+        painter.draw(gl, material, null)
+      }
+      if (active) filter.finish?.()
     }
-    if (active) filter.finish?.()
     demo.stats({ Pass: active ? 'On' : 'Off', Buffer: width + ' × ' + height })
   })
 }

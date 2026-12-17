@@ -1,4 +1,5 @@
 import type { DemoContext } from '../context.js'
+import { dragCanvas } from '../drag.js'
 import { paint, terrain } from './mesh.js'
 
 /** Place faint, stepped clouds behind the island. */
@@ -23,38 +24,30 @@ function sky(ctx: CanvasRenderingContext2D) {
   }
 }
 
-function orbit(canvas: HTMLCanvasElement) {
+function orbit(canvas: HTMLCanvasElement, signal: AbortSignal, request: () => void) {
   const initial = { yaw: .62, pitch: .47, zoom: 1 }
   const view = { ...initial }
-  let x = 0, y = 0
-  canvas.onpointerdown = event => {
-    canvas.setPointerCapture(event.pointerId)
-    x = event.clientX
-    y = event.clientY
-  }
-  canvas.onpointermove = event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return
-    view.yaw -= (event.clientX - x) * .009
-    view.pitch = Math.max(.06, Math.min(1.5, view.pitch + (event.clientY - y) * .007))
-    x = event.clientX
-    y = event.clientY
-  }
-  canvas.onwheel = event => {
-    if (canvas.closest('[data-live-demo]') && !canvas.closest('.expanded')) return
+  dragCanvas(canvas, signal, (dx, dy) => {
+    view.yaw -= dx * .009
+    view.pitch = Math.max(.06, Math.min(1.5, view.pitch + dy * .007))
+  })
+  canvas.addEventListener('wheel', event => {
+    if (!canvas.closest('.expanded')) return
     event.preventDefault()
     view.zoom = Math.max(.5, Math.min(3, view.zoom * Math.exp(-event.deltaY * .001)))
-  }
-  canvas.addEventListener('resetcamera', () => Object.assign(view, initial))
+    request()
+  }, { signal })
+  canvas.addEventListener('resetcamera', () => Object.assign(view, initial), { signal })
   return view
 }
 
-export default function surfaces({ canvas, stats, slider, toggle, frame }: DemoContext) {
+export default function surfaces({ canvas, signal, stats, slider, toggle, frame, request }: DemoContext) {
   const ctx = canvas.getContext('2d')!
   const trees = slider('Trees', 0, 14, 9)
   const water = slider('Water level', -2, 3, 0)
   const cull = toggle('Cull hidden faces', true)
   const wire = toggle('Wireframe', false)
-  const camera = orbit(canvas)
+  const camera = orbit(canvas, signal, request)
   let model: ReturnType<typeof terrain>
   let geometry = '', previous = ''
   frame(() => {
@@ -71,5 +64,5 @@ export default function surfaces({ canvas, stats, slider, toggle, frame }: DemoC
     }
     sky(ctx)
     paint(ctx, model, yaw, pitch, zoom, wire())
-  })
+  }, 'on-demand')
 }

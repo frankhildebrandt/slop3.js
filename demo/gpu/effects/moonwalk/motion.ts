@@ -49,7 +49,8 @@ export const animate: Animation = () => {
     }
     left(data, 28, -.593 + .112 * Math.cos(phase), .725)
     const wrist = right(data, 36, .86 + .297 * values[9], 1.277 + .279 * values[9])
-    const tilt = flag.poses[Math.floor((time % 2) * 32)] * values[10]
+    const sample = (time % 2) * 32, k = Math.floor(sample)
+    const tilt = (flag.poses[k] + (flag.poses[k+1] - flag.poses[k]) * (sample - k)) * values[10]
     data.set([wrist.x, wrist.y, wrist.z, tilt - .163 * values[10]], 44)
     clock.reset()
     let stamps = 0

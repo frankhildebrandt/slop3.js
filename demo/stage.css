@@ -17,16 +17,21 @@
   background: linear-gradient(165deg, #bddfff, #d6ebff 56%, #e5f4ff);
   border-color: #ccdef1;
 }
+#stage:is([data-scene="three/static-draws"], [data-scene="three/native-pass"],
+  [data-scene="three/sky-probe"], [data-scene="three/uniform-uploads"], [data-scene="three/volume-uploads"],
+  [data-scene="three/directional-shadows"], [data-scene$="/batches"], [data-scene="webgpu/render-pipelines"],
+  [data-scene="webgl/multisample"], [data-scene="webgpu/texture-bindings"], [data-scene="webgpu/samplers"]) {
+  background: radial-gradient(ellipse at 42% 26%, #274665, #12253e 55%, #070c20);
+  & #message:not(:empty) { color: #e2f5ff; background: #101f36f0 }
+}
 #stage.expanded { position: fixed; inset: 0; z-index: 3; border: none; border-radius: 0; min-height: 0 }
 body:has(.expanded) { overflow: hidden }
 #viewport, #message { position: absolute; inset: 0 }
-:is([data-scene="frustum"], [data-scene="three/box-culling"]) #viewport { top: 43px }
-:is([data-scene="webgpu/uniform-block"], [data-scene="webgpu/texture-bindings"], [data-scene="webgpu/render-pipelines"],
-    [data-scene="three/directional-shadows"], [data-scene="three/sky-probe"],
-    [data-scene="three/planar-reflection"], [data-scene="three/temporal-camera"]) #viewport { top: 52px }
 #viewport canvas { width: 100%; height: 100%; display: block }
-[data-scene="voxel/surfaces"] canvas { cursor: grab; touch-action: none }
-[data-scene="voxel/surfaces"] canvas:active { cursor: grabbing }
+#stage:is([data-scene="voxel/surfaces"], [data-scene="input/canvas"]) canvas { cursor: grab; touch-action: pan-y }
+#stage[data-scene="input/pointer-lock"] canvas { cursor: crosshair; touch-action: pan-y }
+#stage.expanded #viewport canvas { touch-action: none }
+#stage:is([data-scene="voxel/surfaces"], [data-scene="input/canvas"]) canvas:active { cursor: grabbing }
 #stats, .camera-tools button {
   background: #ffffffeb;
   border: 1px solid #ffffffb3;
@@ -61,7 +66,30 @@ body:has(.expanded) { overflow: hidden }
 .camera-tools svg { width: 18px }
 #hint { display: flex; gap: 7px; align-items: center; align-self: center; margin-right: auto; color: #405d7d; font-size: 12px; font-weight: 500 }
 #hint svg { width: 16px }
+#stage:not(.expanded) #hint span, .camera-tools button[hidden],
+[data-play-demo="playing"] svg:last-child, [data-play-demo="paused"] svg:first-child { display: none }
 #stage:not([data-scene="voxel/surfaces"]) :is(#hint, #home), #message:empty, #stats:empty { display: none }
+#stage:not([data-scene="materials/modifiers"]):has(#viewport[data-metrics]:not([data-failed])) {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  & #viewport { grid-area: 1 / 1 / 2 / -1 }
+  & #stats, & .camera-tools {
+    grid-row: 2;
+    position: static;
+    background: white;
+    padding: 8px;
+    align-items: center;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  & #stats { display: flex; flex-wrap: wrap; row-gap: 6px; min-height: 55px }
+  & #stats span { padding: 0 clamp(6px, 1.65cqw, 16px); line-height: 1.4 }
+  & .camera-tools { gap: 6px; padding-left: 0 }
+  & .camera-tools button { background: #f0f4fb; border-color: #e5ecf7; box-shadow: none }
+  & .camera-tools button:hover { color: var(--blue); background: #e4edff }
+}
 .settings { margin-top: 20px; background: white; padding: 17px 23px 23px }
 .settings-header { justify-content: space-between; margin-bottom: 17px }
 .settings-header h2 { font-size: 16px; font-weight: 640; letter-spacing: -.02em }
@@ -88,6 +116,7 @@ body:has(.expanded) { overflow: hidden }
 :where(#controls) input { margin: 0; cursor: pointer; appearance: none; border-radius: 16px }
 :where(#controls) input[type="range"] {
   width: 100%;
+  touch-action: pan-y;
   height: 16px;
   background: linear-gradient(to right, var(--blue) var(--progress), #e8edf4 var(--progress)) left center / 100% 5px no-repeat;
 }
@@ -111,11 +140,8 @@ body:has(.expanded) { overflow: hidden }
   #stats { top: 12px; left: 12px; padding: 7px 0 }
   #stats span { flex-direction: column; gap: 0; font-size: 11px; padding: 0 10px }
 }
-@container (max-width: 680px) {
-  :is([data-scene="voxel/surfaces"], [data-scene="voxel/sections"]) #viewport { top: 55px; bottom: 28px }
-  :is([data-scene="webgpu/uniform-block"], [data-scene="webgpu/texture-bindings"]) #viewport { top: 58px; bottom: 38px }
-  :is([data-scene="geometry/loft"], [data-scene="three/sky-harmonics"]) #viewport { top: 16px }
-}
+@container (max-width: 630px) { #stage .camera-tools #hint { display: none } }
 @container (max-width: 320px) {
-  #stats span { padding: 0 7px }
+  #stage #stats span { font-size: 10px }
+  #stage .camera-tools button { width: 34px; height: 34px }
 }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { checkPausedControls, checkPreviewSize, checkVoxelScroll } from './test-preview.mjs'
 import { dragCamera, observeAudio, playClip } from './test-input.mjs'
 import catalog from '../../agents.json' with { type: 'json' }
 
@@ -106,18 +107,22 @@ export async function checkExamples(browser, url, observeDevice) {
       assert.equal(await canvas.getAttribute('data-backend'), 'webgl2', id)
       assert.equal(await canvas.evaluate(el => el.getContext('webgl2').getError()), 0, id)
     }
-    if (id === 'three/shader-feature') {
-      const before = await canvas.screenshot()
-      await page.getByRole('switch', { name: 'Enamel stripes' }).click()
-      assert.ok(!before.equals(await canvas.screenshot()), 'Shader toggle changed no pixels')
-    }
+    await checkPausedControls(page, id)
     if (effects.includes(id) || threeGl.includes(id) || studies.includes(id)) await checkControl(page, id)
     await page.setViewportSize({ width: 320, height: 740 })
     await page.waitForFunction(() => document.getElementById('viewport').clientWidth < 320)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, id + ' overflows a phone')
+    await checkPreviewSize(page, id)
     assert.deepEqual(await page.evaluate(() => window.gpuErrors), [], id)
     assert.deepEqual(errors, [], id)
   }
+  await page.setViewportSize({ width: 320, height: 640 })
+  for (const path of ['snippets/voxel/surfaces/', 'demos/#voxel/surfaces']) {
+    await page.goto(url + path)
+    await page.waitForSelector('#viewport[data-ready]')
+    await checkVoxelScroll(page)
+  }
+  await page.setViewportSize({ width: 1360, height: 990 })
   for (const id of ['webgl/program', 'webgl/multisample', 'webgl/batches', 'voxel/webgl-sections', ...threeGl]) {
     await page.goto(url + 'snippets/' + id + '/')
     await page.waitForSelector('#viewport[data-ready]')

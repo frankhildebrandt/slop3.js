@@ -1,6 +1,7 @@
 import { roundedBox } from 'slop3.js/geometry/rounded-box'
 import type { DemoContext } from '../context.js'
 import { drawing } from '../drawing.js'
+import { studio } from '../studio.js'
 import { drawSections } from './section-mesh.js'
 
 /** Color the six UV islands separately so the bevels remain easy to inspect. */
@@ -25,7 +26,8 @@ export default function rounded({ canvas, frame, slider, toggle, stats }: DemoCo
     previous = key
     const mesh = build(radius(), segments())
     const ctx = drawing(canvas, 500, 400)
+    studio(ctx)
     drawSections(ctx, mesh, [224, 224, 194, 194, 214, 214], wire(), yaw() * Math.PI / 180)
     stats({ Radius: radius(), Vertices: mesh.points.length / 3, Triangles: mesh.triangles.length / 4 })
-  })
+  }, 'on-demand')
 }

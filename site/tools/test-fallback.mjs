@@ -17,6 +17,8 @@ export async function checkFallback(browser, url, observeDevice, reference) {
   }
   assert.equal(await page.locator('[data-renderer] [role=status]').innerText(), 'WebGL 2 · Auto')
   await checkLandscapes(page, 'webgl2', reference)
+  const contexts = await page.evaluate(() => window.glScenes.length)
+  assert.ok(contexts > 0 && contexts < 10, 'Reuse gallery canvases across chapters, created ' + contexts)
   const ocean = page.locator('[data-track="ocean"]')
   await ocean.scrollIntoViewIfNeeded()
   const canvas = ocean.locator('canvas[data-ready]')

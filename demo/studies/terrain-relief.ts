@@ -3,7 +3,11 @@ import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
 import { fitDiagram } from '../core/light-drawing.js'
 import { gem } from './blocks.js'
-import { grid, trace, samples } from './scales.js'
+import { samples } from './scales.js'
+import { alpine, trail } from './alpine.js'
+import { paint } from './paint.js'
+import { bedrock } from './geology.js'
+import type { Point } from '../drawing.js'
 
 export default function preview(demo: DemoContext) {
   const stepInput = demo.slider('Step height', 2, 12, 7)
@@ -11,14 +15,16 @@ export default function preview(demo: DemoContext) {
   still(demo, [stepInput, gainInput], (ctx, step, gain) => {
     fitDiagram(ctx)
     const land = profile(step, gain)
-    grid(ctx)
-    land.forEach(({ terraces, cover }, i) => {
-      const h = terraces * 7
-      ctx.fillStyle = cover > .63 ? '#ad705e' : '#604577'
-      ctx.fillRect(i * 3.8 - 243, 123 - h, 4.1, h)
-    })
-    trace(ctx, samples(land.map(v => v.height), 123, 7), gem[4])
-    trace(ctx, samples(land.map(v => v.terraces), 123, 7), gem[3])
+    alpine(ctx, true)
+    const surface = samples(land.map(v => v.height), 123, 7)
+    const steps = samples(land.map(v => v.terraces), 123, 7)
+    const rim: Point[] = []
+    steps.forEach(([x, y], i) => rim.push([x, y], [steps[i + 1]?.[0] ?? x, y]))
+    bedrock(ctx, rim)
+    paint(ctx, [...rim, ...surface.slice().reverse()], '#ffce747a')
+    trail(ctx, rim, gem[3])
+    ctx.setLineDash([6, 4])
+    trail(ctx, surface, gem[4])
     demo.stats({ Columns: land.length, Floor: Math.min(...land.map(s => s.height)).toFixed(2) })
   })
 }

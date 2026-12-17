@@ -1,13 +1,12 @@
 import { trail } from '../../examples/geometry-path.js'
 import type { DemoContext } from '../context.js'
-import { belowStats, still } from '../still.js'
+import { still } from '../still.js'
 import { marker, stroke } from './route-drawing.js'
 
 export default function pathDemo(demo: DemoContext) {
   const bend = demo.slider('Bend', -144, 145, 110), steps = demo.slider('Intervals', 5, 38, 17)
   const position = demo.slider('Distance %', 0, 100, 62)
   still(demo, [bend, steps, position], (ctx, y, count, percent) => {
-    belowStats(ctx)
     const { points, path, markers } = trail(y, count)
     const here = path.at(percent * path.length / 100)
     stroke(ctx, [...points], 24, '#0d1b39')

@@ -1,10 +1,10 @@
 import { vault } from '../../examples/physics-ledge.js'
 import type { DemoContext } from '../context.js'
 import { still } from '../still.js'
-import { fitDiagram, glow } from '../core/light-drawing.js'
-import { marker } from '../core/route-drawing.js'
-import { gem } from './blocks.js'
-import { plate, trace } from './scales.js'
+import { fitDiagram } from '../core/light-drawing.js'
+import { hangar, platform } from './hangar.js'
+import { robot } from './robot.js'
+import { trace } from './scales.js'
 import type { Point } from '../drawing.js'
 
 export default function preview(demo: DemoContext) {
@@ -13,19 +13,17 @@ export default function preview(demo: DemoContext) {
   still(demo, [timeInput, heightInput], (ctx, time, height) => {
     fitDiagram(ctx)
     const pose = vault(height, time)
-    const y = 114 - height * 105
-    plate(ctx, -247, 114, 494, 25, gem[0])
-    plate(ctx, -58, y, 305, 116 - y, gem[2])
-    plate(ctx, -58, y, 305, 6, gem[6])
+    hangar(ctx)
+    platform(ctx, -640, 118, 1280)
+    platform(ctx, -58, 118 - height * 105, 710)
+    const x = (horizontal: number) => (horizontal - 1) * 280 - 58
     const path: Point[] = []
     for (let i = 0; i <= 42; i++) {
       const p = vault(height, i / 100)
-      if (p) path.push([p.horizontal * 280 - 355, 93 - p.y * 105])
+      if (p) path.push([x(p.horizontal), 86 - p.y * 105])
     }
-    trace(ctx, path, gem[5])
-    const point: Point = pose ? [pose.horizontal * 280 - 355, 93 - pose.y * 105] : [-130, 93]
-    marker(ctx, point, 16, pose ? gem[1] : gem[3])
-    glow(ctx, point, 32, pose ? gem[1] : gem[3])
+    trace(ctx, path, '#adefff')
+    robot(ctx, x(pose?.horizontal ?? .8), 118 - (pose?.y ?? 0) * 105, 64, !pose)
     demo.stats({ Move: !pose ? 'Unavailable' : pose.finished ? 'Landed' : 'Climbing', Height: pose?.y.toFixed(2) ?? 0 })
   })
 }

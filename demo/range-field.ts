@@ -1,3 +1,5 @@
+import { rangeTouch } from './range-touch.js'
+
 export function rangeField(label: string, min: number, max: number, initial: number, step = 1) {
   const field = document.createElement('label')
   const input = document.createElement('input')
@@ -14,6 +16,7 @@ export function rangeField(label: string, min: number, max: number, initial: num
     const progress = min === max ? 0 : (input.valueAsNumber - min) / (max - min)
     input.style.setProperty('--progress', `${100 * progress}%`)
   }
+  rangeTouch(input)
   input.oninput = update
   update()
   field.append(label, value, input)
