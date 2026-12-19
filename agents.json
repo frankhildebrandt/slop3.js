@@ -234,6 +234,22 @@
       "example": "examples/audio-chimes.ts"
     },
     {
+      "import": "slop3.js/audio/fft",
+      "exports": ["RealFft"],
+      "task": "Transform real samples into frequency bins with a reusable, allocation-free FFT.",
+      "requires": [],
+      "contract": "Construct once per power-of-two size. transform takes exactly that many mono samples and overwrites real and imaginary, bins 0 to size/2 at bin*sampleRate/size hertz. Values are unscaled. Multiply magnitude by 2/size for the amplitude of a sine between the first and last bin. Window signals that do not repeat within the frame.",
+      "example": "examples/audio-fft.ts"
+    },
+    {
+      "import": "slop3.js/audio/spectrum-curve",
+      "exports": ["SpectrumCurve"],
+      "task": "Turn PCM around a playback position into a logarithmic frequency curve from 0 to 1.",
+      "requires": [],
+      "contract": "Construct one analyzer per sample rate and settings. Pass mono Float32Array PCM and a position in seconds to read. It returns points from low to high notes in an array reused by the next call. Copy it to keep it or before transferring it from a worker. Missing samples and notes above half the sample rate read as silence. Increase size to separate low notes.",
+      "example": "examples/audio-spectrum-curve.ts"
+    },
+    {
       "import": "slop3.js/simulation/step",
       "exports": ["FixedStep"],
       "task": "Advance fixed simulation ticks with a catch-up cap and interpolated rendering.",
