@@ -18,7 +18,7 @@ const titles: Record<string, string> = {
   'render/pacing': 'Frame Pacing', 'animation/interpolation': 'Interpolation',
   'input/canvas': 'Canvas Controls', 'input/hold': 'Hold to Trigger', 'input/look': 'Camera Look',
   'audio/files': 'Audio Files', 'audio/textures': 'Sound Textures', 'audio/partials': 'Harmonic Partials',
-  'audio/ambient': 'Ambient Loops', 'simulation/work': 'Work Queue', 'simulation/step': 'Time Step',
+  'audio/ambient': 'Ambient Loops', 'audio/fft': 'Fourier Transform', 'simulation/work': 'Work Queue', 'simulation/step': 'Time Step',
   'simulation/traffic': 'Network Traffic', 'simulation/balance': 'Currency Balance',
   'simulation/selection': 'Sound Variations', 'physics/cells': 'Cell Contacts', 'physics/sweep': 'Axis Sweep',
   'navigation/lines': 'Map Lines', 'post/temporal-aa': 'Temporal AA', 'three/framebuffer-fxaa': 'Framebuffer FXAA',

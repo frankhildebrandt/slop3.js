@@ -89,7 +89,7 @@ async function measure(path, symbols, excludedFunctions = []) {
   }
   if (/^(physics|input|navigation|simulation|audio)\//.test(subpath)) {
     assert.ok(gzipSync(chunk.code).length <= 2500, subpath + ' exceeded its compressed size budget')
-    const helpers = ['materials/hash.js', 'animation/interpolation.js', 'navigation/course.js', 'audio/signal.js']
+    const helpers = ['materials/hash.js', 'animation/interpolation.js', 'navigation/course.js', 'audio/signal.js', 'audio/fft.js']
     assert.ok(files.every(file => file === subpath + '.js' || helpers.includes(file)), files.join(', '))
   }
   if (subpath === 'three/capture') {

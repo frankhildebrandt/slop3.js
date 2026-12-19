@@ -27,7 +27,7 @@ Feed a synchronous clearance test to `physics/sweep` and use `physics/cells` for
 
 For a finite water simulation, map cells with `voxel/lattice`, let `voxel/liquid` wake nearby cells on writes and reserve free capacity using `voxel/displacement` before placing a block. Choose world limits and source rules in the consumer.
 
-Use `audio/signal` and `audio/partials` for CPU synthesis. Start Web Audio only after a gesture. Use `audio/mixer` for buses and `audio/samples` for overlapping clips. Namespace versioned caches in `audio/files` per application. Feed actual movement to `audio/footfalls` so walls suppress steps.
+Use `audio/signal` and `audio/partials` for CPU synthesis. Keep one `audio/spectrum-curve` per sample rate to visualize PCM around a playback position and copy its result before the next read. Use `audio/fft` for custom analysis. Start Web Audio only after a gesture. Use `audio/mixer` for buses and `audio/samples` for overlapping clips. Namespace versioned caches in `audio/files` per application. Feed actual movement to `audio/footfalls` so walls suppress steps.
 
 For Three.js, choose `post/webgpu-*` nodes for a `three/fullscreen-passes` chain or a dedicated WebGL 2 pass for a WebGL renderer. Keep depth, exposure and history local to the camera. Reset temporal state on cuts. Convert linear HDR to display color once. Dispose passes before releasing their inputs.
 

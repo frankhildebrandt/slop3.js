@@ -319,6 +319,8 @@
     "./audio/footfalls": "./dist/audio/footfalls.js",
     "./audio/cues": "./dist/audio/cues.js",
     "./audio/chimes": "./dist/audio/chimes.js",
+    "./audio/fft": "./dist/audio/fft.js",
+    "./audio/spectrum-curve": "./dist/audio/spectrum-curve.js",
     "./simulation/step": { "slop3-source": "./src/simulation/step.ts", "default": "./dist/simulation/step.js" },
     "./simulation/prediction": { "slop3-source": "./src/simulation/prediction.ts", "default": "./dist/simulation/prediction.js" },
     "./simulation/snapshots": { "slop3-source": "./src/simulation/snapshots.ts", "default": "./dist/simulation/snapshots.js" },

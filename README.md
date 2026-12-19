@@ -169,6 +169,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Fade a lazy looping sound layer and smooth its low-pass cutoff | `slop3.js/audio/ambient` | [AmbientLoop](examples/audio-ambient.ts) |
 | Scatter synthesized stereo chimes on a musical scale at a frame-independent rate | `slop3.js/audio/chimes` | [ChimeCloud](examples/audio-chimes.ts) |
 | Resolve and play one music cue per group with cancellation, pause and cooldown | `slop3.js/audio/cues` | [CuePlayer](examples/audio-cues.ts) |
+| Transform real samples into frequency bins with a reusable, allocation-free FFT | `slop3.js/audio/fft` | [RealFft](examples/audio-fft.ts) |
 | Cache compressed sample bytes by version with an HTTP fallback | `slop3.js/audio/files` | [SampleFiles](examples/audio-files.ts) |
 | Emit footsteps, splashes, landings and climbing cues from measured travel | `slop3.js/audio/footfalls` | [FootfallClock](examples/audio-footfalls.ts) |
 | Mix named Web Audio channels with independent world and menu routes | `slop3.js/audio/mixer` | [AudioMixer](examples/audio-mixer.ts) |
@@ -176,6 +177,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Prefetch compressed samples, serialize decodes and limit concurrent Web Audio voices | `slop3.js/audio/samples` | [SampleBank](examples/audio-samples.ts) |
 | Generate seeded sound, smooth noise and synthesize continuous pitch sweeps | `slop3.js/audio/signal` | [generator, monoBuffer, normalize](examples/audio-signal.ts) |
 | Compute distance falloff and stereo pan for a Y-up listener | `slop3.js/audio/spatial` | [stereoField](examples/audio-spatial.ts) |
+| Turn PCM around a playback position into a logarithmic frequency curve from 0 to 1 | `slop3.js/audio/spectrum-curve` | [SpectrumCurve](examples/audio-spectrum-curve.ts) |
 | Build percussive impacts, fine crackle and short granular taps without sample files | `slop3.js/audio/textures` | [crackle, granularTap, impact](examples/audio-textures.ts) |
 | Smooth camera height over stairs, airborne motion and landings between simulation ticks | `slop3.js/camera/step-pose` | [StepPose](examples/camera-step-pose.ts) |
 | Sample suspended rope spans and semicircular terminal turns | `slop3.js/geometry/cable` | [cablePoint, spanPoint, terminalRopePoint](examples/geometry-cable.ts) |
@@ -597,6 +599,8 @@ For shared server and client code, the package exposes TypeScript sources for po
 ## Add sound
 
 [Generate PCM](examples/audio-signal.ts) and [calculate pan](examples/audio-spatial.ts) without a browser. Create or resume an AudioContext after a user gesture. Connect a [mixer](examples/audio-mixer.ts) to its destination. A [sample bank](examples/audio-samples.ts) deduplicates reads and serializes decoding. [Sample files](examples/audio-files.ts) can cache compressed clips across page loads with a project-specific cache prefix and a version. Keep track URLs, volume policy and the choice of effects in the caller. Stop ambient loops and dispose the mixer before closing the context.
+
+To visualize a decoded recording, create one [spectrum curve](examples/audio-spectrum-curve.ts) per sample rate and read it with `getChannelData(0)` and the playback position in seconds. It needs no AudioContext and also runs in a worker. The curve covers 45 to 3800 Hz by default, adds 3 dB per octave and maps -66 dB to 0. Raise `size` from 1024 to 2048 or 4096 when low notes blur together. Use the [FFT](examples/audio-fft.ts) directly for your own measurements.
 
 ## Compose a camera pass
 
