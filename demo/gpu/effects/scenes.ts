@@ -629,6 +629,16 @@ export const scenes: Record<string, Scene> = {
     ],
     load: () => import('../../gl/relay.js'),
   },
+  harbour: {
+    language: 'glsl', title: 'Harbour watch', start: 5.26,
+    dials: [
+      { label: 'Scan lines', value: 47, module: 'webgl/crt-raster' },
+      { label: 'Vertical size', value: 98 },
+      { label: 'Range', value: 37 },
+      { label: 'Decay rate', value: 61 },
+    ],
+    load: () => import('../../gl/harbour.js'),
+  },
   resonance: {
     language: 'glsl', title: 'Prismatic current', start: 3.09,
     dials: [

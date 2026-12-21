@@ -610,6 +610,14 @@
       "example": "examples/animation-wingbeat.ts"
     },
     {
+      "import": "slop3.js/animation/crt-power",
+      "exports": ["crtPower"],
+      "task": "Collapse a CRT picture to a phosphor line and a fading dot, or run the transition in reverse.",
+      "requires": [],
+      "contract": "Pass finite shutdown progress from 0 (on) to 1 (off). Values outside this range hold the endpoints. Multiply the original width and height by the returned factors, keeping the picture centered. Apply picture to the live image and glow to a separate luminous raster. Skip drawing at zero size. Animate from 1 to 0 for power-on. The caller owns the clock and display.",
+      "example": "examples/animation-crt-power.ts"
+    },
+    {
       "import": "slop3.js/animation/chassis",
       "exports": ["chassisPose"],
       "task": "Fit a vehicle body to four ground heights and separate diagonal wheel travel.",
@@ -1952,6 +1960,14 @@
       "requires": ["WebGL 2 context"],
       "contract": "GLSL ES 3.00 with highp float. Pass s3SoapFilm a nonzero front-face normal, a nonzero direction toward the eye in the same space, a linear tint and a phase in radians. Composite its linear RGB with straight alpha before display conversion. Bright glints can exceed one.",
       "example": "examples/webgl-soap-film.ts"
+    },
+    {
+      "import": "slop3.js/webgl/crt-raster",
+      "exports": ["crtRasterGlsl"],
+      "task": "Shade a CRT with filtered scan lines, a rolling band and a phosphor afterglow.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Pack width, height, picture and glow from animation/crt-power into a vec4, or use (1,1,1,0) for a live screen. Sample a clamped linear image at s3CrtUv(screenUv, power.xy). Pass that RGB, the original screen UV, power, linear phosphor tint, positive row count and seconds to s3CrtRaster. Call in uniform control flow for derivatives. Output is linear RGB and can exceed one. The caller owns the texture, time and color conversion.",
+      "example": "examples/webgl-crt-raster.ts"
     },
     {
       "import": "slop3.js/webgl/signal-tear",

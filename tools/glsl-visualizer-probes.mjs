@@ -2,6 +2,13 @@
 export const visualizer = [
   ['s3InkPrint(strip,vec2(.5),vec2(0.),vec2(2.,0.),0.)', [1, 1, 1]],
   ['s3InkPrint(strip,vec2(.5),vec2(0.),vec2(2.,0.),1.)', [.415, 0, 0]],
+  ['vec3(s3CrtUv(vec2(.5),vec2(0.)),1.)', [.5, .5, 1]],
+  ['vec3(s3CrtUv(vec2(.75,.625),vec2(.5,.25)),1.)', [1, 1, 1]],
+  ['s3CrtRaster(vec3(1.),vec2(.5),vec4(1.,1.,1.,0.),vec3(1.),100.,0.)', [1, 1, 1]],
+  ['s3CrtRaster(vec3(1.),vec2(.5),vec4(0.),vec3(1.),100.,0.)', [0, 0, 0]],
+  ['s3CrtRaster(vec3(0.),vec2(.5),vec4(.02,.02,0.,1.),vec3(.5,1.,.75),100.,0.)', [.775, 1.55, 1.1625]],
+  ['s3CrtRaster(vec3(1.),vec2(.5,.125),vec4(1.,.1,1.,0.),vec3(1.),100.,0.)', [0, 0, 0]],
+  ['s3CrtRaster(vec3(1.),vec2(.5),vec4(1.,1.,1.,0.),vec3(1.),4.5,0.)', [1.135, 1.135, 1.135]],
   ['s3SignalTear(strip,vec2(.5),4.,63.,0.)', [1, 1, 1]],
   ['s3SignalTear(strip,vec2(.66,.5),0.,1.,1.)', [0, 1, 1]],
   ['vec3(s3SignalOffset(.1,4.2,1.,1.),s3SignalOffset(.7,4.9,1.,1.),s3SignalOffset(.1,2.,1.,1.))',

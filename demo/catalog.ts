@@ -36,6 +36,7 @@ function study(id: string, group: Entry['group'], icon: Icon, load: Entry['load'
 export const demos: Entry[] = [
   study('animation/chassis', 'Core', 'temporal', () => import('./studies/animation-chassis.js')),
   study('animation/cruise', 'Core', 'temporal', () => import('./studies/animation-cruise.js')),
+  study('animation/crt-power', 'Core', 'temporal', () => import('./studies/animation-crt-power.js')),
   study('animation/cue-track', 'Core', 'temporal', () => import('./studies/animation-cue-track.js')),
   study('animation/indexed-spin', 'Core', 'temporal', () => import('./studies/animation-indexed-spin.js')),
   study('animation/interpolation', 'Core', 'temporal', () => import('./studies/animation-interpolation.js')),
@@ -910,6 +911,7 @@ export const demos: Entry[] = [
   webgl('color-balance', 'ramp', 'sugar'),
   webgl('sharpen', 'relief', 'sugar'),
   webgl('ink-print', 'texture', 'relay'),
+  webgl('crt-raster', 'texture', 'harbour'),
   webgl('signal-tear', 'warp', 'relay'),
   webgl('spectral-tunnel', 'wave', 'resonance'),
   webgl('soap-film', 'optics', 'resonance'),
