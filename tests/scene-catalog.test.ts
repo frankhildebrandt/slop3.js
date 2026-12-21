@@ -7,7 +7,7 @@ test('all scene controls point to public examples and every preview override has
   const linked = new Set<string>()
   const controls = new Set<string>()
   const all = Object.values(scenes)
-  expect(all.filter(scene => scene.language === 'glsl')).toHaveLength(24)
+  expect(all.filter(scene => scene.language === 'glsl')).toHaveLength(25)
   expect(all.filter(scene => scene.language !== 'glsl')).toHaveLength(57)
   for (const scene of all) {
     const defaults = initial(scene)
@@ -43,6 +43,7 @@ test('all scene controls point to public examples and every preview override has
     expect(hasRendererChoice(recipe(demo)), id).toBe(false)
     expect(demo.load, id).toBeTypeOf('function')
   }
-  expect(linked.size).toEqual(276)
+  expect(linked.has('webgl/crt-raster')).toBe(true)
+  expect(linked.size).toEqual(277)
   for (const key of Object.keys(previewValues)) expect(controls.has(key), key).toBe(true)
 })

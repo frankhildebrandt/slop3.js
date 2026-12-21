@@ -39,6 +39,8 @@ Use `animation/tape-reels` for two equal hubs winding a strip. Supply the fracti
 
 Sample `animation/wingbeat` at one cycle count across all joints. Change the span fraction along the wing and mirror the finished positions for the opposite side. Zero strength gives a flat wing.
 
+Drive `animation/crt-power` from zero to one for shutdown and in reverse for startup. Keep the live picture and its afterglow on separate layers, both centered on the screen.
+
 For a four-wheel rig, pass the ground heights at the front left, front right, rear left and rear right to `animation/chassis`. Apply roll about Z before pitch about X. Handle wheel contact, clearance and damping in the caller.
 
 For planned steps, use one `animation/step-track` per foot. Supply the takeoff and landing in seconds, then sample both tracks at the same time. For a repeating gait, use `animation/stride`.
@@ -125,13 +127,15 @@ Start with `slop3 show render/backend`. Keep the scene and quality settings comm
 
 For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL, GLSL or pass order.
 
-All 81 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
+All 82 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
 
 Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
 
 ## Compose WebGL 2 effects
 
 Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions, ink print, bolt, wet ground or rain impacts, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
+
+For `webgl/crt-raster`, pack the four channels from `animation/crt-power` into one uniform. Sample the source at the compressed coordinates, then shade with the original screen coordinates so the scan lines stay fixed to the glass.
 
 For a music visual, drive `webgl/spectral-tunnel` with a band per ring and blend `webgl/soap-film` in linear light. Use `webgl/ink-print` on a display RGB texture. Give `webgl/signal-tear` a source frame number so re-rendering a frame preserves the same offsets.
 

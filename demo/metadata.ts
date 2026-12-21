@@ -13,6 +13,7 @@ export function hasRendererChoice(recipe: { requires: readonly string[], exports
 }
 
 const titles: Record<string, string> = {
+  'animation/crt-power': 'CRT Power', 'webgl/crt-raster': 'CRT Raster',
   'post/hdr-repair': 'HDR Repair', 'post/webgpu-atmosphere': 'WebGPU Atmosphere',
   'geometry/drape': 'Decal Projection', 'three/canvas-sprite': 'Canvas Label',
   'render/pacing': 'Frame Pacing', 'animation/interpolation': 'Interpolation',

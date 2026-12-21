@@ -213,6 +213,7 @@ for (const item of modules) {
     if (path === 'animation/step-track') expected.push('animation/interpolation.js')
     assert.deepEqual(files.toSorted(), expected.sort())
   }
+  if (path === 'animation/crt-power') assert.deepEqual(files.toSorted(), [path + '.js', 'animation/interpolation.js'])
   if (path === 'animation/paper-flight') assert.deepEqual(files.toSorted(), ['animation/interpolation.js', path + '.js'])
   if (item.import === 'slop3.js/geometry/rounded-box') assert.deepEqual(files, ['geometry/rounded-box.js'])
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
