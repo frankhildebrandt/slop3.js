@@ -29,6 +29,16 @@ For a finite water simulation, map cells with `voxel/lattice`, let `voxel/liquid
 
 Use `audio/signal` and `audio/partials` for CPU synthesis. Keep one `audio/spectrum-curve` per sample rate to visualize PCM around a playback position and copy its result before the next read. Use `audio/fft` for custom analysis. Start Web Audio only after a gesture. Use `audio/mixer` for buses and `audio/samples` for overlapping clips. Namespace versioned caches in `audio/files` per application. Feed actual movement to `audio/footfalls` so walls suppress steps.
 
+For music-driven animation, collect `audio/spectrum-track` curves at a fixed frame rate before rendering. It copies each frame. Keep beat markers in the application and map them with `audio/beat-grid`. Sample `animation/indexed-spin` in seconds for synchronized reels. Keep a flat XYZ buffer for `geometry/page-curl` and write each pose into a separate buffer.
+
+Use `animation/tape-reels` for two equal hubs winding a strip. Supply the fraction of length transferred, choose the winding direction for each shaft and use travel for guide rollers.
+
+Sample `animation/wingbeat` at one cycle count across all joints. Change the span fraction along the wing and mirror the finished positions for the opposite side. Zero strength gives a flat wing.
+
+For a four-wheel rig, pass the ground heights at the front left, front right, rear left and rear right to `animation/chassis`. Apply roll about Z before pitch about X. Handle wheel contact, clearance and damping in the caller.
+
+For planned steps, use one `animation/step-track` per foot. Supply the takeoff and landing in seconds, then sample both tracks at the same time. For a repeating gait, use `animation/stride`.
+
 For Three.js, choose `post/webgpu-*` nodes for a `three/fullscreen-passes` chain or a dedicated WebGL 2 pass for a WebGL renderer. Keep depth, exposure and history local to the camera. Reset temporal state on cuts. Convert linear HDR to display color once. Dispose passes before releasing their inputs.
 
 Portable exports offer the optional `slop3-source` condition for TypeScript source analysis without DOM or Node globals. Include the transitive sources in the package and run the portable test before adding an export to this group. Use the default compiled ESM in normal builds.
@@ -96,6 +106,8 @@ Use `geometry/clip` for convex cuts and `geometry/subdivide` for bounded refinem
 For textured rings use `geometry/tube`. Pass the returned seam pairs, linear colors and four influences per vertex to `three/skin-geometry`. Call `bindSkeleton` from `three/skeleton` once per new mesh. Pass absolute mesh-local centers and list parents first. Refresh only exclusively owned skeletons when reusing pooled meshes.
 
 ## Build a painted mesh
+
+Use `geometry/iris` for a camera diaphragm. Supply an opening as a radius fraction. Reuse indices across partial openings for a fixed blade count and refresh them when entering or leaving a fully closed or open pose.
 
 For a template from `geometry/loft` or `geometry/sweep`, pass linear swatches to `geometry/sculpt`. Add `surfaceCavity` from `geometry/cavity` only when needed. Supply stride 4 when sampling a palette mesh directly. Import individual factories from `materials/finishes` and share each baked tile. `three/detail-textures` creates two maps backed by the caller’s bytes.
 

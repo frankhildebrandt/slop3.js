@@ -196,6 +196,12 @@ for (const item of modules) {
   }
   if (effect === 'ocean-waves') assert.deepEqual(files.sort(), ['webgpu/ocean-waves.js', 'webgpu/swell.js'])
   if (item.import === 'slop3.js/animation/spring') assert.deepEqual(files, ['animation/spring.js'])
+  if (path === 'geometry/iris') assert.deepEqual(files, [path + '.js'])
+  if (path === 'animation/tape-reels') assert.deepEqual(files, [path + '.js'])
+  if (path === 'animation/wingbeat') assert.deepEqual(files, [path + '.js'])
+  if (path === 'animation/indexed-spin') assert.deepEqual(files.toSorted(), [path + '.js', 'animation/spring.js'])
+  if (path === 'animation/step-track') assert.deepEqual(files.toSorted(), ['animation/interpolation.js', path + '.js'])
+  if (['animation/chassis', 'geometry/page-curl', 'audio/beat-grid', 'audio/spectrum-track'].includes(path)) assert.deepEqual(files, [path + '.js'])
   if (item.import === 'slop3.js/geometry/rounded-box') assert.deepEqual(files, ['geometry/rounded-box.js'])
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
   if (path === 'geometry/path' || path === 'animation/stop-cycle') {

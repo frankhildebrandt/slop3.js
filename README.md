@@ -165,8 +165,14 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Task | Import | Example |
 | --- | --- | --- |
 | Match eased departures and arrivals to a constant-speed middle leg | `slop3.js/animation/cruise` | [cruiseSpeed, steadyLeg, travel](examples/animation-cruise.ts) |
+| Spin a dial to scheduled slots, settle with recoil and rejoin the cruise angle | `slop3.js/animation/indexed-spin` | [IndexedSpin](examples/animation-indexed-spin.ts) |
+| Wind a ribbon between reels with changing radii and equal surface travel | `slop3.js/animation/tape-reels` | [tapeReels](examples/animation-tape-reels.ts) |
+| Animate a flexible wing with delayed tip motion and reversing twist | `slop3.js/animation/wingbeat` | [wingbeat](examples/animation-wingbeat.ts) |
+| Tilt a rigid body over four wheel contacts and measure diagonal travel | `slop3.js/animation/chassis` | [chassisPose](examples/animation-chassis.ts) |
+| Choreograph timed foot placements with planted holds, lift and shortest turns | `slop3.js/animation/step-track` | [StepTrack](examples/animation-step-track.ts) |
 | Blend numbers, ease a ramp and interpolate headings across a full turn | `slop3.js/animation/interpolation` | [angleDifference, mix, smooth](examples/animation-interpolation.ts) |
 | Fade a lazy looping sound layer and smooth its low-pass cutoff | `slop3.js/audio/ambient` | [AmbientLoop](examples/audio-ambient.ts) |
+| Map recorded timestamps to musical beats and back across tempo changes | `slop3.js/audio/beat-grid` | [BeatGrid](examples/audio-beat-grid.ts) |
 | Scatter synthesized stereo chimes on a musical scale at a frame-independent rate | `slop3.js/audio/chimes` | [ChimeCloud](examples/audio-chimes.ts) |
 | Resolve and play one music cue per group with cancellation, pause and cooldown | `slop3.js/audio/cues` | [CuePlayer](examples/audio-cues.ts) |
 | Transform real samples into frequency bins with a reusable, allocation-free FFT | `slop3.js/audio/fft` | [RealFft](examples/audio-fft.ts) |
@@ -178,6 +184,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Generate seeded sound, smooth noise and synthesize continuous pitch sweeps | `slop3.js/audio/signal` | [generator, monoBuffer, normalize](examples/audio-signal.ts) |
 | Compute distance falloff and stereo pan for a Y-up listener | `slop3.js/audio/spatial` | [stereoField](examples/audio-spatial.ts) |
 | Turn PCM around a playback position into a logarithmic frequency curve from 0 to 1 | `slop3.js/audio/spectrum-curve` | [SpectrumCurve](examples/audio-spectrum-curve.ts) |
+| Build seekable band envelopes and attack pulses from evenly spaced spectrum curves | `slop3.js/audio/spectrum-track` | [SpectrumTrack](examples/audio-spectrum-track.ts) |
 | Build percussive impacts, fine crackle and short granular taps without sample files | `slop3.js/audio/textures` | [crackle, granularTap, impact](examples/audio-textures.ts) |
 | Smooth camera height over stairs, airborne motion and landings between simulation ticks | `slop3.js/camera/step-pose` | [StepPose](examples/camera-step-pose.ts) |
 | Sample suspended rope spans and semicircular terminal turns | `slop3.js/geometry/cable` | [cablePoint, spanPoint, terminalRopePoint](examples/geometry-cable.ts) |
@@ -189,6 +196,8 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Batch sculpted triangles, plates, boxes and pixel accents by shared finish | `slop3.js/three/sculpt-batch` | [SculptBatch](examples/three-sculpt-batch.ts) |
 | Paint sculpted creases and masked strand highlights on a Three.js standard material | `slop3.js/three/surface-paint` | [paintCreases, withHairSheen](examples/three-surface-paint.ts) |
 | Pick translated boxes and capped vertical cylinders with a sight ray | `slop3.js/geometry/intersections` | [cylinderEntry, intersectBox](examples/geometry-intersections.ts) |
+| Open a camera iris with curved blades on fixed pins | `slop3.js/geometry/iris` | [iris](examples/geometry-iris.ts) |
+| Roll a flat mesh around a moving crease and turn the page back on itself | `slop3.js/geometry/page-curl` | [curlPage](examples/geometry-page-curl.ts) |
 | Keep short presses until a simulation tick, read opposing axes and detect double taps | `slop3.js/input/buttons` | [Buttons, DoubleTap](examples/input-buttons.ts) |
 | Route keyboard, drag, relative mouse and wheel events to a focused game canvas | `slop3.js/input/canvas` | [CanvasControls, isEditableTarget](examples/input-canvas.ts) |
 | Track held interactions with separate progress, repeat pulses and a one-shot blocked hint | `slop3.js/input/hold` | [HoldCycle](examples/input-hold.ts) |
@@ -602,6 +611,20 @@ For shared server and client code, the package exposes TypeScript sources for po
 
 To visualize a decoded recording, create one [spectrum curve](examples/audio-spectrum-curve.ts) per sample rate and read it with `getChannelData(0)` and the playback position in seconds. It needs no AudioContext and also runs in a worker. The curve covers 45 to 3800 Hz by default, adds 3 dB per octave and maps -66 dB to 0. Raise `size` from 1024 to 2048 or 4096 when low notes blur together. Use the [FFT](examples/audio-fft.ts) directly for your own measurements.
 
+## Animate to a recording
+
+Feed each curve directly to a [spectrum track](examples/audio-spectrum-track.ts) at a fixed frame rate. Each push takes a snapshot. Once the recording is complete, read one band per moving part and use positive spectral flux for short accents. Cache the resulting arrays. To jump to frame `i`, use `band[i]` and `hits[i]` without replaying the preceding frames. The levels are relative to the recording, so a constant level throughout a clip produces no motion.
+
+Mark a few known downbeats with [BeatGrid](examples/audio-beat-grid.ts). Use `grid.beatAt(seconds)` for a continuous beat counter and `grid.timeAt(beat)` to plan an [indexed wheel stop](examples/animation-indexed-spin.ts). To turn a poster at a cue, move a [page curl](examples/geometry-page-curl.ts) across a subdivided sheet. Keep the flat positions for seeking backwards.
+
+For a [winding bench](examples/animation-tape-reels.ts), pass the fraction of ribbon transferred to `tapeReels`. The two packs conserve their total cross-sectional area. Turn the shafts by their separate angles and offset surface markings by the returned travel.
+
+For a [flexible wing](examples/animation-wingbeat.ts), pass the same cycle count to each joint and vary the span fraction from zero at the root to one at the tip. Use the local stroke and sweep to advance along equal-length links. Twist each rib about its link. At constant speed, multiply seconds by beats per second. For varying rates, accumulate cycles over time and keep strength separate.
+
+For a four-wheel vehicle, sample the ground under each wheel and pass the heights to [chassisPose](examples/animation-chassis.ts). Add ride height to the returned center height. Use local roll, pitch and heading in that order. On uneven ground the twist term measures the diagonal difference that the suspension has to absorb.
+
+Use one [step track](examples/animation-step-track.ts) per foot for a choreographed sequence. Set the takeoff and landing in seconds and sample the two tracks on the same clock. A pause holds the landing exactly. For a repeating walk cycle driven by distance, use [strideAt](examples/animation-stride.ts).
+
 ## Compose a camera pass
 
 For Three.js r183 on WebGL 2, render a linear HDR frame with depth. Update [FrameView](examples/post-frame-view.ts) after moving the camera. Write each pass into a separate target. Reset [frame history](examples/post-frame-history.ts) on resize or cuts. Convert linear HDR to display color once with [ColorGrade](examples/post-color-grade.ts) and finish with [Present](examples/post-present.ts). On WebGPU, select the [light](examples/post-webgpu-light.ts), [lens](examples/post-webgpu-lens.ts), [grading](examples/post-webgpu-grading.ts) or [temporal](examples/post-webgpu-temporal.ts) nodes for a [fullscreen chain](examples/three-fullscreen-passes.ts). Dispose the chain and all caller-owned targets when a view closes.
@@ -763,6 +786,12 @@ Use `loft` for horizontal elliptical rings, `loftContours` for matching convex o
 By default, `sweep` caps the ends. For a ring or knot, pass at least three stations to `sweep(stations, sides, true)` and omit the repeated endpoint. The final band shares vertices with the first ring and takes its color from the last station.
 
 Keep adjacent sections in order. A ring or station with zero radii retains its vertices and forms a pointed end with some zero-area triangles. For texture coordinates, expand the triangles into XYZ corners and call `boxUvs` from `slop3.js/geometry`. Each face uses its dominant projection plane, so corners at a seam can have different UVs.
+
+### Open a mechanical iris
+
+Call `iris(blades, radius, opening)` from `slop3.js/geometry/iris` with 3 to 64 blades, a positive outer radius and an opening between zero and one. The aperture radius is `radius * opening`. To control clear area instead, take the square root of the desired fraction as in the [camera stop](examples/geometry-iris.ts).
+
+The XY surface faces +Z. Adjacent blades share vertices along circular seams. Use the fourth entry of each triangle as its zero-based blade ID. Keep the same indices while the blade count stays constant and the iris is partially open. Rebuild the index buffer at either endpoint. At zero the fan shares one center vertex. At one both arrays are empty.
 
 ### Cut a surface or fit it to a moving body
 

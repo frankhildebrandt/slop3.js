@@ -21,6 +21,11 @@ const counters = new Map([
 const compactEffects = new Set(['webgl/aurora', 'webgl/lens-ghosts', 'webgpu/fire-particles', 'webgpu/heat-haze'])
 
 const inspect = new Set([
+  'audio/beat-grid', 'audio/spectrum-track', 'animation/indexed-spin', 'geometry/page-curl',
+  'geometry/iris',
+  'animation/step-track', 'animation/chassis',
+  'animation/tape-reels',
+  'animation/wingbeat',
   'input/buttons', 'input/canvas', 'audio/ambient', 'simulation/threat', 'lighting/slots', 'animation/spring',
   'animation/wind-frame', 'webgpu/sky-optics', 'three/sky-probe', 'three/shader-feature', 'three/screen-pass',
   'three/temporal-value', 'webgl/strand-sheen', 'terrain/river', 'geometry/intersections',

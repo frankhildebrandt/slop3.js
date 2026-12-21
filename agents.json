@@ -66,6 +66,22 @@
       "example": "examples/geometry-intersections.ts"
     },
     {
+      "import": "slop3.js/geometry/iris",
+      "exports": ["iris"],
+      "task": "Open a mechanical camera iris with curved blades rotating on fixed pins.",
+      "requires": [],
+      "contract": "Pass 3 to 64 blades, a positive rim radius and an opening in [0,1] measured as a radius fraction. The XY mesh faces +Z. Points are packed XYZ triples. Each triangle stores [a, b, c, blade] with a zero-based blade ID. Reuse indices for a fixed blade count while partially open. The closed fan at zero shares a center point. Both arrays are empty at one.",
+      "example": "examples/geometry-iris.ts"
+    },
+    {
+      "import": "slop3.js/geometry/page-curl",
+      "exports": ["curlPage"],
+      "task": "Roll a flat mesh around a moving crease and turn the page back on itself.",
+      "requires": [],
+      "contract": "Pass flat XYZ positions, an XY point on the crease, a direction into the rolling half and a positive radius. The roll lifts toward +Z. Supply an equally sized output array for reuse. Keep the original positions for the next pose, add enough subdivisions across the bend and recompute normals for lighting. Indices and UVs stay unchanged.",
+      "example": "examples/geometry-page-curl.ts"
+    },
+    {
       "import": "slop3.js/physics/ladder",
       "exports": ["ladderVelocity"],
       "task": "Convert movement to ladder ascent, lateral sliding and detachment.",
@@ -210,6 +226,14 @@
       "example": "examples/audio-ambient.ts"
     },
     {
+      "import": "slop3.js/audio/beat-grid",
+      "exports": ["BeatGrid"],
+      "task": "Map recorded timestamps to musical beats and back across tempo changes.",
+      "requires": [],
+      "contract": "Supply at least two strictly increasing [seconds, beat] pairs. The grid copies them. beatAt returns fractional beats and timeAt returns seconds. Outside the recorded range both use the nearest tempo. Choose anchors from the performance in the caller.",
+      "example": "examples/audio-beat-grid.ts"
+    },
+    {
       "import": "slop3.js/audio/footfalls",
       "exports": ["FootfallClock"],
       "task": "Emit footsteps, splashes, landings and climbing cues from measured travel.",
@@ -248,6 +272,14 @@
       "requires": [],
       "contract": "Construct one analyzer per sample rate and settings. Pass mono Float32Array PCM and a position in seconds to read. It returns points from low to high notes in an array reused by the next call. Copy it to keep it or before transferring it from a worker. Missing samples and notes above half the sample rate read as silence. Increase size to separate low notes.",
       "example": "examples/audio-spectrum-curve.ts"
+    },
+    {
+      "import": "slop3.js/audio/spectrum-track",
+      "exports": ["SpectrumTrack"],
+      "task": "Build seekable band envelopes and attack pulses from evenly spaced spectrum curves.",
+      "requires": [],
+      "contract": "Construct with frames per second. Push one curve of levels in [0,1] per frame. Each push copies its input. After collecting the recording, call band(first, end) for RMS activity over a half-open range or flux() for positive spectral changes. Each call returns an independent Float32Array indexed by frame. The 12th and 97th percentiles set the default range. A steady band produces zero motion. Release is in seconds.",
+      "example": "examples/audio-spectrum-track.ts"
     },
     {
       "import": "slop3.js/simulation/step",
@@ -488,6 +520,46 @@
       "requires": [],
       "contract": "Pass positive distance, speed and duration. SteadyLeg bounds one value given the other. Travel takes normalized time and start and end speeds measured in multiples of the mean leg speed.",
       "example": "examples/animation-cruise.ts"
+    },
+    {
+      "import": "slop3.js/animation/indexed-spin",
+      "exports": ["IndexedSpin"],
+      "task": "Spin a dial to scheduled slots, settle with recoil and rejoin the cruise angle.",
+      "requires": [],
+      "contract": "Supply a slot count, positive radians per second and ordered stops in seconds. Each stop accelerates from start, catches a zero-based slot at stop and settles over the last fraction of a slot. Set recoil to zero to land exactly. Supply resume as [release, end] to return to cruise before another stop. Omit it for a final hold. Call angleAt with absolute seconds for continuous, unwrapped radians.",
+      "example": "examples/animation-indexed-spin.ts"
+    },
+    {
+      "import": "slop3.js/animation/tape-reels",
+      "exports": ["tapeReels"],
+      "task": "Wind a ribbon between reels with changing radii and equal surface travel.",
+      "requires": [],
+      "contract": "Pass a positive hub radius, a larger full radius, total positive turns and the fraction of length transferred in [0,1]. Both reels share the same dimensions. The result gives supplyRadius, takeUpRadius, unwrapped supplyAngle and takeUpAngle in radians from zero, and linear travel in radius units. Choose the rotation signs for your threading. Sample any position directly, including reverse and pauses.",
+      "example": "examples/animation-tape-reels.ts"
+    },
+    {
+      "import": "slop3.js/animation/wingbeat",
+      "exports": ["wingbeat"],
+      "task": "Flex an insect wing with a delayed tip, reversing twist and a figure-eight sweep.",
+      "requires": [],
+      "contract": "Pass a finite cycle count, a root-to-tip span fraction in [0,1] and optional strength in [0,1]. Zero strength lays the wing flat. The root starts at the top of the stroke. Read twist, stroke and sweep in radians. For a right wing along +X and head toward +Y, rotate about X, then -Y, then Z in that order. Mirror the result across X for the left wing. Sample any phase directly, including negative cycles.",
+      "example": "examples/animation-wingbeat.ts"
+    },
+    {
+      "import": "slop3.js/animation/chassis",
+      "exports": ["chassisPose"],
+      "task": "Fit a vehicle body to four ground heights and separate diagonal wheel travel.",
+      "requires": [],
+      "contract": "Pass positive axle track and wheelbase, then [front left, front right, rear left, rear right] heights in the same units. Coordinates are Y up, X right and Z forward. The mean gives the center height. Apply local roll about Z, then pitch about X in radians, before heading. Twist gives the vertical residual at front left and rear right, with opposite signs at the other wheels. The caller owns contact sampling, clearance and damping.",
+      "example": "examples/animation-chassis.ts"
+    },
+    {
+      "import": "slop3.js/animation/step-track",
+      "exports": ["StepTrack"],
+      "task": "Choreograph timed foot placements with planted holds, lift and shortest turns.",
+      "requires": [],
+      "contract": "Create one track per foot. Supply an initial [x, z, yaw] and ordered steps with start, end, to and lift. Use seconds, radians and consistent distances. The track copies its inputs. Non-overlapping steps can share an endpoint. Sample poseAt in any order for XZ position, unwrapped yaw and height above the floor. Keep the pelvis and any leg solver in the caller.",
+      "example": "examples/animation-step-track.ts"
     },
     {
       "import": "slop3.js/voxel/brush",
