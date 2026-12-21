@@ -118,7 +118,7 @@ export async function checkLandscapes(page, api = 'webgpu', reference) {
   }, { id, fraction })
   assert.equal(await count('forge'), 0, 'Offscreen scenes must start lazily')
   const names = await page.locator('[data-track]').evaluateAll(items => items.map(item => item.dataset.track))
-  assert.equal(names.length, 79)
+  assert.equal(names.length, 81)
   assert.equal(await page.locator('[data-chapter]').evaluateAll(items => items.every(
     item => getComputedStyle(item).position !== 'sticky')), true, 'Reduced motion must skip sticky scrolling')
   const style = await page.addStyleTag({ content: '[data-chapter] figcaption { opacity: 0 }' })

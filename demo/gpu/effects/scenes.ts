@@ -619,6 +619,26 @@ export const scenes: Record<string, Scene> = {
     ],
     load: () => import('../../gl/paperboat.js'),
   },
+  relay: {
+    language: 'glsl', title: 'Last transmission', start: 2.15,
+    dials: [
+      { label: 'Ink pressure', value: 76, module: 'webgl/ink-print' },
+      { label: 'Interference', value: 12, module: 'webgl/signal-tear' },
+      { label: 'Dish tilt', value: 52 },
+      { label: 'Sun height', value: 63 },
+    ],
+    load: () => import('../../gl/relay.js'),
+  },
+  resonance: {
+    language: 'glsl', title: 'Prismatic current', start: 3.09,
+    dials: [
+      { label: 'Spectrum', value: 61, module: 'webgl/spectral-tunnel' },
+      { label: 'Soap film', value: 85, module: 'webgl/soap-film' },
+      { label: 'Twist', value: 39 },
+      { label: 'Hue', value: 42 },
+    ],
+    load: () => import('../../gl/resonance.js'),
+  },
   sugar: {
     language: 'glsl', title: 'Candy chrome', start: 6.4,
     dials: [
@@ -876,6 +896,10 @@ export const previewValues: Record<string, Record<number, number>> = {
   'webgl/auto-exposure': { 2: 76 },
   'webgl/view-depth': { 0: 85, 1: 25 },
   'webgl/motion-blur': { 1: 95, 3: 88 },
+  'webgl/signal-tear': { 0: 34, 1: 67 },
+  'webgl/ink-print': { 0: 89, 1: 3 },
+  'webgl/soap-film': { 1: 94 },
+  'webgl/spectral-tunnel': { 0: 88, 1: 24, 2: 63 },
   'webgl/temporal-resolve': { 1: 5, 2: 100 },
   'webgl/depth-normals': { 0: 100, 3: 32 },
   'webgl/terrain-shadows': { 0: 88, 1: 20 },

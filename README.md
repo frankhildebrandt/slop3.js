@@ -60,9 +60,9 @@ Run `npm run check:site` to type-check the site, build it and verify every snipp
 
 ### Animate and rebuild the illustrations
 
-The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the ten family illustrations and all 79 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. Distant chapters release their graphics resources as you scroll and preserve their camera, clock and controls. WebGL cards also release their contexts. The site rebuilds visible views on context restore.
+The [landing page scenes](site/src/showcase/) use slop3.js geometry, voxel surfaces, procedural textures, WebGL 2 and native WebGPU. The cube has 27 independent parts. Drag it or use the arrow keys to rotate, press Home to reset and switch between Solid, Exploded and Blueprint. The [hero background](site/src/showcase/backdrop.ts) uses the [ocean wave phases](src/webgpu/ocean-waves.ts) to displace a grid of triangle strips on the same device as the cube. Scrolling shifts the wave phase. Pause controls cover the background, the cube, the ten family illustrations and all 81 scenes. Reduced motion starts paused. Scenes load on approach and stop drawing outside the viewport. All scenes share one WebGPU device with the hero and models in Performance mode. All run on WebGL 2 in Fallback. Distant chapters release their graphics resources as you scroll and preserve their camera, clock and controls. WebGL cards also release their contexts. The site rebuilds visible views on context restore.
 
-The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 272 modules in 79 compositions. The [57 WGSL compositions](demo/gpu/effects/) and [22 GLSL compositions](demo/gl/) use the same public module APIs as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
+The [scene index](https://frankhildebrandt.github.io/slop3.js/#scenes) connects 276 modules in 81 compositions. The [57 WGSL compositions](demo/gpu/effects/) and [24 GLSL compositions](demo/gl/) use the same public module APIs as the interactive snippets. Choose a module below the view to open its source alongside a running example. Both graphics backends put the selected control first. CPU previews isolate the inputs so you can inspect a mask, a camera sweep or the joints of a walking rig without a GPU device.
 
 | Scene | Try this |
 | --- | --- |
@@ -165,8 +165,19 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Task | Import | Example |
 | --- | --- | --- |
 | Match eased departures and arrivals to a constant-speed middle leg | `slop3.js/animation/cruise` | [cruiseSpeed, steadyLeg, travel](examples/animation-cruise.ts) |
-| Blend numbers, ease a ramp and interpolate headings across a full turn | `slop3.js/animation/interpolation` | [angleDifference, mix, smooth](examples/animation-interpolation.ts) |
+| Find the current timed cue and its progress after a jump in playback | `slop3.js/animation/cue-track` | [CueTrack](examples/animation-cue-track.ts) |
+| Lift, bend and tumble a sheet of paper in a gust of wind | `slop3.js/animation/paper-flight` | [paperFlight](examples/animation-paper-flight.ts) |
+| Sample a clock that eases into a pause, resumes or reverses during playback | `slop3.js/animation/speed-track` | [SpeedTrack](examples/animation-speed-track.ts) |
+| Spin a dial to scheduled slots, settle with recoil and rejoin the cruise angle | `slop3.js/animation/indexed-spin` | [IndexedSpin](examples/animation-indexed-spin.ts) |
+| Wind a ribbon between reels with changing radii and equal surface travel | `slop3.js/animation/tape-reels` | [tapeReels](examples/animation-tape-reels.ts) |
+| Animate a flexible wing with delayed tip motion and reversing twist | `slop3.js/animation/wingbeat` | [wingbeat](examples/animation-wingbeat.ts) |
+| Tilt a rigid body over four wheel contacts and measure diagonal travel | `slop3.js/animation/chassis` | [chassisPose](examples/animation-chassis.ts) |
+| Choreograph timed foot placements with planted holds, lift and shortest turns | `slop3.js/animation/step-track` | [StepTrack](examples/animation-step-track.ts) |
+| Blend numbers, ease a ramp and interpolate headings across a full turn | `slop3.js/animation/interpolation` | [angleDifference, mix, smooth, smoothWindow](examples/animation-interpolation.ts) |
 | Fade a lazy looping sound layer and smooth its low-pass cutoff | `slop3.js/audio/ambient` | [AmbientLoop](examples/audio-ambient.ts) |
+| Cut a frame-counted PCM loop with a pickup and a separate picture dissolve | `slop3.js/audio/loop-cut` | [LoopCut](examples/audio-loop-cut.ts) |
+| Reduce a normalized level history to an arbitrary number of display bars | `slop3.js/audio/level-bars` | [levelBars](examples/audio-level-bars.ts) |
+| Map recorded timestamps to musical beats and back across tempo changes | `slop3.js/audio/beat-grid` | [BeatGrid](examples/audio-beat-grid.ts) |
 | Scatter synthesized stereo chimes on a musical scale at a frame-independent rate | `slop3.js/audio/chimes` | [ChimeCloud](examples/audio-chimes.ts) |
 | Resolve and play one music cue per group with cancellation, pause and cooldown | `slop3.js/audio/cues` | [CuePlayer](examples/audio-cues.ts) |
 | Transform real samples into frequency bins with a reusable, allocation-free FFT | `slop3.js/audio/fft` | [RealFft](examples/audio-fft.ts) |
@@ -178,7 +189,9 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Generate seeded sound, smooth noise and synthesize continuous pitch sweeps | `slop3.js/audio/signal` | [generator, monoBuffer, normalize](examples/audio-signal.ts) |
 | Compute distance falloff and stereo pan for a Y-up listener | `slop3.js/audio/spatial` | [stereoField](examples/audio-spatial.ts) |
 | Turn PCM around a playback position into a logarithmic frequency curve from 0 to 1 | `slop3.js/audio/spectrum-curve` | [SpectrumCurve](examples/audio-spectrum-curve.ts) |
+| Build seekable band envelopes and attack pulses from evenly spaced spectrum curves | `slop3.js/audio/spectrum-track` | [SpectrumTrack](examples/audio-spectrum-track.ts) |
 | Build percussive impacts, fine crackle and short granular taps without sample files | `slop3.js/audio/textures` | [crackle, granularTap, impact](examples/audio-textures.ts) |
+| Seek a sequence of anchored image zooms and timed dissolves | `slop3.js/camera/shot-track` | [ShotTrack](examples/camera-shot-track.ts) |
 | Smooth camera height over stairs, airborne motion and landings between simulation ticks | `slop3.js/camera/step-pose` | [StepPose](examples/camera-step-pose.ts) |
 | Sample suspended rope spans and semicircular terminal turns | `slop3.js/geometry/cable` | [cablePoint, spanPoint, terminalRopePoint](examples/geometry-cable.ts) |
 | Round turns in an axis-aligned grid path for both geometry and moving vehicles | `slop3.js/geometry/grid-track` | [GridTrack, pointOnTurn, railTurn](examples/geometry-grid-track.ts) |
@@ -189,6 +202,10 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Batch sculpted triangles, plates, boxes and pixel accents by shared finish | `slop3.js/three/sculpt-batch` | [SculptBatch](examples/three-sculpt-batch.ts) |
 | Paint sculpted creases and masked strand highlights on a Three.js standard material | `slop3.js/three/surface-paint` | [paintCreases, withHairSheen](examples/three-surface-paint.ts) |
 | Pick translated boxes and capped vertical cylinders with a sight ray | `slop3.js/geometry/intersections` | [cylinderEntry, intersectBox](examples/geometry-intersections.ts) |
+| Find the tangent contacts, angle and length between two belt pulleys | `slop3.js/geometry/belt-span` | [beltSpan](examples/geometry-belt-span.ts) |
+| Generate matching torn paper edges with a seeded mix of drift and fibers | `slop3.js/geometry/torn-edge` | [tornEdge](examples/geometry-torn-edge.ts) |
+| Open a camera iris with curved blades on fixed pins | `slop3.js/geometry/iris` | [iris](examples/geometry-iris.ts) |
+| Roll a flat mesh around a moving crease and turn the page back on itself | `slop3.js/geometry/page-curl` | [curlPage](examples/geometry-page-curl.ts) |
 | Keep short presses until a simulation tick, read opposing axes and detect double taps | `slop3.js/input/buttons` | [Buttons, DoubleTap](examples/input-buttons.ts) |
 | Route keyboard, drag, relative mouse and wheel events to a focused game canvas | `slop3.js/input/canvas` | [CanvasControls, isEditableTarget](examples/input-canvas.ts) |
 | Track held interactions with separate progress, repeat pulses and a one-shot blocked hint | `slop3.js/input/hold` | [HoldCycle](examples/input-hold.ts) |
@@ -482,6 +499,10 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Grade a display image with analog, teal and orange, bleach bypass or Nordic film | `slop3.js/webgl/film-stock` | [analogFilmGlsl](examples/webgl-film-stock.ts) |
 | Balance white, simulate low light and tune display saturation and contrast | `slop3.js/webgl/color-balance` | [whiteBalanceGlsl](examples/webgl-color-balance.ts) |
 | Recover local contrast from five neighboring display pixels | `slop3.js/webgl/sharpen` | [sharpenGlsl](examples/webgl-sharpen.ts) |
+| Slip a red ink plate across fixed paper fibers and halftone dots | `slop3.js/webgl/ink-print` | [inkPrintGlsl](examples/webgl-ink-print.ts) |
+| Shade a transparent soap film with iridescent bands, rim light and glints | `slop3.js/webgl/soap-film` | [soapFilmGlsl](examples/webgl-soap-film.ts) |
+| Displace horizontal video strips and split the color channels on a source frame | `slop3.js/webgl/signal-tear` | [signalTearGlsl](examples/webgl-signal-tear.ts) |
+| Bend a luminous tunnel around a drifting axis with spectrum and pulse inputs | `slop3.js/webgl/spectral-tunnel` | [spectralTunnelGlsl](examples/webgl-spectral-tunnel.ts) |
 | Add animated, luminance-sensitive grain to the finished image | `slop3.js/webgl/film-grain` | [filmGrainGlsl](examples/webgl-film-grain.ts) |
 | Slide refracting drops and trails down a lens | `slop3.js/webgl/lens-drops` | [lensDropsGlsl](examples/webgl-lens-drops.ts) |
 | Grow irregular frost crystals along the edge of a lens | `slop3.js/webgl/lens-frost` | [lensFrostGlsl](examples/webgl-lens-frost.ts) |
@@ -601,6 +622,28 @@ For shared server and client code, the package exposes TypeScript sources for po
 [Generate PCM](examples/audio-signal.ts) and [calculate pan](examples/audio-spatial.ts) without a browser. Create or resume an AudioContext after a user gesture. Connect a [mixer](examples/audio-mixer.ts) to its destination. A [sample bank](examples/audio-samples.ts) deduplicates reads and serializes decoding. [Sample files](examples/audio-files.ts) can cache compressed clips across page loads with a project-specific cache prefix and a version. Keep track URLs, volume policy and the choice of effects in the caller. Stop ambient loops and dispose the mixer before closing the context.
 
 To visualize a decoded recording, create one [spectrum curve](examples/audio-spectrum-curve.ts) per sample rate and read it with `getChannelData(0)` and the playback position in seconds. It needs no AudioContext and also runs in a worker. The curve covers 45 to 3800 Hz by default, adds 3 dB per octave and maps -66 dB to 0. Raise `size` from 1024 to 2048 or 4096 when low notes blur together. Use the [FFT](examples/audio-fft.ts) directly for your own measurements.
+
+## Animate to a recording
+
+Feed each curve directly to a [spectrum track](examples/audio-spectrum-track.ts) at a fixed frame rate. Each push takes a snapshot. Once the recording is complete, read one band per moving part and use positive spectral flux for short accents. Cache the resulting arrays. To jump to frame `i`, use `band[i]` and `hits[i]` without replaying the preceding frames. The levels are relative to the recording, so a constant level throughout a clip produces no motion.
+
+Mark a few known downbeats with [BeatGrid](examples/audio-beat-grid.ts). Use `grid.beatAt(seconds)` for a continuous beat counter and `grid.timeAt(beat)` to plan an [indexed wheel stop](examples/animation-indexed-spin.ts). To turn a poster at a cue, move a [page curl](examples/geometry-page-curl.ts) across a subdivided sheet. Keep the flat positions for seeking backwards.
+
+Animate fixed-aspect artwork with a [shot track](examples/camera-shot-track.ts). The anchor stays at the same normalized position during a zoom. A dissolve freezes the preceding shot at its final crop while the next one starts moving. For loose paper, sample a [fluttering sheet](examples/animation-paper-flight.ts) per flight and transform a few strips across its height. The [smooth window](examples/animation-interpolation.ts) controls its visibility.
+
+A [cue track](examples/animation-cue-track.ts) reports the time since a caption started and the time it has left. Sample [playback speed](examples/animation-speed-track.ts) independently to slow a layer, hold it still or reverse it. Give the layer the returned source time. This also works when exporting frames out of order.
+
+Reduce normalized levels to [display bars](examples/audio-level-bars.ts) at the current width. For a [loop cut](examples/audio-loop-cut.ts), choose a musical start with some audio before it. Specify the duration in frames and use the same cut for each channel. Its equal-power tail leads into the sample immediately before the start. Leave headroom for overlapping signals and audition at least two passes. The picture dissolve can have its own duration in frames. Mix the two pictures in linear light and draw any titles once after the mix.
+
+For a [winding bench](examples/animation-tape-reels.ts), pass the fraction of ribbon transferred to `tapeReels`. The two packs conserve their total cross-sectional area. Turn the shafts by their separate angles and offset surface markings by the returned travel. Join pulleys with a [belt span](examples/geometry-belt-span.ts) on each side. For a paper strip, build the matching halves from one [seeded tear](examples/geometry-torn-edge.ts).
+
+[Last transmission](demo/gl/relay.ts) combines a stationary [printed texture](examples/webgl-ink-print.ts) and [frame-locked interference](examples/webgl-signal-tear.ts). [Prismatic current](demo/gl/resonance.ts) maps levels to a [spectral tunnel](examples/webgl-spectral-tunnel.ts) and composites [soap film](examples/webgl-soap-film.ts) over the rings. Both scenes synthesize their control signals so they can run without recordings.
+
+For a [flexible wing](examples/animation-wingbeat.ts), pass the same cycle count to each joint and vary the span fraction from zero at the root to one at the tip. Use the local stroke and sweep to advance along equal-length links. Twist each rib about its link. At constant speed, multiply seconds by beats per second. For varying rates, accumulate cycles over time and keep strength separate.
+
+For a four-wheel vehicle, sample the ground under each wheel and pass the heights to [chassisPose](examples/animation-chassis.ts). Add ride height to the returned center height. Use local roll, pitch and heading in that order. On uneven ground the twist term measures the diagonal difference that the suspension has to absorb.
+
+Use one [step track](examples/animation-step-track.ts) per foot for a choreographed sequence. Set the takeoff and landing in seconds and sample the two tracks on the same clock. A pause holds the landing exactly. For a repeating walk cycle driven by distance, use [strideAt](examples/animation-stride.ts).
 
 ## Compose a camera pass
 
@@ -763,6 +806,12 @@ Use `loft` for horizontal elliptical rings, `loftContours` for matching convex o
 By default, `sweep` caps the ends. For a ring or knot, pass at least three stations to `sweep(stations, sides, true)` and omit the repeated endpoint. The final band shares vertices with the first ring and takes its color from the last station.
 
 Keep adjacent sections in order. A ring or station with zero radii retains its vertices and forms a pointed end with some zero-area triangles. For texture coordinates, expand the triangles into XYZ corners and call `boxUvs` from `slop3.js/geometry`. Each face uses its dominant projection plane, so corners at a seam can have different UVs.
+
+### Open a mechanical iris
+
+Call `iris(blades, radius, opening)` from `slop3.js/geometry/iris` with 3 to 64 blades, a positive outer radius and an opening between zero and one. The aperture radius is `radius * opening`. To control clear area instead, take the square root of the desired fraction as in the [camera stop](examples/geometry-iris.ts).
+
+The XY surface faces +Z. Adjacent blades share vertices along circular seams. Use the fourth entry of each triangle as its zero-based blade ID. Keep the same indices while the blade count stays constant and the iris is partially open. Rebuild the index buffer at either endpoint. At zero the fan shares one center vertex. At one both arrays are empty.
 
 ### Cut a surface or fit it to a moving body
 

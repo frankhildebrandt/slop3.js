@@ -153,7 +153,14 @@ for (const item of modules) {
     assert.deepEqual(files.toSorted(), expected.sort())
   }
   if (path === 'voxel/block-faces') assert.deepEqual(files.toSorted(), ['voxel/block-faces.js', 'voxel/tile-atlas.js'])
-  if (path.startsWith('camera/') || ['animation/wind-frame', 'animation/stride', 'animation/two-bone',
+  if (path.startsWith('camera/')) {
+    const expected = [path + '.js']
+    if (path === 'camera/shot-track') {
+      expected.push('animation/cue-track.js', 'animation/interpolation.js', 'animation/track-index.js')
+    }
+    assert.deepEqual(files.toSorted(), expected.sort())
+  }
+  if (['animation/wind-frame', 'animation/stride', 'animation/two-bone',
     'animation/cloud-decks', 'animation/drift', 'animation/sea-state', 'geometry/fire-motes', 'geometry/strip-distance',
     'render/exchange', 'render/nearest', 'render/residency', 'render/sample-window', 'lighting/emitters',
     'lighting/field-plan', 'lighting/packed-lights', 'voxel/column-window', 'voxel/submersion',
@@ -196,6 +203,17 @@ for (const item of modules) {
   }
   if (effect === 'ocean-waves') assert.deepEqual(files.sort(), ['webgpu/ocean-waves.js', 'webgpu/swell.js'])
   if (item.import === 'slop3.js/animation/spring') assert.deepEqual(files, ['animation/spring.js'])
+  if (['geometry/iris', 'geometry/belt-span', 'geometry/page-curl', 'animation/tape-reels',
+    'animation/wingbeat', 'animation/chassis', 'audio/beat-grid', 'audio/spectrum-track',
+    'audio/level-bars', 'audio/loop-cut'].includes(path)) assert.deepEqual(files, [path + '.js'])
+  if (path === 'geometry/torn-edge') assert.deepEqual(files.toSorted(), [path + '.js', 'materials/hash.js'])
+  if (['animation/cue-track', 'animation/speed-track', 'animation/indexed-spin', 'animation/step-track'].includes(path)) {
+    const expected = [path + '.js', 'animation/track-index.js']
+    if (path === 'animation/indexed-spin') expected.push('animation/spring.js')
+    if (path === 'animation/step-track') expected.push('animation/interpolation.js')
+    assert.deepEqual(files.toSorted(), expected.sort())
+  }
+  if (path === 'animation/paper-flight') assert.deepEqual(files.toSorted(), ['animation/interpolation.js', path + '.js'])
   if (item.import === 'slop3.js/geometry/rounded-box') assert.deepEqual(files, ['geometry/rounded-box.js'])
   if (item.import === 'slop3.js/frustum') assert.deepEqual(files, ['frustum.js'])
   if (path === 'geometry/path' || path === 'animation/stop-cycle') {

@@ -50,6 +50,14 @@
       "example": "examples/physics-glider.ts"
     },
     {
+      "import": "slop3.js/camera/shot-track",
+      "exports": ["ShotTrack"],
+      "task": "Seek a sequence of anchored image zooms and timed dissolves.",
+      "requires": [],
+      "contract": "Provide increasing start times and a finite end in seconds. Use equally framed images, normalized anchors, entry and exit zoom factors of at least one, and an optional dissolve duration on each shot after the first. Call at with absolute seconds. The returned crops map UV to [x,y] + size * uv. Blend the previous crop into the current one using mix. Images stay caller-owned.",
+      "example": "examples/camera-shot-track.ts"
+    },
+    {
       "import": "slop3.js/camera/step-pose",
       "exports": ["StepPose"],
       "task": "Smooth camera height over stairs, airborne motion and landings between simulation ticks.",
@@ -64,6 +72,38 @@
       "requires": [],
       "contract": "Use unit directions for distances. Specify local box bounds and the translation separately. Clip a box test to the interval inside a voxel. A miss returns undefined. The optional fourth cylinder argument overrides the hull radius for padded picking.",
       "example": "examples/geometry-intersections.ts"
+    },
+    {
+      "import": "slop3.js/geometry/belt-span",
+      "exports": ["beltSpan"],
+      "task": "Find the tangent contacts, angle and length between two belt pulleys.",
+      "requires": [],
+      "contract": "Supply two [x, y, radius] triples with finite centers and positive radii. One pulley cannot contain the other. The optional side is 1 or -1. For equal radii, 1 selects the normal 90 degrees counterclockwise from the center line in Y-up coordinates. Use from and to as contacts and angle in radians to orient the strip.",
+      "example": "examples/geometry-belt-span.ts"
+    },
+    {
+      "import": "slop3.js/geometry/torn-edge",
+      "exports": ["tornEdge"],
+      "task": "Generate matching torn paper edges with a seeded mix of drift and fibers.",
+      "requires": [],
+      "contract": "Pass a segment count of at least two, an integer seed and an optional grain fraction in [0,1]. The returned Float32Array holds segments + 1 offsets in [-1,1] with endpoints fixed at zero. Scale the offsets in sheet units. Traverse one profile in opposite directions to join two outlines.",
+      "example": "examples/geometry-torn-edge.ts"
+    },
+    {
+      "import": "slop3.js/geometry/iris",
+      "exports": ["iris"],
+      "task": "Open a mechanical camera iris with curved blades rotating on fixed pins.",
+      "requires": [],
+      "contract": "Pass 3 to 64 blades, a positive rim radius and an opening in [0,1] measured as a radius fraction. The XY mesh faces +Z. Points are packed XYZ triples. Each triangle stores [a, b, c, blade] with a zero-based blade ID. Reuse indices for a fixed blade count while partially open. The closed fan at zero shares a center point. Both arrays are empty at one.",
+      "example": "examples/geometry-iris.ts"
+    },
+    {
+      "import": "slop3.js/geometry/page-curl",
+      "exports": ["curlPage"],
+      "task": "Roll a flat mesh around a moving crease and turn the page back on itself.",
+      "requires": [],
+      "contract": "Pass flat XYZ positions, an XY point on the crease, a direction into the rolling half and a positive radius. The roll lifts toward +Z. Supply an equally sized output array for reuse. Keep the original positions for the next pose, add enough subdivisions across the bend and recompute normals for lighting. Indices and UVs stay unchanged.",
+      "example": "examples/geometry-page-curl.ts"
     },
     {
       "import": "slop3.js/physics/ladder",
@@ -210,6 +250,30 @@
       "example": "examples/audio-ambient.ts"
     },
     {
+      "import": "slop3.js/audio/loop-cut",
+      "exports": ["LoopCut"],
+      "task": "Cut a frame-counted PCM loop with a pickup and a separate picture dissolve.",
+      "requires": [],
+      "contract": "Supply start and leadIn in seconds, a positive frame count, fps and integer sampleRate. Keep at least two pickup samples before the start and fewer pickup samples than the loop length. Call channel once per channel for an independent Float32Array with an equal-power tail. Reserve mixing headroom. Sample picture(frame, fadeFrames) for two source times in seconds and a smooth mix weight. At the closing boundary the returning picture reaches the start.",
+      "example": "examples/audio-loop-cut.ts"
+    },
+    {
+      "import": "slop3.js/audio/level-bars",
+      "exports": ["levelBars"],
+      "task": "Reduce a normalized level history to an arbitrary number of display bars.",
+      "requires": [],
+      "contract": "Pass a nonempty array of evenly spaced levels in [0,1] and a positive integer count. Each output is the average over an equal time interval, including fractional samples at both boundaries. The returned Float32Array is independent of the source.",
+      "example": "examples/audio-level-bars.ts"
+    },
+    {
+      "import": "slop3.js/audio/beat-grid",
+      "exports": ["BeatGrid"],
+      "task": "Map recorded timestamps to musical beats and back across tempo changes.",
+      "requires": [],
+      "contract": "Supply at least two strictly increasing [seconds, beat] pairs. The grid copies them. beatAt returns fractional beats and timeAt returns seconds. Outside the recorded range both use the nearest tempo. Choose anchors from the performance in the caller.",
+      "example": "examples/audio-beat-grid.ts"
+    },
+    {
       "import": "slop3.js/audio/footfalls",
       "exports": ["FootfallClock"],
       "task": "Emit footsteps, splashes, landings and climbing cues from measured travel.",
@@ -248,6 +312,14 @@
       "requires": [],
       "contract": "Construct one analyzer per sample rate and settings. Pass mono Float32Array PCM and a position in seconds to read. It returns points from low to high notes in an array reused by the next call. Copy it to keep it or before transferring it from a worker. Missing samples and notes above half the sample rate read as silence. Increase size to separate low notes.",
       "example": "examples/audio-spectrum-curve.ts"
+    },
+    {
+      "import": "slop3.js/audio/spectrum-track",
+      "exports": ["SpectrumTrack"],
+      "task": "Build seekable band envelopes and attack pulses from evenly spaced spectrum curves.",
+      "requires": [],
+      "contract": "Construct with frames per second. Push one curve of levels in [0,1] per frame. Each push copies its input. After collecting the recording, call band(first, end) for RMS activity over a half-open range or flux() for positive spectral changes. Each call returns an independent Float32Array indexed by frame. The 12th and 97th percentiles set the default range. A steady band produces zero motion. Release is in seconds.",
+      "example": "examples/audio-spectrum-track.ts"
     },
     {
       "import": "slop3.js/simulation/step",
@@ -371,10 +443,10 @@
     },
     {
       "import": "slop3.js/animation/interpolation",
-      "exports": ["angleDifference", "mix", "smooth", "smoothstep", "wrapAngle"],
+      "exports": ["angleDifference", "mix", "smooth", "smoothstep", "smoothWindow", "wrapAngle"],
       "task": "Blend numbers, ease a ramp and interpolate headings across a full turn.",
       "requires": [],
-      "contract": "Mix allows extrapolation. Smooth clamps a unit parameter. Smoothstep accepts two distinct edge values in either order. Angles use radians. Add a fraction of angleDifference to the start angle for the shortest turn.",
+      "contract": "Mix allows extrapolation. Smooth clamps a unit parameter. Smoothstep accepts two distinct edge values in either order. Use smoothWindow with start, peak, release, end and a sample time for a fade on either side of a plateau. Angles use radians. Add a fraction of angleDifference to the start angle for the shortest turn.",
       "example": "examples/animation-interpolation.ts"
     },
     {
@@ -488,6 +560,70 @@
       "requires": [],
       "contract": "Pass positive distance, speed and duration. SteadyLeg bounds one value given the other. Travel takes normalized time and start and end speeds measured in multiples of the mean leg speed.",
       "example": "examples/animation-cruise.ts"
+    },
+    {
+      "import": "slop3.js/animation/cue-track",
+      "exports": ["CueTrack"],
+      "task": "Find the current timed cue and its progress after a jump in playback.",
+      "requires": [],
+      "contract": "Pass increasing [seconds, value] pairs and a finite end after the last cue. The track copies the times and keeps references to payloads. Call at with absolute seconds. Each cue includes its start and excludes its end. Outside the track the result is undefined.",
+      "example": "examples/animation-cue-track.ts"
+    },
+    {
+      "import": "slop3.js/animation/paper-flight",
+      "exports": ["paperFlight"],
+      "task": "Lift, bend and tumble a sheet of paper in a gust of wind.",
+      "requires": [],
+      "contract": "Pass normalized progress, a phase in radians and optional lateral travel in sheet heights. The result gives a Y-up center and opacity. Call point with local coordinates in sheet heights for each vertex. Keep the sheet centered at the origin with Y from -0.5 to 0.5. Sort transparent sheets by depth in your scene.",
+      "example": "examples/animation-paper-flight.ts"
+    },
+    {
+      "import": "slop3.js/animation/speed-track",
+      "exports": ["SpeedTrack"],
+      "task": "Sample a clock that eases into a pause, resumes or reverses during playback.",
+      "requires": [],
+      "contract": "Supply strictly increasing [seconds, speed] keys. Call at with absolute seconds for the source time and instantaneous speed. The source clock starts at zero at the first key. Adjacent speeds interpolate with smoothstep. The first and last speeds continue beyond the keys. Use two zero-speed keys to hold a pose.",
+      "example": "examples/animation-speed-track.ts"
+    },
+    {
+      "import": "slop3.js/animation/indexed-spin",
+      "exports": ["IndexedSpin"],
+      "task": "Spin a dial to scheduled slots, settle with recoil and rejoin the cruise angle.",
+      "requires": [],
+      "contract": "Supply a slot count, positive radians per second and ordered stops in seconds. Each stop accelerates from start, catches a zero-based slot at stop and settles over the last fraction of a slot. Set recoil to zero to land exactly. Supply resume as [release, end] to return to cruise before another stop. Omit it for a final hold. Call angleAt with absolute seconds for continuous, unwrapped radians.",
+      "example": "examples/animation-indexed-spin.ts"
+    },
+    {
+      "import": "slop3.js/animation/tape-reels",
+      "exports": ["tapeReels"],
+      "task": "Wind a ribbon between reels with changing radii and equal surface travel.",
+      "requires": [],
+      "contract": "Pass a positive hub radius, a larger full radius, total positive turns and the fraction of length transferred in [0,1]. Both reels share the same dimensions. The result gives supplyRadius, takeUpRadius, unwrapped supplyAngle and takeUpAngle in radians from zero, and linear travel in radius units. Choose the rotation signs for your threading. Sample any position directly, including reverse and pauses.",
+      "example": "examples/animation-tape-reels.ts"
+    },
+    {
+      "import": "slop3.js/animation/wingbeat",
+      "exports": ["wingbeat"],
+      "task": "Flex an insect wing with a delayed tip, reversing twist and a figure-eight sweep.",
+      "requires": [],
+      "contract": "Pass a finite cycle count, a root-to-tip span fraction in [0,1] and optional strength in [0,1]. Zero strength lays the wing flat. The root starts at the top of the stroke. Read twist, stroke and sweep in radians. For a right wing along +X and head toward +Y, rotate about X, then -Y, then Z in that order. Mirror the result across X for the left wing. Sample any phase directly, including negative cycles.",
+      "example": "examples/animation-wingbeat.ts"
+    },
+    {
+      "import": "slop3.js/animation/chassis",
+      "exports": ["chassisPose"],
+      "task": "Fit a vehicle body to four ground heights and separate diagonal wheel travel.",
+      "requires": [],
+      "contract": "Pass positive axle track and wheelbase, then [front left, front right, rear left, rear right] heights in the same units. Coordinates are Y up, X right and Z forward. The mean gives the center height. Apply local roll about Z, then pitch about X in radians, before heading. Twist gives the vertical residual at front left and rear right, with opposite signs at the other wheels. The caller owns contact sampling, clearance and damping.",
+      "example": "examples/animation-chassis.ts"
+    },
+    {
+      "import": "slop3.js/animation/step-track",
+      "exports": ["StepTrack"],
+      "task": "Choreograph timed foot placements with planted holds, lift and shortest turns.",
+      "requires": [],
+      "contract": "Create one track per foot. Supply an initial [x, z, yaw] and ordered steps with start, end, to and lift. Use seconds, radians and consistent distances. The track copies its inputs. Non-overlapping steps can share an endpoint. Sample poseAt in any order for XZ position, unwrapped yaw and height above the floor. Keep the pelvis and any leg solver in the caller.",
+      "example": "examples/animation-step-track.ts"
     },
     {
       "import": "slop3.js/voxel/brush",
@@ -1800,6 +1936,38 @@
       "requires": ["WebGL 2 context"],
       "contract": "GLSL ES 3.00 fragment shader with highp float. Pass center, north, south, east and west RGB in [0,1] and strength in [0,1] to s3Sharpen. Zero is the mildest kernel. Mix with the center to bypass. Clamp the source texture to the edge and write to a separate target.",
       "example": "examples/webgl-sharpen.ts"
+    },
+    {
+      "import": "slop3.js/webgl/ink-print",
+      "exports": ["inkPrintGlsl", "skyNoiseGlsl"],
+      "task": "Slip a red ink plate across fixed paper fibers and halftone dots.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Prepend skyNoiseGlsl once. Call s3InkPrint with a clamp-to-edge display RGB sampler, UV, paper pixel coordinates, plate shift in source texels and a strength in [0,1]. Zero returns the original color. Set the paper coordinates independently of a moving image.",
+      "example": "examples/webgl-ink-print.ts"
+    },
+    {
+      "import": "slop3.js/webgl/soap-film",
+      "exports": ["soapFilmGlsl"],
+      "task": "Shade a transparent soap film with iridescent bands, rim light and glints.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float. Pass s3SoapFilm a nonzero front-face normal, a nonzero direction toward the eye in the same space, a linear tint and a phase in radians. Composite its linear RGB with straight alpha before display conversion. Bright glints can exceed one.",
+      "example": "examples/webgl-soap-film.ts"
+    },
+    {
+      "import": "slop3.js/webgl/signal-tear",
+      "exports": ["signalTearGlsl"],
+      "task": "Displace horizontal video strips and split the color channels on a source frame.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 fragment shader with highp float. Call s3SignalTear with a clamped RGB sampler, UV, a frame number, a positive strip count and an amount in [0,1]. Fractional frame numbers round down. The disturbance repeats after 1024 frames. For custom channel sampling use s3SignalOffset with normalized Y, frame, strip count and amount. It returns a signed horizontal UV shift.",
+      "example": "examples/webgl-signal-tear.ts"
+    },
+    {
+      "import": "slop3.js/webgl/spectral-tunnel",
+      "exports": ["spectralTunnelGlsl"],
+      "task": "Bend a luminous tunnel around a drifting axis with spectrum and pulse inputs.",
+      "requires": ["WebGL 2 context"],
+      "contract": "GLSL ES 3.00 with highp float. Call s3SpectralTunnel with angle in radians, depth from far (0) to near (1), seconds, a band level and a shared pulse in [0,1]. The returned XYZ position faces a camera looking along negative Z. Call s3TunnelAxis with depth and seconds for the corresponding ring center. Supply the spectrum and camera projection in the caller.",
+      "example": "examples/webgl-spectral-tunnel.ts"
     },
     {
       "import": "slop3.js/webgl/film-grain",

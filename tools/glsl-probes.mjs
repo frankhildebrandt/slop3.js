@@ -1,9 +1,11 @@
+import { visualizer } from './glsl-visualizer-probes.mjs'
 import { atmosphere } from './glsl-atmosphere-probes.mjs'
 import { character } from './glsl-character-probes.mjs'
 import { terrain } from './glsl-terrain-probes.mjs'
 
 // Expressions return RGB in the fixture's coordinate system. Compare linear floats before display conversion.
 export const probes = [
+  ...visualizer,
   ...character,
   ...terrain,
   ...atmosphere,
