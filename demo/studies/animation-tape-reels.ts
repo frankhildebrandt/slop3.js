@@ -1,3 +1,4 @@
+import { beltSpan } from 'slop3.js/geometry/belt-span'
 import { windingBench } from '../../examples/animation-tape-reels.js'
 import type { DemoContext } from '../context.js'
 import { ring } from '../core/light-drawing.js'
@@ -34,12 +35,12 @@ export default function preview(demo: DemoContext) {
   timeline(demo, 12, 1.7, (c, seconds) => {
     const { supplyRadius: a, takeUpRadius: b, supplyAngle, takeUpAngle, travel } = windingBench(seconds, layers())
     plate(c, -271, -133, 542, 266, wash(c, -133, 133, '#4d678a', '#274677', '#1d3056'), 32)
-    const nx = (a - b) / 282, ny = -Math.sqrt(1 - nx * nx)
+    const span = beltSpan([-141, 0, a], [141, 0, b], -1)
     c.save()
-    c.translate(-141 + nx * a, ny * a)
-    c.rotate(Math.atan2(nx, -ny))
-    stroke(c, [[0, 0], [-282 * ny, 0]], 6, '#101f3a')
-    for (let x = travel % 28; x < -282 * ny; x += 28) marker(c, [x, 0], 2, gem[4])
+    c.translate(...span.from)
+    c.rotate(span.angle)
+    stroke(c, [[0, 0], [span.length, 0]], 6, '#101f3a')
+    for (let x = travel % 28; x < span.length; x += 28) marker(c, [x, 0], 2, gem[4])
     c.restore()
     reel(c, -141, a, supplyAngle, gem[1])
     reel(c, 141, b, takeUpAngle, gem[4])

@@ -12,6 +12,14 @@ export function smoothstep(low: number, high: number, value: number) {
   return smooth((value - low) / (high - low))
 }
 
+/** Fade in, hold and fade out. The two middle times can coincide for a single pulse. */
+export function smoothWindow(start: number, peak: number, release: number, end: number, value: number) {
+  if (!(start < peak && peak <= release && release < end && Number.isFinite(start) && Number.isFinite(end))) {
+    throw new RangeError('Expected ordered finite times with positive fades.')
+  }
+  return smoothstep(start, peak, value) * smoothstep(end, release, value)
+}
+
 /** Wrap a heading to the signed half-turn interval. */
 export const wrapAngle = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
 

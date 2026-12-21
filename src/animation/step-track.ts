@@ -1,4 +1,5 @@
 import { angleDifference, mix, smoothstep } from './interpolation.js'
+import { trackIndex } from './track-index.js'
 
 export type Footprint = readonly [x: number, z: number, yaw: number]
 
@@ -31,19 +32,14 @@ export class StepTrack {
 
   /** Hold each landing exactly. Ease position and unwrapped yaw along the shortest turn. */
   poseAt(time: number) {
-    if (!Number.isFinite(time)) throw new RangeError('Expected a finite time.')
-    let lo = 0, hi = this.steps.length
-    while (lo < hi) {
-      const mid = Math.floor((lo + hi) / 2)
-      if (this.steps[mid].end <= time) lo = mid + 1
-      else hi = mid
-    }
-    const [x, z, yaw] = lo ? this.steps[lo - 1].to : this.origin
-    const next = this.steps[lo]
-    if (!next || time <= next.start) return { x, z, yaw, rise: 0 }
+    const index = trackIndex(this.steps, time)
+    const next = this.steps[index]
+    const [x, z, yaw] = index > 0 ? this.steps[index - 1].to : this.origin
+    if (!next || time === next.start) return { x, z, yaw, rise: 0 }
+    const [tx, tz, heading] = next.to
+    if (time >= next.end) return { x: tx, z: tz, yaw: heading, rise: 0 }
 
     const u = smoothstep(next.start, next.end, time)
-    const [tx, tz, heading] = next.to
     return {
       x: mix(x, tx, u), z: mix(z, tz, u), yaw: mix(yaw, heading, u),
       rise: next.lift * Math.sin(Math.PI * u),

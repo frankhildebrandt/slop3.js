@@ -1,4 +1,5 @@
 import { Spring } from './spring.js'
+import { trackIndex } from './track-index.js'
 
 const turn = 2 * Math.PI
 
@@ -58,15 +59,9 @@ export class IndexedSpin {
 
   /** Sample any absolute time in seconds. A spring settles the last fraction of a slot. */
   angleAt(seconds: number) {
-    if (!Number.isFinite(seconds)) throw new RangeError('Expected finite seconds.')
-    let lo = 0, hi = this.stops.length
-    while (lo < hi) {
-      const mid = Math.floor((lo + hi) / 2)
-      if (this.stops[mid].start <= seconds) lo = mid + 1
-      else hi = mid
-    }
-    if (!lo) return this.phase + seconds * this.speed
-    const { start, stop, release, end, before, rest, after } = this.stops[lo - 1]
+    const index = trackIndex(this.stops, seconds)
+    if (index < 0) return this.phase + seconds * this.speed
+    const { start, stop, release, end, before, rest, after } = this.stops[index]
     if (seconds >= end) return after + seconds * this.speed
     if (seconds < stop) {
       const u = (seconds - start) / (stop - start)

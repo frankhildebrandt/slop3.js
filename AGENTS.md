@@ -31,7 +31,11 @@ Use `audio/signal` and `audio/partials` for CPU synthesis. Keep one `audio/spect
 
 For music-driven animation, collect `audio/spectrum-track` curves at a fixed frame rate before rendering. It copies each frame. Keep beat markers in the application and map them with `audio/beat-grid`. Sample `animation/indexed-spin` in seconds for synchronized reels. Keep a flat XYZ buffer for `geometry/page-curl` and write each pose into a separate buffer.
 
-Use `animation/tape-reels` for two equal hubs winding a strip. Supply the fraction of length transferred, choose the winding direction for each shaft and use travel for guide rollers.
+For timed captions, sample `animation/cue-track` on the playback clock. Apply `animation/speed-track` only to the layers that change speed. Use `audio/level-bars` to fit a normalized envelope to the display. For `audio/loop-cut`, reserve pickup audio before the chosen start, allow headroom and listen to consecutive repeats.
+
+For a sequence of image crops, sample `camera/shot-track` with the same playback clock as the captions. Use `smoothWindow` from `animation/interpolation` for a timed fade or pulse. For airborne sheets, call `animation/paper-flight` once per sheet and reuse its point function for the mesh.
+
+Use `animation/tape-reels` for two equal hubs winding a strip. Supply the fraction of length transferred, choose the winding direction for each shaft and use travel for guide rollers. Get the tangent contacts from `geometry/belt-span`. To split a sheet, reuse one `geometry/torn-edge` profile for both pieces.
 
 Sample `animation/wingbeat` at one cycle count across all joints. Change the span fraction along the wing and mirror the finished positions for the opposite side. Zero strength gives a flat wing.
 
@@ -121,13 +125,15 @@ Start with `slop3 show render/backend`. Keep the scene and quality settings comm
 
 For WGSL compositions, install `naga-wasm@31.1.0` as a development dependency and run `slop3 glsl material.wgsl --vertex vs --fragment fs` during the build. Pass its JSON to `webgl/program`. Use group 0, std140-compatible uniforms, `--offscreen` for intermediate passes and `--levels sky=7` for known mip counts. Keep the compiler out of runtime imports. See README for conversion limits. In this checkout rerun `npm run shaders` after changing WGSL, GLSL or pass order.
 
-All 79 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
+All 81 gallery scenes run on either API. For a fullscreen GLSL composition, see `tools/compile-wgsl.mjs` and `demo/gpu/effects/translated.ts`. Reuse the 64-byte control layout and preserve intermediate texture orientation and depth in alpha. Download the translated WGSL from a GLSL effect preview on WebGPU. The public recipe still lists the original GLSL sources. Check both APIs with `npm run test:site` after the site build.
 
 Use `webgl/batches` or `voxel/webgl-sections` for fixed-capacity indexed storage. Keep the same [0,w] camera projection for voxel culling. Resolve color-only WebGL MSAA with `webgl/multisample`. Interpret WebGPU-specific adapter counters only on WebGPU.
 
 ## Compose WebGL 2 effects
 
-Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions, bolt, wet ground or rain impacts, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
+Choose `webgl/` for GLSL ES 3.00 fragments. Use `webgpu/` for WGSL. Compile with highp float, supply the version line first and keep the context, uniforms and textures in the caller. Import only needed exports. Join the checked source arrays in order, deduplicating identical strings. Include `skyNoiseGlsl` once before the night sky functions, ink print, bolt, wet ground or rain impacts, and `lensHashGlsl` once before lens drops or frost. See `demo/gl/`.
+
+For a music visual, drive `webgl/spectral-tunnel` with a band per ring and blend `webgl/soap-film` in linear light. Use `webgl/ink-print` on a display RGB texture. Give `webgl/signal-tear` a source frame number so re-rendering a frame preserves the same offsets.
 
 For volumetric clouds, use one 64³ R8 noise texture with linear repeating samples. Apply haze after the march. For voxel light, use clamped RGBA8 and cell-centered coordinates. See `demo/gl/volume.ts`. Share the same coverage noise across mesh transitions. Keep weather wrapping in eye-relative space and bounce hail in world space.
 

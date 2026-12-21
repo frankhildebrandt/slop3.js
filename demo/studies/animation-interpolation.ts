@@ -14,7 +14,8 @@ export default function preview(demo: DemoContext) {
     const cursor = Math.round(progress * 100)
     trace(ctx, samples(rows.map(row => row.linear), 116, 232), gem[2], cursor)
     trace(ctx, samples(rows.map(row => row.eased), 116, 232), gem[1], cursor)
+    trace(ctx, samples(rows.map(row => row.opacity), 116, 232), gem[4], cursor)
     const result = travel(progress)
-    demo.stats({ Linear: result.linear.toFixed(2), Eased: result.eased.toFixed(3) })
+    demo.stats({ Linear: result.linear.toFixed(2), Eased: result.eased.toFixed(3), Opacity: result.opacity.toFixed(2) })
   })
 }
