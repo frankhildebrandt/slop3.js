@@ -35,6 +35,8 @@ For timed captions, sample `animation/cue-track` on the playback clock. Apply `a
 
 For a sequence of image crops, sample `camera/shot-track` with the same playback clock as the captions. Use `smoothWindow` from `animation/interpolation` for a timed fade or pulse. For airborne sheets, call `animation/paper-flight` once per sheet and reuse its point function for the mesh.
 
+Use `animation/paper-strip` for streamers and ribbon printers. Reuse an XYZ pair per row. Hold travel at one until the cutter fires, then release toward two. Keep detached strips in their release frame.
+
 Use `animation/tape-reels` for two equal hubs winding a strip. Supply the fraction of length transferred, choose the winding direction for each shaft and use travel for guide rollers. Get the tangent contacts from `geometry/belt-span`. To split a sheet, reuse one `geometry/torn-edge` profile for both pieces.
 
 Sample `animation/wingbeat` at one cycle count across all joints. Change the span fraction along the wing and mirror the finished positions for the opposite side. Zero strength gives a flat wing.
