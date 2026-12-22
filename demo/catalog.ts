@@ -42,6 +42,7 @@ export const demos: Entry[] = [
   study('animation/interpolation', 'Core', 'temporal', () => import('./studies/animation-interpolation.js')),
   study('animation/paper-flight', 'Core', 'temporal', () => import('./studies/animation-paper-flight.js')),
   study('animation/speed-track', 'Core', 'temporal', () => import('./studies/animation-speed-track.js')),
+  study('animation/split-flap', 'Core', 'temporal', () => import('./studies/animation-split-flap.js')),
   study('animation/step-track', 'Core', 'steps', () => import('./studies/animation-step-track.js')),
   study('animation/tape-reels', 'Core', 'temporal', () => import('./studies/animation-tape-reels.js')),
   study('animation/wingbeat', 'Core', 'temporal', () => import('./studies/animation-wingbeat.js')),

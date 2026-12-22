@@ -41,6 +41,8 @@ Sample `animation/wingbeat` at one cycle count across all joints. Change the spa
 
 Drive `animation/crt-power` from zero to one for shutdown and in reverse for startup. Keep the live picture and its afterglow on separate layers, both centered on the screen.
 
+Sample `animation/split-flap` in card steps. Draw both fixed halves before the moving leaf. Use its visible half for a flat projection or its angle for a double-sided 3D card.
+
 For a four-wheel rig, pass the ground heights at the front left, front right, rear left and rear right to `animation/chassis`. Apply roll about Z before pitch about X. Handle wheel contact, clearance and damping in the caller.
 
 For planned steps, use one `animation/step-track` per foot. Supply the takeoff and landing in seconds, then sample both tracks at the same time. For a repeating gait, use `animation/stride`.
