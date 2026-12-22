@@ -578,6 +578,14 @@
       "example": "examples/animation-paper-flight.ts"
     },
     {
+      "import": "slop3.js/animation/paper-strip",
+      "exports": ["paperStrip"],
+      "task": "Feed a ribbon through a slot, then release it to curl and flutter without stretching its centreline.",
+      "requires": [],
+      "contract": "Travel is 0 to 1 while feeding and 1 to 2 in free flight. Pass positive finite length and width, an optional phase in radians and wind in strip lengths. Supply a reusable Float32Array of six floats per row with at least two rows. Each row holds left and right XYZ positions in a Y-up frame. Rows run from the slot to the leading edge. Keep the release transform fixed once the strip is free. The caller owns indices, UVs and visibility.",
+      "example": "examples/animation-paper-strip.ts"
+    },
+    {
       "import": "slop3.js/animation/speed-track",
       "exports": ["SpeedTrack"],
       "task": "Sample a clock that eases into a pause, resumes or reverses during playback.",

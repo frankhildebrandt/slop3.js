@@ -7,7 +7,7 @@ import { listen } from './listen.js'
 /** Run on the preview clock, switching to the audio clock while an example is heard. */
 export function timeline(demo: DemoContext, duration: number, offset: number,
   draw: (ctx: CanvasRenderingContext2D, seconds: number) => void, play?: (context: AudioContext) => void) {
-  const seek = demo.slider('Offset (s)', 0, duration - .01, offset, .01)
+  const seek = demo.slider('Offset (s)', 0, (Math.round(duration * 100) - 1) / 100, offset, .01)
   let clock: (() => number) | undefined
   if (play) listen(demo, duration * 1000, context => {
     const start = context.currentTime
