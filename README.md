@@ -167,6 +167,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Match eased departures and arrivals to a constant-speed middle leg | `slop3.js/animation/cruise` | [cruiseSpeed, steadyLeg, travel](examples/animation-cruise.ts) |
 | Find the current timed cue and its progress after a jump in playback | `slop3.js/animation/cue-track` | [CueTrack](examples/animation-cue-track.ts) |
 | Lift, bend and tumble a sheet of paper in a gust of wind | `slop3.js/animation/paper-flight` | [paperFlight](examples/animation-paper-flight.ts) |
+| Tilt and stack horizontal window slats | `slop3.js/animation/venetian-blind` | [venetianBlind](examples/animation-venetian-blind.ts) |
 | Feed a paper strip from a slot and let it flutter free | `slop3.js/animation/paper-strip` | [paperStrip](examples/animation-paper-strip.ts) |
 | Sample a clock that eases into a pause, resumes or reverses during playback | `slop3.js/animation/speed-track` | [SpeedTrack](examples/animation-speed-track.ts) |
 | Spin a dial to scheduled slots, settle with recoil and rejoin the cruise angle | `slop3.js/animation/indexed-spin` | [IndexedSpin](examples/animation-indexed-spin.ts) |
@@ -634,6 +635,8 @@ Feed each curve directly to a [spectrum track](examples/audio-spectrum-track.ts)
 Mark a few known downbeats with [BeatGrid](examples/audio-beat-grid.ts). Use `grid.beatAt(seconds)` for a continuous beat counter and `grid.timeAt(beat)` to plan an [indexed wheel stop](examples/animation-indexed-spin.ts). To turn a poster at a cue, move a [page curl](examples/geometry-page-curl.ts) across a subdivided sheet. Keep the flat positions for seeking backwards.
 
 Animate fixed-aspect artwork with a [shot track](examples/camera-shot-track.ts). The anchor stays at the same normalized position during a zoom. A dissolve freezes the preceding shot at its final crop while the next one starts moving. For loose paper, sample a [fluttering sheet](examples/animation-paper-flight.ts) per flight and transform a few strips across its height. The [smooth window](examples/animation-interpolation.ts) controls its visibility.
+
+Animate a [Venetian blind](examples/animation-venetian-blind.ts) with a slat count and two centre spacings. The packed spacing must be positive and smaller than the hanging pitch. Sample lift from zero to one with tilt in radians from horizontal, up to a quarter turn in either direction. The rail and each pivot drop from the top pivot. As the rail rises, each slat turns flat just before it joins the stack. For Y-up scenes subtract each drop from the top height.
 
 Feed a [strip of paper](examples/animation-paper-strip.ts) along negative Y. Travel from zero to one reveals the strip. Hold it at one, then advance to two to release it. Each row in the output buffer is a left and right pair of XYZ points. Keep the original width, lengths and random phase when seeking. Freeze the slot transform at release so a moving dispenser leaves detached ribbons behind.
 

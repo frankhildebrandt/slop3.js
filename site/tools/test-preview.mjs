@@ -26,6 +26,7 @@ const inspect = new Set([
   'animation/step-track', 'animation/chassis',
   'animation/tape-reels',
   'animation/paper-flight', 'camera/shot-track', 'animation/interpolation',
+  'animation/venetian-blind',
   'animation/paper-strip',
   'animation/cue-track', 'animation/speed-track', 'audio/loop-cut', 'audio/level-bars',
   'geometry/belt-span', 'geometry/torn-edge',

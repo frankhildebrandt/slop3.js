@@ -41,6 +41,7 @@ export const demos: Entry[] = [
   study('animation/indexed-spin', 'Core', 'temporal', () => import('./studies/animation-indexed-spin.js')),
   study('animation/interpolation', 'Core', 'temporal', () => import('./studies/animation-interpolation.js')),
   study('animation/paper-flight', 'Core', 'temporal', () => import('./studies/animation-paper-flight.js')),
+  study('animation/venetian-blind', 'Core', 'temporal', () => import('./studies/animation-venetian-blind.js')),
   study('animation/paper-strip', 'Core', 'temporal', () => import('./studies/animation-paper-strip.js')),
   study('animation/speed-track', 'Core', 'temporal', () => import('./studies/animation-speed-track.js')),
   study('animation/split-flap', 'Core', 'temporal', () => import('./studies/animation-split-flap.js')),
