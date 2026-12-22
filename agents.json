@@ -578,6 +578,14 @@
       "example": "examples/animation-paper-flight.ts"
     },
     {
+      "import": "slop3.js/animation/venetian-blind",
+      "exports": ["venetianBlind"],
+      "task": "Raise or lower a Venetian blind and tilt the hanging slats while the bottom rail stacks them.",
+      "requires": [],
+      "contract": "Create a sampler with a positive integer count, hanging pitch and smaller positive packed pitch. Sample lift in [0, 1] from lowered to raised and tilt from horizontal within ±PI/2 radians. Rail and slat drops run down from the fixed first pivot. Index slats from zero at the top. Each slat returns its drop and angle, flattening as the rail collects it. Choose slat dimensions and pivot transforms in the caller.",
+      "example": "examples/animation-venetian-blind.ts"
+    },
+    {
       "import": "slop3.js/animation/paper-strip",
       "exports": ["paperStrip"],
       "task": "Feed a ribbon through a slot, then release it to curl and flutter without stretching its centreline.",

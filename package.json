@@ -367,6 +367,7 @@
     "./animation/cruise": { "slop3-source": "./src/animation/cruise.ts", "default": "./dist/animation/cruise.js" },
     "./animation/cue-track": "./dist/animation/cue-track.js",
     "./animation/paper-flight": "./dist/animation/paper-flight.js",
+    "./animation/venetian-blind": "./dist/animation/venetian-blind.js",
     "./animation/paper-strip": "./dist/animation/paper-strip.js",
     "./animation/speed-track": "./dist/animation/speed-track.js",
     "./animation/indexed-spin": "./dist/animation/indexed-spin.js",
