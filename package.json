@@ -372,6 +372,7 @@
     "./animation/tape-reels": "./dist/animation/tape-reels.js",
     "./animation/wingbeat": "./dist/animation/wingbeat.js",
     "./animation/crt-power": "./dist/animation/crt-power.js",
+    "./animation/split-flap": "./dist/animation/split-flap.js",
     "./animation/chassis": "./dist/animation/chassis.js",
     "./animation/step-track": "./dist/animation/step-track.js",
     "./voxel/brush": { "slop3-source": "./src/voxel/brush.ts", "default": "./dist/voxel/brush.js" },

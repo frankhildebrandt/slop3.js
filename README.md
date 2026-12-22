@@ -172,6 +172,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Wind a ribbon between reels with changing radii and equal surface travel | `slop3.js/animation/tape-reels` | [tapeReels](examples/animation-tape-reels.ts) |
 | Animate a flexible wing with delayed tip motion and reversing twist | `slop3.js/animation/wingbeat` | [wingbeat](examples/animation-wingbeat.ts) |
 | Switch a CRT off and on with a shrinking line and a fading dot | `slop3.js/animation/crt-power` | [crtPower](examples/animation-crt-power.ts) |
+| Animate mechanical signs and clocks one folding card at a time | `slop3.js/animation/split-flap` | [splitFlap](examples/animation-split-flap.ts) |
 | Tilt a rigid body over four wheel contacts and measure diagonal travel | `slop3.js/animation/chassis` | [chassisPose](examples/animation-chassis.ts) |
 | Choreograph timed foot placements with planted holds, lift and shortest turns | `slop3.js/animation/step-track` | [StepTrack](examples/animation-step-track.ts) |
 | Blend numbers, ease a ramp and interpolate headings across a full turn | `slop3.js/animation/interpolation` | [angleDifference, mix, smooth, smoothWindow](examples/animation-interpolation.ts) |
@@ -642,6 +643,8 @@ For a [winding bench](examples/animation-tape-reels.ts), pass the fraction of ri
 [Last transmission](demo/gl/relay.ts) combines a stationary [printed texture](examples/webgl-ink-print.ts) and [frame-locked interference](examples/webgl-signal-tear.ts). [Harbour watch](demo/gl/harbour.ts) feeds a procedural radar sweep to a [CRT raster](examples/webgl-crt-raster.ts). Lower the vertical size to see the picture collapse into a phosphor line. [Prismatic current](demo/gl/resonance.ts) maps levels to a [spectral tunnel](examples/webgl-spectral-tunnel.ts) and composites [soap film](examples/webgl-soap-film.ts) over the rings. Both scenes synthesize their control signals so they can run without recordings.
 
 For a [flexible wing](examples/animation-wingbeat.ts), pass the same cycle count to each joint and vary the span fraction from zero at the root to one at the tip. Use the local stroke and sweep to advance along equal-length links. Twist each rib about its link. At constant speed, multiply seconds by beats per second. For varying rates, accumulate cycles over time and keep strength separate.
+
+On a [split-flap display](examples/animation-split-flap.ts), each whole step holds one card. Between steps draw the stationary upper and lower halves, then the moving leaf. Its front carries the old upper half and its back reveals the new lower half. For a staggered row delay the sample time by column.
 
 For a four-wheel vehicle, sample the ground under each wheel and pass the heights to [chassisPose](examples/animation-chassis.ts). Add ride height to the returned center height. Use local roll, pitch and heading in that order. On uneven ground the twist term measures the diagonal difference that the suspension has to absorb.
 

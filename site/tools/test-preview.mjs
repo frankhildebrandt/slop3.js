@@ -30,7 +30,7 @@ const inspect = new Set([
   'geometry/belt-span', 'geometry/torn-edge',
   'webgl/crt-raster',
   'webgl/ink-print', 'webgl/signal-tear', 'webgl/soap-film', 'webgl/spectral-tunnel',
-  'animation/crt-power',
+  'animation/crt-power', 'animation/split-flap',
   'animation/wingbeat',
   'input/buttons', 'input/canvas', 'audio/ambient', 'simulation/threat', 'lighting/slots', 'animation/spring',
   'animation/wind-frame', 'webgpu/sky-optics', 'three/sky-probe', 'three/shader-feature', 'three/screen-pass',

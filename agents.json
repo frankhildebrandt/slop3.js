@@ -618,6 +618,14 @@
       "example": "examples/animation-crt-power.ts"
     },
     {
+      "import": "slop3.js/animation/split-flap",
+      "exports": ["splitFlap"],
+      "task": "Turn a split-flap card on a mechanical sign or clock and sample either side of the moving leaf.",
+      "requires": [],
+      "contract": "Pass a finite fractional position in card steps and a safe integer slot count of at least two. Indexes wrap in either direction. Paint the stationary upper and lower halves first. At a whole step the leaf is null. Otherwise draw its visible half and index on top, hinged at the midline. For 2D use its unsigned height. For 3D rotate the upright leaf about +X by angle radians with +Y up and +Z out. Height and depth are in half-card lengths. The caller owns the glyphs and easing.",
+      "example": "examples/animation-split-flap.ts"
+    },
+    {
       "import": "slop3.js/animation/chassis",
       "exports": ["chassisPose"],
       "task": "Fit a vehicle body to four ground heights and separate diagonal wheel travel.",
