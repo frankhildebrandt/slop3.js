@@ -37,6 +37,8 @@ For a sequence of image crops, sample `camera/shot-track` with the same playback
 
 For `animation/venetian-blind`, choose a smaller pitch for the stack than for hanging slats. Sample lift and tilt together. Measure all drops from the first pivot and apply each slat's own tilt.
 
+Sample `animation/zipper` in the same units as the teeth and fabric. Measure from the fixed end and mirror the lateral offset and angle for the second tape.
+
 Use `animation/paper-strip` for streamers and ribbon printers. Reuse an XYZ pair per row. Hold travel at one until the cutter fires, then release toward two. Keep detached strips in their release frame.
 
 Use `animation/tape-reels` for two equal hubs winding a strip. Supply the fraction of length transferred, choose the winding direction for each shaft and use travel for guide rollers. Get the tangent contacts from `geometry/belt-span`. To split a sheet, reuse one `geometry/torn-edge` profile for both pieces.

@@ -586,6 +586,14 @@
       "example": "examples/animation-venetian-blind.ts"
     },
     {
+      "import": "slop3.js/animation/zipper",
+      "exports": ["zipper"],
+      "task": "Unzip two flexible tapes while keeping teeth spaced by arc length and aligned to the local tangent.",
+      "requires": [],
+      "contract": "Choose a finite seam length, a positive bend length no larger than the seam and a half spread from 0 to PI/2 radians. Sample opening in [0, 1] to get the slider distance from the joined end. For each tooth call point(distance) with its original distance from that end. Mirror across and angle to obtain the other side. All distances use the same units.",
+      "example": "examples/animation-zipper.ts"
+    },
+    {
       "import": "slop3.js/animation/paper-strip",
       "exports": ["paperStrip"],
       "task": "Feed a ribbon through a slot, then release it to curl and flutter without stretching its centreline.",
