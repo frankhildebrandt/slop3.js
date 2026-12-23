@@ -168,6 +168,7 @@ Both commands return JSON and work offline. The second includes a complete, type
 | Find the current timed cue and its progress after a jump in playback | `slop3.js/animation/cue-track` | [CueTrack](examples/animation-cue-track.ts) |
 | Lift, bend and tumble a sheet of paper in a gust of wind | `slop3.js/animation/paper-flight` | [paperFlight](examples/animation-paper-flight.ts) |
 | Tilt and stack horizontal window slats | `slop3.js/animation/venetian-blind` | [venetianBlind](examples/animation-venetian-blind.ts) |
+| Part a zipper along two curving tapes | `slop3.js/animation/zipper` | [zipper](examples/animation-zipper.ts) |
 | Feed a paper strip from a slot and let it flutter free | `slop3.js/animation/paper-strip` | [paperStrip](examples/animation-paper-strip.ts) |
 | Sample a clock that eases into a pause, resumes or reverses during playback | `slop3.js/animation/speed-track` | [SpeedTrack](examples/animation-speed-track.ts) |
 | Spin a dial to scheduled slots, settle with recoil and rejoin the cruise angle | `slop3.js/animation/indexed-spin` | [IndexedSpin](examples/animation-indexed-spin.ts) |
@@ -637,6 +638,8 @@ Mark a few known downbeats with [BeatGrid](examples/audio-beat-grid.ts). Use `gr
 Animate fixed-aspect artwork with a [shot track](examples/camera-shot-track.ts). The anchor stays at the same normalized position during a zoom. A dissolve freezes the preceding shot at its final crop while the next one starts moving. For loose paper, sample a [fluttering sheet](examples/animation-paper-flight.ts) per flight and transform a few strips across its height. The [smooth window](examples/animation-interpolation.ts) controls its visibility.
 
 Animate a [Venetian blind](examples/animation-venetian-blind.ts) with a slat count and two centre spacings. The packed spacing must be positive and smaller than the hanging pitch. Sample lift from zero to one with tilt in radians from horizontal, up to a quarter turn in either direction. The rail and each pivot drop from the top pivot. As the rail rises, each slat turns flat just before it joins the stack. For Y-up scenes subtract each drop from the top height.
+
+Open a [pencil case](examples/animation-zipper.ts) with `zipper(length, bend, spread)`. Set the length of the curved section and the angle of one open side in radians. Sample a fraction from zero to one. Use the slider distance directly. Sample each tooth or fabric vertex by its original distance from the fixed end. Mirror the lateral offset and angle for the other half.
 
 Feed a [strip of paper](examples/animation-paper-strip.ts) along negative Y. Travel from zero to one reveals the strip. Hold it at one, then advance to two to release it. Each row in the output buffer is a left and right pair of XYZ points. Keep the original width, lengths and random phase when seeking. Freeze the slot transform at release so a moving dispenser leaves detached ribbons behind.
 
