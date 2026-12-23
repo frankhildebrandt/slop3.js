@@ -368,6 +368,7 @@
     "./animation/cue-track": "./dist/animation/cue-track.js",
     "./animation/paper-flight": "./dist/animation/paper-flight.js",
     "./animation/venetian-blind": "./dist/animation/venetian-blind.js",
+    "./animation/self-inking-stamp": "./dist/animation/self-inking-stamp.js",
     "./animation/zipper": "./dist/animation/zipper.js",
     "./animation/paper-strip": "./dist/animation/paper-strip.js",
     "./animation/speed-track": "./dist/animation/speed-track.js",

@@ -42,6 +42,7 @@ export const demos: Entry[] = [
   study('animation/interpolation', 'Core', 'temporal', () => import('./studies/animation-interpolation.js')),
   study('animation/paper-flight', 'Core', 'temporal', () => import('./studies/animation-paper-flight.js')),
   study('animation/venetian-blind', 'Core', 'temporal', () => import('./studies/animation-venetian-blind.js')),
+  study('animation/self-inking-stamp', 'Core', 'temporal', () => import('./studies/animation-self-inking-stamp.js')),
   study('animation/zipper', 'Core', 'temporal', () => import('./studies/animation-zipper.js')),
   study('animation/paper-strip', 'Core', 'temporal', () => import('./studies/animation-paper-strip.js')),
   study('animation/speed-track', 'Core', 'temporal', () => import('./studies/animation-speed-track.js')),

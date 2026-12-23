@@ -586,6 +586,14 @@
       "example": "examples/animation-venetian-blind.ts"
     },
     {
+      "import": "slop3.js/animation/self-inking-stamp",
+      "exports": ["selfInkingStamp"],
+      "task": "Press a self-inking stamp and turn its die over between the ink pad and the paper.",
+      "requires": [],
+      "contract": "Pass the gap from the ink pad to the paper, the die span perpendicular to the axle and its thickness. The gap must exceed the cross-section diagonal. Use positive finite distances in the same units. Sample a press in [0, 1]. Drop measures the axle centre down from the fixed pad and travel is its displacement from rest. Rotate the die by angle in radians from ink side up. Contact is true only at full press. The caller decides when to retain an imprint.",
+      "example": "examples/animation-self-inking-stamp.ts"
+    },
+    {
       "import": "slop3.js/animation/zipper",
       "exports": ["zipper"],
       "task": "Unzip two flexible tapes while keeping teeth spaced by arc length and aligned to the local tangent.",
